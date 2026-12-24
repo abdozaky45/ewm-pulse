@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push makes the previous run of the same branch or pull request pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# The names of the jobs are the names of the required checks on GitHub. See docs/publishing.md.
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:coverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: apps/*/coverage/
+          if-no-files-found: error
+
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm contracts:generate
+      - name: Compare with the committed types
+        run: |
+          git diff --exit-code || {
+            echo '::error::The API types are out of date. Run "pnpm contracts:generate" and commit the result.'
+            exit 1
+          }
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:integration
+
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: cp .env.example .env
+      - run: docker compose up --detach --wait postgres
+      - run: pnpm --filter api db:deploy
+      - name: Compare the database with the Prisma schema
+        run: |
+          pnpm --filter api db:check || {
+            echo '::error::The migrations do not produce the Prisma schema. Run "pnpm --filter api db:migrate" and commit the new migration.'
+            exit 1
+          }
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter e2e browser --with-deps
+      - run: cp .env.example .env
+      - run: docker compose up --detach --wait
+      - run: pnpm --filter api db:deploy
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright
+          # The report includes the traces.
+          path: e2e/playwright-report/
+          if-no-files-found: ignore
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: docker build --file apps/api/Dockerfile --tag ewm-pulse-api .
+      - name: Wait until the image reports that it is healthy
+        # The API starts without its services, so these addresses don't have to exist.
+        run: |
+          docker run --detach --name api \
+            --env DATABASE_URL=postgresql://localhost/none --env REDIS_URL=redis://localhost \
+            ewm-pulse-api
+          for _ in $(seq 60); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' api)" = healthy ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs api
+          exit 1
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every commit, because a secret stays in the history after it is deleted.
+          fetch-depth: 0
+      - run: docker run --rm --volume "$PWD:/repo:ro" "$GITLEAKS_IMAGE" git --redact --verbose /repo
+        env:
+          GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f

@@ -17,6 +17,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code",
     "openapi": "tsc -p tsconfig.build.json --outDir node_modules/.cache/openapi && node node_modules/.cache/openapi/write-openapi.js",
     "postinstall": "prisma generate"
   },
