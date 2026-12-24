@@ -1,4 +1,4 @@
-import type { DynamicModule } from '@nestjs/common';
+import { type DynamicModule, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Logger } from 'nestjs-pino';
@@ -15,6 +15,9 @@ export async function createApp(rootModule: DynamicModule): Promise<NestFastifyA
   );
 
   app.useLogger(app.get(Logger));
+  // Every route is served under /api/v1, unless its controller is VERSION_NEUTRAL. This is not a
+  // global prefix because Nest then skips middleware, and so request logs, for any other path.
+  app.enableVersioning({ type: VersioningType.URI, prefix: 'api/v', defaultVersion: '1' });
   sendRequestIdHeader(app.getHttpAdapter().getInstance());
 
   return app;

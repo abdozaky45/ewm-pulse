@@ -81,7 +81,8 @@ One level deep. Create a folder only when it has a file to hold.
    feature needs it, and export the port from the Nest module too. ESLint rejects any import that goes
    past another feature's `index.ts`, and any import from a feature inside `src/shared`.
 
-6. **Register it.** Add the module to `apps/api/src/app.module.ts`, imported from `./<feature>`.
+6. **Register it.** Add the module to `apps/api/src/app.module.ts`, imported from `./<feature>`. Its
+   routes are served under `/api/v1`.
 
 7. **Test.** Give the use case plain objects in place of its ports, as
    `health/__tests__/check-readiness.use-case.spec.ts` does. No Nest testing module is needed.

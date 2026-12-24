@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { type Envelope, ok } from '../../shared/http/envelope';
@@ -7,8 +7,9 @@ import { CheckReadinessUseCase } from '../application/check-readiness.use-case';
 import { LivenessDto } from '../dto/liveness.dto';
 import { ReadinessDto } from '../dto/readiness.dto';
 
+/** Outside `/api/v1`: infrastructure calls these routes, whatever version the API has. */
 @ApiTags('Health')
-@Controller('health')
+@Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {
   constructor(private readonly checkReadiness: CheckReadinessUseCase) {}
 

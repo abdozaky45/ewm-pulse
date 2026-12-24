@@ -11,6 +11,9 @@ web app over REST. For now it has the foundation every feature builds on, and on
 | `GET /health/ready` | PostgreSQL and Redis answer; 503 and what is down if not        |
 | `GET /docs`         | Swagger UI, and the document at `/docs-json`; not in production |
 
+Business routes are served under `/api/v1`. Health and docs are not, because their addresses should not
+change with the API version.
+
 To run it, follow [Getting started](../../README.md#getting-started).
 
 ## Scripts

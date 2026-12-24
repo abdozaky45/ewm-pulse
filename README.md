@@ -56,6 +56,8 @@ Then open:
 - <http://localhost:3000/health/ready> to check that the API reaches PostgreSQL and Redis
 - <http://localhost:3000/docs> for the API documentation
 
+Business routes are served under `/api/v1`. There are none yet.
+
 The defaults in `.env.example` match `docker-compose.yml`, so you don't need to change anything.
 PostgreSQL is published on port **5433** instead of the usual 5432, so that it doesn't clash with a
 PostgreSQL installed on your machine.

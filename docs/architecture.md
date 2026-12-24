@@ -79,6 +79,8 @@ providers: [{ provide: ExampleRepository, useClass: PrismaExampleRepository }];
 
 ## Requests and responses
 
+Business routes are served under `/api/v1`. Health routes stay at `/health/live` and `/health/ready`.
+
 Every route gets this behaviour from `src/shared/http` without asking for it.
 
 ```jsonc

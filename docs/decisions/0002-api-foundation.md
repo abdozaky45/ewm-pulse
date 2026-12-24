@@ -18,6 +18,8 @@ depend on them, and some of the newest major versions do not fit together yet.
 - **Validation failures are 400**, whether in a body, a query or an ID.
 - **Transactions through `AsyncLocalStorage`.** Use cases call a `TransactionRunner` port and
   repositories join by themselves, so no Prisma type passes through the application layer.
+- **Business routes live under `/api/v1`,** through Nest's URI versioning with version 1 as the
+  default. Health routes are version-neutral, so infrastructure can rely on their address.
 - **PostgreSQL and Redis are not needed to start.** Readiness reports them instead.
 
 ## Alternatives considered
@@ -27,6 +29,9 @@ depend on them, and some of the newest major versions do not fit together yet.
 - **PostgreSQL 19.** Deferred until it has had a few patch releases.
 - **Passing a transaction object to each repository.** Rejected: every port would have to mention it,
   and forgetting it once would silently write outside the transaction.
+- **`setGlobalPrefix('api/v1')`.** Rejected: Nest then runs middleware only for prefixed routes, so
+  requests to any other path were missing from the logs. Versioning also allows a `/api/v2` route
+  beside its first version.
 - **`@nestjs/config` and `@nestjs/terminus`.** Not needed: a validated class and two small probes
   do the same with fewer dependencies.
 

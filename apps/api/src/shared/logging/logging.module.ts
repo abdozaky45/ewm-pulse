@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, RequestMethod, VERSION_NEUTRAL } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 
 import { AppConfig } from '../config/app-config';
@@ -9,7 +9,11 @@ import { createLoggerOptions } from './logger-options';
   imports: [
     LoggerModule.forRootAsync({
       inject: [AppConfig],
-      useFactory: (config: AppConfig) => ({ pinoHttp: createLoggerOptions(config) }),
+      useFactory: (config: AppConfig) => ({
+        pinoHttp: createLoggerOptions(config),
+        // Without the version, only paths under /api/v1 would be logged.
+        forRoutes: [{ path: '*path', method: RequestMethod.ALL, version: VERSION_NEUTRAL }],
+      }),
     }),
   ],
 })

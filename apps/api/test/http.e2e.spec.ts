@@ -3,6 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { IsInt, IsString } from 'class-validator';
 
 import { created, type Envelope, ok } from '../src/shared/http/envelope';
+import { createOpenApiDocument } from '../src/shared/openapi/document';
 import { SharedModule } from '../src/shared/shared.module';
 import { startTestApp, TEST_CONFIG } from './support/test-app';
 
@@ -52,14 +53,18 @@ describe('HTTP behaviour shared by every route', () => {
 
   it('answers 201 with the envelope for a created resource', async () => {
     const payload = { name: 'A', size: 1 };
-    const response = await app.inject({ method: 'POST', url: '/things', payload });
+    const response = await app.inject({ method: 'POST', url: '/api/v1/things', payload });
 
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ data: payload });
   });
 
   it('answers 400 with every invalid field', async () => {
-    const response = await app.inject({ method: 'POST', url: '/things', payload: { size: 'x' } });
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/things',
+      payload: { size: 'x' },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({
@@ -74,14 +79,22 @@ describe('HTTP behaviour shared by every route', () => {
   });
 
   it('answers 400, never 500, for an ID that is not a UUID', async () => {
-    const response = await app.inject({ method: 'GET', url: '/things/42' });
+    const response = await app.inject({ method: 'GET', url: '/api/v1/things/42' });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ error: { details: [{ path: 'id' }] } });
   });
 
+  it('serves business routes only under the API prefix', async () => {
+    const id = '01a2a931-ce03-7628-8b89-39d1b533238a';
+
+    expect((await app.inject({ method: 'GET', url: `/api/v1/things/${id}` })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: `/things/${id}` })).statusCode).toBe(404);
+    expect(Object.keys(createOpenApiDocument(app).paths)).toContain('/api/v1/things/{id}');
+  });
+
   it('hides the cause of an unexpected error', async () => {
-    const response = await app.inject({ method: 'GET', url: '/things/broken' });
+    const response = await app.inject({ method: 'GET', url: '/api/v1/things/broken' });
 
     expect(response.statusCode).toBe(500);
     expect(response.body).not.toContain('hunter2');
@@ -89,12 +102,12 @@ describe('HTTP behaviour shared by every route', () => {
 
   it.each([
     ['an unknown route', { method: 'GET', url: '/nowhere?q=hunter2' }, 404, 'NOT_FOUND'],
-    ['a malformed URL', { method: 'GET', url: '/things/%zz?q=hunter2' }, 400, 'BAD_REQUEST'],
+    ['a malformed URL', { method: 'GET', url: '/api/v1/things/%zz?q=hunter2' }, 400, 'BAD_REQUEST'],
     [
       'malformed JSON',
       {
         method: 'POST',
-        url: '/things',
+        url: '/api/v1/things',
         headers: { 'content-type': 'application/json' },
         payload: '{"name":',
       },
@@ -103,7 +116,12 @@ describe('HTTP behaviour shared by every route', () => {
     ],
     [
       'an unsupported content type',
-      { method: 'POST', url: '/things', headers: { 'content-type': 'text/csv' }, payload: 'a,b' },
+      {
+        method: 'POST',
+        url: '/api/v1/things',
+        headers: { 'content-type': 'text/csv' },
+        payload: 'a,b',
+      },
       415,
       'UNSUPPORTED_MEDIA_TYPE',
     ],

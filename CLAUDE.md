@@ -59,6 +59,8 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 
 ## API conventions
 
+- Routes are served under `/api/v1` without asking for it. Only infrastructure routes, such as health,
+  opt out with `version: VERSION_NEUTRAL`. Don't write the prefix in a controller.
 - Controllers return `ok()`, `created()` or `paginated()` from `shared/http/envelope`.
 - Expected failures are thrown with `Errors.*` from `shared/errors/errors`, never as an
   `HttpException`. `diagnostics` and `cause` are logged; everything else reaches the client.
