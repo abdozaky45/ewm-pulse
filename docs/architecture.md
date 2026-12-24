@@ -115,7 +115,7 @@ reference example.
 - A failed query is shown where its data would be, with a way to try again. A failed mutation is shown
   as a toast by the mutation cache, so it can never appear twice. A form also shows the details at its
   fields.
-- Colours are CSS variables with a value per theme. Components can't use any other colour.
+- Colours are CSS variables with a value per theme. ESLint rejects raw colour values in components.
 
 ## Requests and responses
 
@@ -197,7 +197,7 @@ These apply from the phase in which the relevant code first appears.
 | One form approach: react-hook-form with zod                                       | 3     |
 | The web app's API types are generated, never written by hand                      | 3     |
 | A failed query is shown inline; a failed mutation as one toast, from one place    | 3     |
-| Colours come from design tokens; ESLint rejects any other colour                  | 3     |
+| Colours come from design tokens; ESLint rejects raw colour values                 | 3     |
 | Charts go through shared wrappers with loading, empty and error states            | 3     |
 | CI runs format, lint, type checks, tests and build on every push and pull request | 4     |
 | Repositories are tested against a real PostgreSQL, not a mocked client            | 4     |
