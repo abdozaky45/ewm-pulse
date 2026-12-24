@@ -1,26 +1,31 @@
 import { AppConfig } from '../../shared/config/app-config';
 import { AppError } from '../../shared/errors/app-error';
 import { ODataEwmAdapter } from '../adapters/odata-ewm.adapter';
+import { authHeaders } from '../adapters/odata/sap-auth';
+import { SAP_RESOURCES } from '../adapters/sap-resources';
 import type { Pages, SapEwmPort } from '../ports/sap-ewm.port';
+import { type Probe, probeEntitySet } from './probe-entity-set';
+
+type Name = keyof typeof SAP_RESOURCES;
 
 const { CI, SAP_SANDBOX_API_KEY: apiKey } = process.env;
 const isEnabled = Boolean(apiKey) && !CI;
 
-/** Used when the list of warehouses can't be read. */
-const FALLBACK_WAREHOUSE = 'WH01';
+const NAMES = Object.keys(SAP_RESOURCES) as Name[];
 const LONG_AGO = new Date('2015-01-01T00:00:00Z');
 /** These mean that we expect something of SAP that isn't so. Others can mean that it isn't offered. */
 const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
 
 /**
- * Finds out what the sandbox really offers, and whether our picture of the APIs is right. Reads two
- * small pages of each. Run it with `pnpm test:sandbox`, and update `docs/sap/ewm-primer.md` with what it
- * reports.
+ * Finds out what the sandbox really offers, and whether our picture of the APIs is right. Run it with
+ * `pnpm test:sandbox`, and update `docs/sap/ewm-primer.md` with what it reports.
  */
 (isEnabled ? describe : describe.skip)('the SAP sandbox', () => {
+  const auth = { kind: 'apiKey', key: apiKey ?? '' } as const;
   const report: string[] = [];
+  const probes = new Map<Name, Probe>();
   let sap: SapEwmPort;
-  let warehouseCode = FALLBACK_WAREHOUSE;
+  let warehouseCode: string;
 
   beforeAll(async () => {
     const { baseUrl } = AppConfig.fromEnv({
@@ -29,19 +34,34 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
       SAP_ADAPTER: 'sandbox',
       SAP_SANDBOX_API_KEY: apiKey,
     }).sap;
-    sap = new ODataEwmAdapter({
-      name: 'sandbox',
-      baseUrl,
-      auth: { kind: 'apiKey', key: apiKey ?? '' },
-      pageSize: 5,
-    });
+    sap = new ODataEwmAdapter({ name: 'sandbox', baseUrl, auth, pageSize: 5 });
 
-    const [first] = (await firstPages(sap.listWarehouses()).catch(() => [])).flat();
-    warehouseCode = first?.warehouseCode ?? FALLBACK_WAREHOUSE;
+    await Promise.all(
+      NAMES.map(async (name) => {
+        probes.set(name, await probeEntitySet(baseUrl, name, authHeaders(auth)));
+      }),
+    );
+    // Any record will do: the sandbox may offer orders, but not the list of warehouses.
+    const [known] = [...probes.values()].flatMap(({ records }) => records.map(warehouseOf));
+    warehouseCode = known ?? 'none';
   });
 
   afterAll(() => {
-    process.stdout.write(`\nWarehouse ${warehouseCode}:\n${report.join('\n')}\n`);
+    const rows = NAMES.map((name) => rowOf(name, probes.get(name)));
+    const header = row('', 'records', '$orderby', '$skip/$top', 'changed since');
+    process.stdout.write(
+      `\n${[header, ...rows].join('\n')}\n\nThe adapter, for warehouse ${warehouseCode}:\n${report.join('\n')}\n`,
+    );
+  });
+
+  it.each(NAMES)('%s: accepts the query options we use, if it is offered', (name) => {
+    const { refusal, orderBy, paging, changedSince } = probes.get(name) ?? {};
+
+    // 401 means that the key is wrong.
+    expect(refusal ?? '').not.toMatch(/^rejected: 40[01]/);
+    for (const verdict of [orderBy, paging, changedSince]) {
+      expect(verdict).not.toMatch(/^(wrong|rejected)/);
+    }
   });
 
   const all = () => ({ warehouseCode });
@@ -63,7 +83,7 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
       'outbound, only changes',
       () => sap.listDeliveryOrders({ ...changed(), direction: 'outbound' }),
     ],
-  ])('%s', async (name, list) => {
+  ])('the adapter reads %s', async (name, list) => {
     const outcome = await firstPages(list()).then(
       (pages) => ({ result: `${String(pages.flat().length)} records`, isOurMistake: false }),
       describeFailure,
@@ -73,6 +93,22 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
     expect(outcome).toMatchObject({ isOurMistake: false });
   });
 });
+
+function row(...cells: readonly string[]): string {
+  return `  ${cells.map((cell) => cell.padEnd(18)).join('')}`.trimEnd();
+}
+
+function rowOf(name: Name, probe: Probe | undefined): string {
+  if (probe?.refusal !== undefined) {
+    return row(name, probe.refusal);
+  }
+  const { records = [], orderBy = '-', paging = '-', changedSince = '-' } = probe ?? {};
+  return row(name, String(records.length), orderBy, paging, changedSince);
+}
+
+function warehouseOf(record: Readonly<Record<string, unknown>>): string {
+  return String(record.EWMWarehouse);
+}
 
 async function firstPages<T>(pages: Pages<T>): Promise<(readonly T[])[]> {
   const read: (readonly T[])[] = [];
