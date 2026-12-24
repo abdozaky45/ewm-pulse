@@ -1,0 +1,13 @@
+# Only what the API image needs. Everything else stays out, including .env files and .git.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!packages/config
+!apps/api
+
+**/node_modules
+**/dist
+**/dist-dev
+**/coverage
+**/.env*
