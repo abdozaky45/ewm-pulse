@@ -5,7 +5,10 @@ import { AppConfig } from '../../../src/shared/config/app-config';
 import { DatabaseContext } from '../../../src/shared/database/database-context';
 import { startTestApp } from '../../support/test-app';
 
-/** Starts the whole app, connected to the containers. Pass `env` to change a setting. */
+/**
+ * Starts the whole app, connected to the containers. Pass `env` to change a setting. The background sync is
+ * off, so that nothing happens behind the back of a test.
+ */
 export function startIntegrationApp(
   env: Readonly<Record<string, string>> = {},
 ): Promise<NestFastifyApplication> {
@@ -15,6 +18,7 @@ export function startIntegrationApp(
     LOG_LEVEL: 'silent',
     DATABASE_URL,
     REDIS_URL,
+    SYNC_ENABLED: 'false',
     ...env,
   });
   return startTestApp(AppModule.register(config));

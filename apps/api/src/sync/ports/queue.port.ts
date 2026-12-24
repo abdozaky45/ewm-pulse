@@ -7,13 +7,24 @@ export interface SyncJob {
   readonly warehouseCodes?: readonly string[];
 }
 
+/** Says what is left of a job, so that the next attempt does only that. */
+export class IncompleteJobError extends Error {
+  constructor(
+    readonly remaining: SyncJob,
+    cause: unknown,
+  ) {
+    super('A part of the job is left', { cause });
+    this.name = 'IncompleteJobError';
+  }
+}
+
 /** Runs jobs in the background, never two of the same entity at the same time. */
 export abstract class QueuePort {
   /**
-   * Starts to take jobs, and repeats one per entry. When a handler fails, the job is tried again later. Doesn't
+   * Starts to take jobs, and repeats each of these. When a handler fails, the job is tried again later. Doesn't
    * wait for the queue to be reachable.
    *
-   * @param handler should stop soon when the signal is aborted.
+   * @param handler should stop soon when the signal is aborted. It can throw an `IncompleteJobError`.
    */
   abstract start(
     schedule: readonly { readonly job: SyncJob; readonly everyMs: number }[],
@@ -21,7 +32,7 @@ export abstract class QueuePort {
   ): void;
 
   /**
-   * Adds a job, unless the same one is waiting or running already.
+   * Adds a job, unless the same one was added before and has not finished yet.
    *
    * @returns whether it was added.
    */

@@ -6,7 +6,8 @@ import type { ChangedSinceQuery, StorageBin } from '../../ewm';
 import { Errors } from '../../shared/errors/errors';
 import { EntitySyncs } from '../application/entity-syncs';
 import { type RunSyncCommand, RunSyncUseCase } from '../application/run-sync.use-case';
-import { IncompleteSyncError, SyncEntityUseCase } from '../application/sync-entity.use-case';
+import { SyncEntityUseCase } from '../application/sync-entity.use-case';
+import { IncompleteJobError } from '../ports/queue.port';
 import {
   inMemoryStores,
   InMemoryRuns,
@@ -266,8 +267,8 @@ describe('syncing an entity', () => {
 
     const failure: unknown = await syncEntity.execute(JOB).catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(IncompleteSyncError);
-    expect(failure).toMatchObject({ warehouseCodes: ['WH01'] });
+    expect(failure).toBeInstanceOf(IncompleteJobError);
+    expect(failure).toMatchObject({ remaining: { ...JOB, warehouseCodes: ['WH01'] } });
     expect(runs.all.map(({ outcome }) => outcome?.error)).toEqual([
       'SAP took too long to answer.',
       undefined,

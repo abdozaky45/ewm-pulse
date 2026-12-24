@@ -15,6 +15,10 @@ export interface TestSapMock {
   now: Date;
   /** Stands between the adapter and the mock, to break something or to look at a request. */
   intercept: Interceptor | undefined;
+  /** How long every answer takes. */
+  delayMs: number;
+  /** The most requests that it had to answer at the same time. */
+  peak: number;
   /** Every address that was asked for, without the host. */
   readonly requests: string[];
   close(): Promise<void>;
@@ -25,10 +29,23 @@ export async function startSapMock(now: Date): Promise<TestSapMock> {
   const mock = createSapMock({ size: 'small', maxPageSize: MAX_PAGE_SIZE, now: () => running.now });
   await mock.ready();
 
-  const server = createServer((request, response) => {
-    running.requests.push(request.url ?? '');
+  let open = 0;
+  const answer = (request: IncomingMessage, response: ServerResponse) => {
     if (!running.intercept?.(request, response)) {
       mock.routing(request, response);
+    }
+  };
+  const server = createServer((request, response) => {
+    running.requests.push(request.url ?? '');
+    open += 1;
+    running.peak = Math.max(running.peak, open);
+    response.on('close', () => {
+      open -= 1;
+    });
+    if (running.delayMs > 0) {
+      setTimeout(answer, running.delayMs, request, response);
+    } else {
+      answer(request, response);
     }
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -38,6 +55,8 @@ export async function startSapMock(now: Date): Promise<TestSapMock> {
     baseUrl: `http://127.0.0.1:${String(port)}`,
     now,
     intercept: undefined,
+    delayMs: 0,
+    peak: 0,
     requests: [],
     close: async () => {
       server.closeAllConnections();

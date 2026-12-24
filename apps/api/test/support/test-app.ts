@@ -12,6 +12,7 @@ export function testConfig(env: Readonly<Record<string, string>> = {}): AppConfi
     DATABASE_URL: 'postgresql://nobody@127.0.0.1:1/none',
     REDIS_URL: 'redis://127.0.0.1:1',
     SAP_BASE_URL: 'http://127.0.0.1:1',
+    SYNC_ENABLED: 'false',
     ...env,
   });
 }

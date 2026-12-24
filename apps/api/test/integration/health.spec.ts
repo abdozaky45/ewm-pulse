@@ -1,10 +1,7 @@
-import { setTimeout as sleep } from 'node:timers/promises';
-
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 
+import { eventually } from '../support/eventually';
 import { startIntegrationApp } from './support/integration-app';
-
-const SETTLES_WITHIN_MS = 5_000;
 
 describe('GET /health/ready', () => {
   let app: NestFastifyApplication;
@@ -16,21 +13,12 @@ describe('GET /health/ready', () => {
    * without waiting for Redis, so the first answers may still say that it is down.
    */
   async function expectReadiness(status: number, down: string[]): Promise<void> {
-    const deadline = Date.now() + SETTLES_WITHIN_MS;
-    for (;;) {
+    await eventually(async () => {
       const response = await app.inject({ method: 'GET', url: '/health/ready' });
       const body = response.json<{ error?: { details: { path: string }[] } }>();
       const answer = { status: response.statusCode, down: body.error?.details.map((d) => d.path) };
-      try {
-        expect(answer).toEqual({ status, down: down.length > 0 ? down : undefined });
-        return;
-      } catch (error) {
-        if (Date.now() > deadline) {
-          throw error;
-        }
-      }
-      await sleep(50);
-    }
+      expect(answer).toEqual({ status, down: down.length > 0 ? down : undefined });
+    });
   }
 
   it('answers 200 once PostgreSQL and Redis respond', async () => {

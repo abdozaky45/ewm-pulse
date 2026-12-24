@@ -7,7 +7,7 @@ import base from './jest.config.mjs';
  */
 export default {
   ...base,
-  roots: ['<rootDir>/test/integration'],
+  testMatch: ['<rootDir>/test/integration/**/*.spec.ts', '<rootDir>/src/**/*.integration.ts'],
   testPathIgnorePatterns: ['/node_modules/'],
   globalSetup: '<rootDir>/test/integration/support/global-setup.ts',
   globalTeardown: '<rootDir>/test/integration/support/global-teardown.ts',

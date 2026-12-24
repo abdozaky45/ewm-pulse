@@ -255,7 +255,7 @@ describe('a run that fails', () => {
     pass(2 * 60 * MINUTE);
     // What has changed is read before that.
     reject(/filter=[^&]*WhseTaskConfUTCDateTime/);
-    await expect(sync('warehouseTasks')).rejects.toMatchObject({ name: 'IncompleteSyncError' });
+    await expect(sync('warehouseTasks')).rejects.toMatchObject({ name: 'IncompleteJobError' });
 
     expect(await watermarks()).toEqual(before);
     const runs = await database.client.syncRun.findMany({ where: { startedAt: sap.now } });

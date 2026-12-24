@@ -10,7 +10,7 @@ import { type SyncRunOutcome, SyncRunRepository } from '../ports/sync-run.reposi
 import { WatermarkRepository } from '../ports/watermark.repository.port';
 import type { EntitySync } from './entity-sync';
 import { EntitySyncs } from './entity-syncs';
-import { explainFailure } from './explain-failure';
+import { explainFailure, logFailure } from './explain-failure';
 
 /** Finished runs are kept for this long, so that the list doesn't grow forever. */
 const KEEP_RUNS_FOR_MS = 30 * 24 * 60 * 60_000;
@@ -91,6 +91,7 @@ export class RunSyncUseCase {
         await this.runs.finish(run.id, { ...rest, counts: { ...soFar, deleted } });
       });
     } catch (error) {
+      logFailure(this.logger, warehouseCode ? `${entity} of ${warehouseCode}` : entity, error);
       await this.recordFailure(run.id, outcome(), error);
       throw error;
     }
