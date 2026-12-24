@@ -30,3 +30,12 @@ test('the System status panel reports that PostgreSQL and Redis are up', async (
   await expect(page.getByRole('listitem').filter({ hasText: 'PostgreSQL' })).toContainText('Up');
   await expect(page.getByRole('listitem').filter({ hasText: 'Redis' })).toContainText('Up');
 });
+
+test('the SAP connection panel reports that the mock answers', async ({ page }) => {
+  await page.goto('/sync');
+
+  await expect(page.getByRole('heading', { name: 'SAP connection' })).toBeVisible();
+  await expect(page.getByText('Reachable', { exact: true })).toBeVisible();
+  await expect(page.getByText('Local mock')).toBeVisible();
+  await expect(page.getByText('localhost:3191')).toBeVisible();
+});

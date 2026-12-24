@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Not the ports of `pnpm dev`, so that both can run at the same time.
 const API_PORT = 3190;
+const SAP_MOCK_PORT = 3191;
 const WEB_PORT = 4190;
 
 const isCi = Boolean(process.env.CI);
@@ -18,10 +19,24 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   webServer: [
     {
+      name: 'sap-mock',
+      command: 'pnpm start',
+      cwd: '../apps/sap-mock',
+      env: { SAP_MOCK_PORT: String(SAP_MOCK_PORT), SAP_MOCK_SIZE: 'small' },
+      port: SAP_MOCK_PORT,
+      reuseExistingServer: false,
+    },
+    {
       name: 'api',
       command: 'pnpm start',
       cwd: '../apps/api',
-      env: { API_PORT: String(API_PORT), LOG_LEVEL: 'warn' },
+      env: {
+        API_PORT: String(API_PORT),
+        LOG_LEVEL: 'warn',
+        // Whatever .env says, these tests never call SAP.
+        SAP_ADAPTER: 'mock',
+        SAP_BASE_URL: `http://localhost:${String(SAP_MOCK_PORT)}`,
+      },
       // Not /health/ready: when a service is down, a failed test says so better than a timeout.
       url: `http://localhost:${String(API_PORT)}/health/live`,
       stdout: 'pipe',
