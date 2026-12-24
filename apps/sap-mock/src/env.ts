@@ -7,6 +7,7 @@ const envSchema = z.object({
   SAP_MOCK_PORT: z.coerce.number().int().min(1).max(65535).default(3110),
   SAP_MOCK_SEED: z.coerce.number().int().default(1),
   SAP_MOCK_SIZE: z.enum(Object.keys(SIZES) as Size[]).default('medium'),
+  SAP_MOCK_TIME_SCALE: z.coerce.number().min(1).max(1_440).default(1),
 });
 
 /** @throws an error that names every variable with a bad value. */

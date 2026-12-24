@@ -16,12 +16,13 @@ pnpm --filter sap-mock dev
 
 It needs no build, because Node runs TypeScript directly.
 
-| Variable        | Default     | Meaning                                                             |
-| --------------- | ----------- | ------------------------------------------------------------------- |
-| `SAP_MOCK_PORT` | `3110`      | Change `SAP_BASE_URL` too, so that the API finds it                 |
-| `SAP_MOCK_HOST` | `localhost` | Where it listens                                                    |
-| `SAP_MOCK_SEED` | `1`         | Another number gives other data. The same number gives the same     |
-| `SAP_MOCK_SIZE` | `medium`    | `small` has 2 warehouses, `medium` 3 with about 950 bins, `large` 4 |
+| Variable              | Default     | Meaning                                                             |
+| --------------------- | ----------- | ------------------------------------------------------------------- |
+| `SAP_MOCK_PORT`       | `3110`      | Change `SAP_BASE_URL` too, so that the API finds it                 |
+| `SAP_MOCK_HOST`       | `localhost` | Where it listens                                                    |
+| `SAP_MOCK_SEED`       | `1`         | Another number gives other data. The same number gives the same     |
+| `SAP_MOCK_SIZE`       | `medium`    | `small` has 2 warehouses, `medium` 3 with about 950 bins, `large` 4 |
+| `SAP_MOCK_TIME_SCALE` | `1`         | How fast its time runs; see [below](#watch-a-day-in-minutes)        |
 
 ## The data
 
@@ -38,6 +39,23 @@ It needs no build, because Node runs TypeScript directly.
 - Some tasks are confirmed later than their last change says, a few of them by more than an hour. SAP does
   the same, and whoever reads only changes must cope with it.
 - Only codes that are verified are used. There are no waiting tasks.
+
+## Watch a day in minutes
+
+In real time there are about 20 new tasks an hour during the day, and 6 at night. To see more happen, make the
+time of the mock run faster. In `.env`:
+
+```bash
+SAP_MOCK_TIME_SCALE=60
+```
+
+The mock then begins **a day ago**, and an hour passes every minute. After about 24 minutes it has caught up, and goes
+on in real time. It never runs ahead, because no system has changes from the future.
+
+- Start with an empty database, [as for another SAP system](../../README.md#use-the-sap-sandbox). In one with
+  newer data, nothing new appears until the mock has caught up.
+- A restart of the mock begins a day ago again.
+- "Sync now" on the Sync page saves waiting for the next turn.
 
 ## What it supports
 

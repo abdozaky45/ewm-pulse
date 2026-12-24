@@ -60,7 +60,8 @@ pnpm dev                          # start the SAP mock, the API and the web app,
 Then open:
 
 - <http://localhost:5173/sync> for the web app. It should say "Healthy" and "Reachable", and after a few seconds
-  "Up to date" for all data. The mock works at night, too, but more slowly than during the day.
+  "Up to date" for all data. New work appears every few minutes, and
+  [`SAP_MOCK_TIME_SCALE=60`](apps/sap-mock/README.md#watch-a-day-in-minutes) shows a whole day in 24 minutes.
 - <http://localhost:5173/dev/charts> for the chart components with sample data, in development only
 - <http://localhost:3100/docs> for the API documentation
 

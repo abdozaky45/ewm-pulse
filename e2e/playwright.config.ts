@@ -41,7 +41,11 @@ export default defineConfig({
       name: 'sap-mock',
       command: 'pnpm start',
       cwd: '../apps/sap-mock',
-      env: { SAP_MOCK_PORT: String(SAP_MOCK_PORT), SAP_MOCK_SIZE: 'small' },
+      env: {
+        SAP_MOCK_PORT: String(SAP_MOCK_PORT),
+        SAP_MOCK_SIZE: 'small',
+        SAP_MOCK_TIME_SCALE: '1',
+      },
       port: SAP_MOCK_PORT,
       reuseExistingServer: false,
     },
