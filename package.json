@@ -4,7 +4,7 @@
   "private": true,
   "description": "Warehouse operations dashboard built on SAP EWM OData APIs. Not affiliated with SAP SE.",
   "license": "MIT",
-  "author": "Abdulrahman Zaky",
+  "author": "Abdulrahman Zaki",
   "type": "module",
   "engines": {
     "node": ">=24 <25"

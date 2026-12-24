@@ -69,4 +69,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow
 
 ## License
 
-[MIT](LICENSE) © 2026 Abdulrahman Zaky
+[MIT](LICENSE) © 2026 Abdulrahman Zaki
