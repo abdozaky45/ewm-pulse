@@ -8,7 +8,12 @@ import { createApp } from './create-app';
 import { AppConfig } from './shared/config/app-config';
 import { createOpenApiDocument } from './shared/openapi/document';
 
-/** The document depends only on the code. The app never starts, so nothing connects to these. */
+/**
+ * Run through `pnpm --filter api openapi`, which compiles to a folder of its own. Using `dist` would
+ * break an API that is running from there with `pnpm dev`.
+ *
+ * The document depends only on the code. The app never starts, so nothing connects to these.
+ */
 const config = AppConfig.fromEnv({
   LOG_LEVEL: 'error',
   DATABASE_URL: 'postgresql://unused',
@@ -20,7 +25,7 @@ async function main(): Promise<void> {
   const document = createOpenApiDocument(app);
   await app.close();
 
-  const path = resolve(__dirname, '../openapi.json');
+  const path = resolve('openapi.json');
   await writeFile(path, `${JSON.stringify(document, null, 2)}\n`);
   process.stdout.write(`Wrote ${path}\n`);
 }
