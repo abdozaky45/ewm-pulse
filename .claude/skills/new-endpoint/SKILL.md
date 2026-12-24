@@ -91,6 +91,8 @@ async find(@Param('id') id: string): Promise<Envelope<SyncRunDto>> {
 - Use `@ApiEnvelope(Dto, { status: 201 })` with `created()`, and `{ paginated: true }` with
   `paginated()`. Both decorators are in `apps/api/src/shared/openapi/api-envelope.decorator.ts`.
 - List every error the route can answer with in `@ApiErrors`.
+- Run `pnpm contracts:generate` and commit the result with your change. The web app gets its types from
+  there.
 
 ## 7. Tests
 
@@ -103,4 +105,5 @@ async find(@Param('id') id: string): Promise<Envelope<SyncRunDto>> {
 ## Done when
 
 - `pnpm check` passes.
-- The route is listed at `/docs` with its `/api/v1` path.
+- The route is listed at `/docs` with its `/api/v1` path, and in
+  `packages/contracts/src/openapi.generated.ts`.
