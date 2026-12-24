@@ -1,5 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+  // Only for the shadcn CLI, which looks for the alias here. TypeScript reads it from the app config.
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] } }
 }

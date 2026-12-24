@@ -6,6 +6,16 @@ import { reactRefresh } from 'eslint-plugin-react-refresh';
 
 const rootDir = import.meta.dirname;
 
+const NAMED_COLORS =
+  'white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
+const RAW_COLOR = [
+  String.raw`#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})(?![\w-])`,
+  String.raw`\b(rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(`,
+  // Tailwind's own palette, which the app removes.
+  String.raw`\b(bg|text|border|ring|outline|fill|stroke|shadow|from|via|to|decoration)-(${NAMED_COLORS})\b`,
+].join('|');
+const rawColorMessage = 'Use a colour token (src/app/styles/tokens.css), so that both themes work.';
+
 export default defineConfig(
   createEslintConfig({ tsconfigRootDir: rootDir }),
   createBoundaryConfig({
@@ -30,5 +40,12 @@ export default defineConfig(
   {
     files: ['src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat['recommended-latest'], reactRefresh.configs.vite()],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: `Literal[value=/${RAW_COLOR}/i]`, message: rawColorMessage },
+        { selector: `TemplateElement[value.raw=/${RAW_COLOR}/i]`, message: rawColorMessage },
+      ],
+    },
   },
 );

@@ -1,0 +1,92 @@
+/*
+ * Every colour of the app, once per theme. Components use the names, never a value.
+ *
+ * The --chart-* colours are checked for colour blindness and contrast against --card. Series take
+ * them in this order. Recheck them when changing one of them or --card.
+ */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  /* Surfaces and the text on them */
+  --background: #f9f9f9;
+  --foreground: #191919;
+  --card: #ffffff;
+  --card-foreground: #191919;
+  --muted: #f0f0f0;
+  --muted-foreground: #666666;
+  --accent: #ececec;
+  --accent-foreground: #191919;
+  --overlay: rgb(0 0 0 / 50%);
+
+  /* Controls */
+  --primary: #2370cd;
+  --primary-foreground: #ffffff;
+  --secondary: #ececec;
+  --secondary-foreground: #191919;
+  --destructive: #c93233;
+  --destructive-foreground: #ffffff;
+  --border: #e7e7e7;
+  --input: #8f8f8f;
+  --ring: #2370cd;
+
+  /* State. The plain ones are for icons, which always come with a label; the others for text. */
+  --good: #0aac23;
+  --good-text: #006c10;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --critical-text: #c93233;
+
+  /* Charts */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0b0b0b;
+  --foreground: #efefef;
+  --card: #191919;
+  --card-foreground: #efefef;
+  --muted: #222222;
+  --muted-foreground: #9c9c9c;
+  --accent: #262626;
+  --accent-foreground: #efefef;
+  --overlay: rgb(0 0 0 / 65%);
+
+  --primary: #5aa5f2;
+  --primary-foreground: #0b0b0b;
+  --secondary: #262626;
+  --secondary-foreground: #efefef;
+  --destructive: #f08182;
+  --destructive-foreground: #0b0b0b;
+  --border: #303030;
+  --input: #6b6b6b;
+  --ring: #5aa5f2;
+
+  --good: #0aac23;
+  --good-text: #53c556;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --critical-text: #f08182;
+
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
+  --chart-grid: #303030;
+  --chart-axis: #474747;
+}

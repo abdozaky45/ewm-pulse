@@ -9,6 +9,20 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ewm-pulse</title>
+    <script>
+      // Runs before the first paint, so the page never flashes in the wrong theme. The rest of the
+      // theme logic is in src/shared/hooks/use-theme.ts.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch (error) {
+          // The browser blocks storage: follow the system.
+        }
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
