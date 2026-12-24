@@ -56,10 +56,10 @@ the sandbox on 2026-12-24:
 
 - A change in what we read touches several places. The `ewm-adapter` skill lists them.
 - The mock has to grow with the adapter.
-- Phase 6 has to follow four rules, which the port and the primer explain:
+- The sync has to follow four rules, which the port and the primer explain:
   - A task is identified by its warehouse and number. SAP changes the rest of its key on confirmation.
-  - "Only changes" needs a long overlap between two reads, or a second question about confirmations: the
-    change time of a task can be more than an hour older than its confirmation.
+  - "Only changes" needs a second question about confirmations: the change time of a task can be more than an
+    hour older than its confirmation. [Decision 6](0006-background-sync.md) puts it into the adapter.
   - Bins don't change when their stock does, so occupancy can't be read by changes.
   - Stock can't be read by changes, only as a whole.
 - A real system needs one more value for `SAP_ADAPTER`, with a user and password. The adapter already

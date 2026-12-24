@@ -76,6 +76,7 @@ expanded.
 | What we read     | Fields we need, besides the key                                                                                                                    | Field for "changed since"                                           |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Warehouses       | none; the API has no name for a warehouse                                                                                                          | none                                                                |
+| Storage types    | none; the API has no name for them either                                                                                                          | none                                                                |
 | Storage bins     | storage type and section, empty, full, the three blocks, weight, last movement                                                                     | `EWMStorageBinLastChgDateTime`; see [Traps](#traps)                 |
 | Warehouse orders | status, queue, activity area, resource, created, started, confirmed, latest start                                                                  | `WhseOrderLastChgUTCDateTime`                                       |
 | Warehouse tasks  | status, process category, order, product, batch, planned, actual and difference quantity, both bins, queue, resource, delivery, created, confirmed | `WhseTaskLastChgUTCDateTime`                                        |
@@ -111,10 +112,10 @@ fails a sync.
   Canceled orders can have one, too. Our types leave it out.
 - **The change time of a task can be too early.** In the sandbox, 21 of 337 tasks were confirmed or
   canceled after their last change, most of them by seconds or minutes, but two by 83 minutes. Orders do the
-  same, by up to 25 seconds. Whoever reads only changes needs a long overlap, or must ask for the time of
-  confirmation as well.
+  same, by up to 25 seconds. Whoever reads only changes must ask for the time of confirmation as well.
+  Our adapter does.
 - **A bin doesn't know that its stock changed.** Of 216 bins with a last movement, 209 were moved after their
-  last change. For occupancy, read all bins, or use the stock.
+  last change. For occupancy, use the stock.
 - **A delivery header doesn't know that its items changed.** In the sandbox, 34 of 39 headers are older than
   one of their items. To find changed deliveries, look at both.
 - **"Nothing" is not `null`.** References that are not set arrive as an empty string or as `"0"`. Only
@@ -134,21 +135,26 @@ The Business Accelerator Hub offers a sandbox with SAP's test data.
 - Without a key, or with a wrong one, it answers 401 with a gateway error in its own format:
   `{"fault":{"faultstring":"Invalid ApiKey","detail":{"errorcode":"…"}}}`.
 - **It accepts 30 requests per second, and only 3 at once.** Beyond that it answers 500, not 429, with the code
-  `policies.ratelimit.SpikeArrestViolation`. The adapter waits and tries again.
+  `policies.ratelimit.SpikeArrestViolation`. The adapter
+  never sends more than 2 at once. If it still gets this answer, it waits and tries again.
 
 This is what `pnpm test:sandbox` found on 2026-12-24. Every API is there and has data:
 
-| Entity set                       | Records | `$orderby` | `$skip` and `$top` | "Changed since" |
-| -------------------------------- | ------- | ---------- | ------------------ | --------------- |
-| `Warehouse`                      | 4       | works      | works              | no such field   |
-| `WarehouseStorageBin`            | 2,108   | works      | works              | works           |
-| `WarehouseOrder`                 | 294     | works      | works              | works           |
-| `WarehouseTask`                  | 337     | works      | works              | works           |
-| `WarehousePhysicalStockProducts` | 199     | works      | works              | no such field   |
-| `WhseInboundDeliveryHead`        | 29      | works      | works              | works           |
-| `WhseInboundDeliveryItem`        | 44      | works      | works              | works           |
-| `WhseOutboundDeliveryOrderHead`  | 10      | works      | works              | works           |
-| `WhseOutboundDeliveryOrderItem`  | 13      | works      | works              | works           |
+| Entity set                       | Records | `$orderby` | `$skip` and `$top` | "Changed since" | "Finished since" |
+| -------------------------------- | ------- | ---------- | ------------------ | --------------- | ---------------- |
+| `Warehouse`                      | 4       | works      | works              | no such field   | not needed       |
+| `WarehouseStorageType`           | 51      | works      | works              | no such field   | not needed       |
+| `WarehouseStorageBin`            | 2,108   | works      | works              | works           | not needed       |
+| `WarehouseOrder`                 | 294     | works      | works              | works           | works            |
+| `WarehouseTask`                  | 337     | works      | works              | works           | works            |
+| `WarehousePhysicalStockProducts` | 199     | works      | works              | no such field   | not needed       |
+| `WhseInboundDeliveryHead`        | 29      | works      | works              | works           | not needed       |
+| `WhseInboundDeliveryItem`        | 44      | works      | works              | works           | not needed       |
+| `WhseOutboundDeliveryOrderHead`  | 10      | works      | works              | works           | not needed       |
+| `WhseOutboundDeliveryOrderItem`  | 13      | works      | works              | works           | not needed       |
+
+"Finished since" is the time of confirmation or cancellation. [sync-strategy.md](sync-strategy.md) says how our
+database keeps up with all of this.
 
 Most of it is in one warehouse. All tasks and orders are confirmed or canceled, and none is open. So the
 sandbox shows that reading works, but not how work progresses.
