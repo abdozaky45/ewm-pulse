@@ -38,9 +38,9 @@ export interface SapSource {
  * | Method                | Only changes | Remarks                                        |
  * | --------------------- | ------------ | ---------------------------------------------- |
  * | `listWarehouses`      | no           |                                                |
- * | `listStorageBins`     | yes          | May miss a bin of which only the stock changed |
- * | `listWarehouseOrders` | yes          |                                                |
- * | `listWarehouseTasks`  | yes          |                                                |
+ * | `listStorageBins`     | yes          | Misses bins of which only the stock changed    |
+ * | `listWarehouseOrders` | yes          | The same                                       |
+ * | `listWarehouseTasks`  | yes          | A confirmation can be later than the change    |
  * | `listPhysicalStock`   | no           | SAP has no time of change, so read all of it   |
  * | `listDeliveryOrders`  | yes          | Finds a delivery of which only an item changed |
  *

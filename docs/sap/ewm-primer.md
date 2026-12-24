@@ -73,18 +73,19 @@ the cloud and for on-premise systems.
 Headers and items are linked by `_WhseOutbDeliveryOrderItem` and `_WhseInbDeliveryItem`, which can be
 expanded.
 
-| What we read     | Fields we need, besides the key                                                                                                                    | Field for "changed since"                                           | Sandbox    |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------- |
-| Warehouses       | none; the API has no name for a warehouse                                                                                                          | none                                                                | unverified |
-| Storage bins     | storage type and section, empty, full, the three blocks, weight, last movement                                                                     | `EWMStorageBinLastChgDateTime`; see [below](#not-verified)          | unverified |
-| Warehouse orders | status, queue, activity area, resource, created, started, confirmed, latest start                                                                  | `WhseOrderLastChgUTCDateTime`                                       | unverified |
-| Warehouse tasks  | status, process category, order, product, batch, planned, actual and difference quantity, both bins, queue, resource, delivery, created, confirmed | `WhseTaskLastChgUTCDateTime`                                        | unverified |
-| Physical stock   | warehouse, product, batch, stock type, quantity, bin, handling unit, goods receipt, expiry                                                         | none                                                                | unverified |
-| Deliveries       | warehouse, type, partner, planned time; per item: product, quantity, three statuses, planned and actual goods issue                                | `EWMDelivLastChangeUTCDateTime`, on the header **and** on each item | unverified |
+| What we read     | Fields we need, besides the key                                                                                                                    | Field for "changed since"                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Warehouses       | none; the API has no name for a warehouse                                                                                                          | none                                                                |
+| Storage bins     | storage type and section, empty, full, the three blocks, weight, last movement                                                                     | `EWMStorageBinLastChgDateTime`; see [Traps](#traps)                 |
+| Warehouse orders | status, queue, activity area, resource, created, started, confirmed, latest start                                                                  | `WhseOrderLastChgUTCDateTime`                                       |
+| Warehouse tasks  | status, process category, order, product, batch, planned, actual and difference quantity, both bins, queue, resource, delivery, created, confirmed | `WhseTaskLastChgUTCDateTime`                                        |
+| Physical stock   | warehouse, product, batch, stock type, quantity, bin, handling unit, goods receipt, expiry                                                         | none                                                                |
+| Deliveries       | warehouse, type, partner, planned time; per item: product, quantity, three statuses, planned and actual goods issue                                | `EWMDelivLastChangeUTCDateTime`, on the header **and** on each item |
 
-SAP Help shows `$filter` with `eq` and `and` for tasks, stock and deliveries, and `$expand` for orders,
-tasks and deliveries. For outbound deliveries it recommends `$select`. Its pages for warehouses and bins
-show no query options. What else we rely on is [not verified](#not-verified).
+All of them accept `$filter` with `eq`, `ge` and `and` on the fields above, as well as `$select`, `$orderby`,
+`$top`, `$skip` and `$count`. Deliveries also accept `or`. Orders, tasks and deliveries have `$expand`.
+`$metadata` excludes the statuses, weights and volumes on the header of an outbound delivery from filters and
+sorting.
 
 There are more EWM APIs that we don't use: resources, available stock, fixed bin assignments and
 physical inventory.
@@ -93,27 +94,33 @@ physical inventory.
 
 | Field                                                                                          | Values                                                                            |
 | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `WarehouseTaskStatus`                                                                          | empty = open, `C` = confirmed; **assumed:** `A` = canceled, `B` = waiting         |
-| `WarehouseOrderStatus`                                                                         | empty = open, `D` = in process, `C` = confirmed; **assumed:** `A` = canceled      |
+| `WarehouseTaskStatus`                                                                          | empty = open, `C` = confirmed, `A` = canceled; **assumed:** `B` = waiting         |
+| `WarehouseOrderStatus`                                                                         | empty = open, `D` = in process, `C` = confirmed, `A` = canceled                   |
 | `WarehouseProcessCategory`                                                                     | the table [above](#how-work-gets-done)                                            |
 | `GoodsReceiptStatus`, `GoodsIssueStatus`, `PutawayStatus`, `PickingStatus`, `CompletionStatus` | `1` = not started, `2` = partially completed, `9` = completed; `0` = not relevant |
 
-That waiting and canceled tasks exist is certain, because SAP documents both. Only their letters are
-assumed. Orders can also be locked, but we don't know the letter. Any code we don't know becomes
-`unknown` in our types and never fails a sync.
+That waiting tasks exist is certain, because SAP documents them. Only their letter is assumed. Orders can
+also be locked, but we don't know the letter. Any code we don't know becomes `unknown` in our types and never
+fails a sync.
 
 ## Traps
 
-- **A task changes its key when it is confirmed.** In every SAP example, open tasks have
-  `WarehouseTaskItem` `0` and confirmed ones `1`. To recognise a task again, use the warehouse and the
-  task number, not the full key.
-- **A delivery header doesn't know that its items changed.** In SAP's own examples, the items were
-  changed weeks after the date on the header. To find changed deliveries, look at both.
+- **A task changes its key when it is confirmed.** Open and canceled tasks have `WarehouseTaskItem` `0`,
+  confirmed ones `1`. To recognise a task again, use the warehouse and the task number, not the full key.
+- **A canceled task has a time of confirmation.** It is the time of the cancellation, and nothing was moved.
+  Canceled orders can have one, too. Our types leave it out.
+- **The change time of a task can be too early.** In the sandbox, 21 of 337 tasks were confirmed or
+  canceled after their last change, most of them by seconds or minutes, but two by 83 minutes. Orders do the
+  same, by up to 25 seconds. Whoever reads only changes needs a long overlap, or must ask for the time of
+  confirmation as well.
+- **A bin doesn't know that its stock changed.** Of 216 bins with a last movement, 209 were moved after their
+  last change. For occupancy, read all bins, or use the stock.
+- **A delivery header doesn't know that its items changed.** In the sandbox, 34 of 39 headers are older than
+  one of their items. To find changed deliveries, look at both.
 - **"Nothing" is not `null`.** References that are not set arrive as an empty string or as `"0"`. Only
   dates use `null`.
-- **Header statuses are newer than the API.** Current documentation shows picking and goods issue
-  statuses on the header of a delivery, but the 2302 release has them only on the items. We use the
-  items.
+- **Only outbound headers have statuses,** and SAP can't filter by them. We use the statuses of the items in
+  both directions.
 - **Names of people.** Orders and tasks contain user names. We don't read them, because no KPI needs
   them.
 
@@ -126,36 +133,52 @@ The Business Accelerator Hub offers a sandbox with SAP's test data.
   [how to get one](../../README.md#use-the-sap-sandbox).
 - Without a key, or with a wrong one, it answers 401 with a gateway error in its own format:
   `{"fault":{"faultstring":"Invalid ApiKey","detail":{"errorcode":"…"}}}`.
+- **It accepts 30 requests per second, and only 3 at once.** Beyond that it answers 500, not 429, with the code
+  `policies.ratelimit.SpikeArrestViolation`. The adapter waits and tries again.
+
+This is what `pnpm test:sandbox` found on 2026-12-24. Every API is there and has data:
+
+| Entity set                       | Records | `$orderby` | `$skip` and `$top` | "Changed since" |
+| -------------------------------- | ------- | ---------- | ------------------ | --------------- |
+| `Warehouse`                      | 4       | works      | works              | no such field   |
+| `WarehouseStorageBin`            | 2,108   | works      | works              | works           |
+| `WarehouseOrder`                 | 294     | works      | works              | works           |
+| `WarehouseTask`                  | 337     | works      | works              | works           |
+| `WarehousePhysicalStockProducts` | 199     | works      | works              | no such field   |
+| `WhseInboundDeliveryHead`        | 29      | works      | works              | works           |
+| `WhseInboundDeliveryItem`        | 44      | works      | works              | works           |
+| `WhseOutboundDeliveryOrderHead`  | 10      | works      | works              | works           |
+| `WhseOutboundDeliveryOrderItem`  | 13      | works      | works              | works           |
+
+Most of it is in one warehouse. All tasks and orders are confirmed or canceled, and none is open. So the
+sandbox shows that reading works, but not how work progresses.
 
 ## How sure we are
 
 ### Verified
 
-| Fact                                                               | Source                                                                                     |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| API names, service paths, entity sets, keys, field names and types | SAP Cloud SDK for Java 4.32.0, which SAP generated from the `$metadata` of release 2302    |
-| Request and response format, values in samples                     | SAP Help for S/4HANA Cloud Public Edition 2608, listed [below](#sources)                   |
-| Empty and `C` for tasks and orders, categories `1`, `2`, `3`       | the same samples                                                                           |
-| `D` for orders in process                                          | SAP's open-source project `ewm-cloud-robotics`, now archived                               |
-| Categories `4` and `7`                                             | SAP Best Practices, "Define Activities"                                                    |
-| Delivery statuses `1`, `2`, `9`, and `0`                           | SAP Help, "WIP Inbound Delivery Status Out" and "Extended Warehouse Clerk"                 |
-| Sandbox address, `APIKey` header and the 401 format                | SAP Help for the Business Accelerator Hub, and requests to the sandbox without a valid key |
+| Fact                                                                                          | Source                                                                                                      |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Service paths, entity sets, keys, and the names and types of all 110 fields that the mock has | `$metadata` of the sandbox                                                                                  |
+| Which query options work, and which fields can't be filtered                                  | `$metadata` of the sandbox, and its answers                                                                 |
+| Large answers: 100 records and an `@odata.nextLink` without `$top`, everything with it        | The sandbox, with up to 2,108 records in one answer                                                         |
+| Our adapter reads every record and knows every code                                           | The sandbox: the numbers of records are the same as SAP's `$count`                                          |
+| Request and response format                                                                   | The sandbox, and SAP Help for S/4HANA Cloud Public Edition 2608, listed [below](#sources)                   |
+| Empty for open tasks and orders                                                               | SAP Help. The sandbox has none                                                                              |
+| `C` for tasks and orders, categories `1`, `2`, `3`                                            | SAP Help and the sandbox                                                                                    |
+| `A` for canceled tasks and orders                                                             | The sandbox: 18 tasks, all without a moved quantity, and 16 orders that have only such tasks                |
+| `D` for orders in process                                                                     | SAP's open-source project `ewm-cloud-robotics`, now archived                                                |
+| Categories `4` and `7`                                                                        | SAP Best Practices, "Define Activities"                                                                     |
+| Delivery statuses `1`, `2`, `9`, and `0`                                                      | SAP Help, "WIP Inbound Delivery Status Out" and "Extended Warehouse Clerk"; `1` and `9` also in the sandbox |
+| Address, `APIKey` header, 401 format and rate limit of the sandbox                            | SAP Help for the Business Accelerator Hub, and the sandbox itself                                           |
 
 ### Not verified
 
-The Hub shows `$metadata` and the sandbox only to people who are signed in, and this was written
-without an account.
-
-- **Whether the sandbox serves each API.** Without a key it answers 401 for any path, even one that
-  doesn't exist. `pnpm test:sandbox` finds out as soon as you have a key.
-- **The letters for canceled and waiting tasks and canceled orders.** They are marked as assumed above.
-- **`ge` on the "changed since" fields, `$orderby`, `$skip`, `$top` and `$count`, and any `$filter` on
-  bins.** They are standard OData V4, but SAP's pages for these APIs don't show them, and `$metadata`
-  could restrict them.
-- **How SAP splits large answers.** We expect `@odata.nextLink`, as in other SAP V4 services. If SAP sends
-  a short answer without one, we still ask for the rest, until an answer is empty.
-- **Whether the change time of a bin moves when only its stock changes.** Don't rely on it for
-  occupancy; read all bins, or use the stock.
+- **The letter for waiting tasks.** `B` is an assumption, and the sandbox has no such task.
+- **The letter for locked orders.** Unknown.
+- **How open work looks while it progresses.** The sandbox has only finished work, and we can only read.
+- **Other systems.** All of this is about the sandbox. An on-premise system can have an older release, with
+  fewer fields.
 
 ## Sources
 
@@ -176,4 +199,5 @@ without an account.
   [using an API key](https://help.sap.com/docs/SAP_API_BUSINESS_HUB/e56a6c50d31541ea826021dc8e721a53/2885d152cf7e4d3aae499c79abd27d0f.html),
   [trying out APIs](https://help.sap.com/docs/SAP_API_BUSINESS_HUB/e56a6c50d31541ea826021dc8e721a53/6a86b2433feb43899a9639d080dba752.html)
 - [SAP Cloud SDK for Java, S/4HANA OData V4 module](https://central.sonatype.com/artifact/com.sap.cloud.sdk.s4hana/s4hana-api-odata-v4/4.32.0)
-  on Maven Central. It has SAP's own licence, so nothing from it is copied here.
+  on Maven Central, from which the first version of this page came. It has SAP's own licence, so nothing
+  from it is copied here.

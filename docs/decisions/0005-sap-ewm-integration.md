@@ -6,8 +6,7 @@
 ## Context
 
 The dashboard needs warehouse data from SAP EWM, but most people who run this project have no SAP system. It
-must behave the same with invented data, with SAP's public sandbox and, one day, with a real system. SAP's
-API descriptions are only visible after signing in, so some facts can't be checked yet.
+must behave the same with invented data, with SAP's public sandbox and, one day, with a real system.
 
 ## Decision
 
@@ -35,13 +34,14 @@ API descriptions are only visible after signing in, so some facts can't be check
 
 ## Verified and assumed
 
-The [primer](../sap/ewm-primer.md#how-sure-we-are) lists every fact with its source. In short:
+The [primer](../sap/ewm-primer.md#how-sure-we-are) lists every fact with its source. We checked them against
+the sandbox on 2026-12-24:
 
-- **Verified:** the services, their paths, fields, types and formats, most codes, and how to sign in to the
-  sandbox.
-- **Assumed:** the codes `A` (canceled) and `B` (waiting), and that SAP accepts filters by time of change,
-  sorting and paging for these services, as OData V4 describes them.
-- **Unknown:** which of these APIs the sandbox offers.
+- **Verified:** the sandbox offers all of these APIs, with data. The fields and types are the ones we expected.
+  Sorting, paging and "changed since" work. The adapter read every record, and knew every code.
+- **Corrected:** SAP sets a time of confirmation on canceled tasks, too. Our types now leave it out.
+- **Still assumed:** the code `B` for waiting tasks. The code for locked orders is unknown.
+- **Not visible in the sandbox:** open work, because everything in it is finished.
 
 ## Alternatives considered
 
@@ -56,9 +56,11 @@ The [primer](../sap/ewm-primer.md#how-sure-we-are) lists every fact with its sou
 
 - A change in what we read touches several places. The `ewm-adapter` skill lists them.
 - The mock has to grow with the adapter.
-- Phase 6 has to follow three rules, which the port and the primer explain:
+- Phase 6 has to follow four rules, which the port and the primer explain:
   - A task is identified by its warehouse and number. SAP changes the rest of its key on confirmation.
-  - "Only changes" needs an overlap between two reads.
+  - "Only changes" needs a long overlap between two reads, or a second question about confirmations: the
+    change time of a task can be more than an hour older than its confirmation.
+  - Bins don't change when their stock does, so occupancy can't be read by changes.
   - Stock can't be read by changes, only as a whole.
 - A real system needs one more value for `SAP_ADAPTER`, with a user and password. The adapter already
   supports that; the configuration doesn't yet.

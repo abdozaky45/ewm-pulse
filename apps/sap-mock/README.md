@@ -32,8 +32,7 @@ It needs no build, because Node runs TypeScript directly.
 - There are 30 days of history. It goes on with the clock: open tasks get confirmed and new ones appear.
 - Each day is generated from the seed and its date alone. So a restart changes nothing, and a document
   keeps its number.
-- Only codes that are verified are used. There are no canceled or waiting tasks, because SAP's letters for
-  them are not certain.
+- Only codes that are verified are used. There are no canceled or waiting tasks yet.
 
 ## What it supports
 

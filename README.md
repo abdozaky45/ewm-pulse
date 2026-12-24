@@ -9,8 +9,8 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 5 is in progress: the API can read warehouses, bins, tasks, stock and deliveries from a
-> mock of SAP EWM. Nothing is stored or shown yet, except whether SAP answers.
+> **Status:** Phase 5 is in progress: the API can read warehouses, bins, tasks, stock and deliveries from
+> SAP's sandbox or from a mock. Nothing is stored or shown yet, except whether SAP answers.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -96,8 +96,8 @@ Set `SAP_ADAPTER=mock` to go back. The key belongs to you: never commit it.
 ewm-pulse is not affiliated with SAP SE. The sandbox is SAP's service, and SAP's terms apply to your use
 of it.
 
-Which of the EWM APIs the sandbox offers is not verified yet. The [EWM primer](docs/sap/ewm-primer.md)
-explains the APIs and the concepts behind them, and says what is verified and what isn't.
+The sandbox offers every API that ewm-pulse reads. The [EWM primer](docs/sap/ewm-primer.md) explains the
+APIs and the concepts behind them, and says what is verified and what isn't.
 
 ## Tests and checks
 
