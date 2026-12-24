@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type Size, SIZES } from './catalog.ts';
 import { Simulation, type Snapshot } from './simulation.ts';
 import { DAY, HOUR } from './time.ts';
+import type { Order } from './work.ts';
 
 const WEDNESDAY = Date.parse('2026-03-18T11:00:00Z');
 
@@ -14,7 +15,7 @@ function openTasksAt(simulation: Simulation, time: number): number {
   return simulation
     .at(time)
     .flatMap(tasksOf)
-    .filter(({ confirmedAt }) => confirmedAt > time).length;
+    .filter(({ finishedAt }) => finishedAt > time).length;
 }
 
 describe('the same seed', () => {
@@ -70,7 +71,7 @@ it('makes progress at every hour of the week, but most of it during the day', ()
   const times = new Simulation(1, 'medium')
     .at(WEDNESDAY + 9 * DAY)
     .flatMap(({ orders }) => orders)
-    .flatMap(({ createdAt, tasks }) => [createdAt, ...tasks.map((task) => task.confirmedAt)]);
+    .flatMap(({ createdAt, tasks }) => [createdAt, ...tasks.map((task) => task.finishedAt)]);
   const between = (from: number, until: number) =>
     times.filter((time) => time >= from && time < until).length;
 
@@ -87,12 +88,31 @@ it('finishes the open tasks as time passes', () => {
   const open = simulation
     .at(WEDNESDAY)
     .flatMap(tasksOf)
-    .filter(({ confirmedAt }) => confirmedAt > WEDNESDAY);
+    .filter(({ finishedAt }) => finishedAt > WEDNESDAY);
 
-  expect(open.filter(({ confirmedAt }) => confirmedAt > WEDNESDAY + HOUR).length).toBeLessThan(
+  expect(open.filter(({ finishedAt }) => finishedAt > WEDNESDAY + HOUR).length).toBeLessThan(
     open.length,
   );
-  expect(open.every(({ confirmedAt }) => confirmedAt < WEDNESDAY + 2 * DAY)).toBe(true);
+  expect(open.every(({ finishedAt }) => finishedAt < WEDNESDAY + 2 * DAY)).toBe(true);
+});
+
+it('replaces a canceled order by another one with the same tasks', () => {
+  const orders = new Simulation(1, 'medium').at(WEDNESDAY).flatMap((snapshot) => snapshot.orders);
+  const canceled = orders.filter((order) => order.isCanceled);
+  const contentOf = ({ tasks }: Order) =>
+    tasks.map(({ kind, handlingUnit, quantity, from, to }) =>
+      JSON.stringify([kind, handlingUnit, quantity, from, to]),
+    );
+
+  expect(canceled.length).toBeGreaterThan(orders.length * 0.03);
+  expect(canceled.length).toBeLessThan(orders.length * 0.08);
+  for (const order of canceled.filter(({ finishedAt }) => finishedAt <= WEDNESDAY)) {
+    expect(orders).toContainEqual(
+      expect.objectContaining({ isCanceled: false, createdAt: order.finishedAt }),
+    );
+    const replacements = orders.filter((it) => !it.isCanceled && it.createdAt === order.finishedAt);
+    expect(replacements.map(contentOf)).toContainEqual(contentOf(order));
+  }
 });
 
 describe.each(Object.keys(SIZES) as Size[])('the %s size', (size) => {
@@ -139,12 +159,12 @@ describe.each(Object.keys(SIZES) as Size[])('the %s size', (size) => {
     const pallets = Map.groupBy(tasks, (task) => `${String(task.warehouse)}/${task.handlingUnit}`);
 
     for (const steps of pallets.values()) {
-      const putaway = steps.find(({ kind }) => kind === 'putaway');
-      const picks = steps.filter(({ kind }) => kind === 'picking');
+      const putaway = steps.find(({ kind, isCanceled }) => kind === 'putaway' && !isCanceled);
+      const picks = steps.filter(({ kind, isCanceled }) => kind === 'picking' && !isCanceled);
       if (!putaway || picks.length === 0) {
         continue;
       }
-      expect(picks.every(({ confirmedAt }) => confirmedAt > putaway.confirmedAt)).toBe(true);
+      expect(picks.every(({ finishedAt }) => finishedAt > putaway.finishedAt)).toBe(true);
       expect(picks.reduce((sum, { quantity }) => sum + quantity, 0)).toBeLessThanOrEqual(
         putaway.quantity,
       );

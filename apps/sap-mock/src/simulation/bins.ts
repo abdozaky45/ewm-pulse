@@ -19,9 +19,9 @@ export interface Bin {
 
 export function binsOf(warehouse: Warehouse, orders: readonly Order[], now: number): Bin[] {
   const lastMovements = new Map<string, number>();
-  for (const { from, to, confirmedAt } of orders.flatMap(({ tasks }) => tasks)) {
-    for (const { bin } of confirmedAt <= now ? [from, to] : []) {
-      lastMovements.set(bin, Math.max(confirmedAt, lastMovements.get(bin) ?? 0));
+  for (const { from, to, finishedAt, isCanceled } of orders.flatMap(({ tasks }) => tasks)) {
+    for (const { bin } of finishedAt <= now && !isCanceled ? [from, to] : []) {
+      lastMovements.set(bin, Math.max(finishedAt, lastMovements.get(bin) ?? 0));
     }
   }
 

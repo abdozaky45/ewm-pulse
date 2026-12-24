@@ -31,7 +31,7 @@ export function movingStock(days: readonly Day[], now: number): Stock[] {
   for (const { number, issuedAt, items } of days.flatMap(({ outbound }) => outbound)) {
     for (const { pick, number: item } of items) {
       const { task, pallet } = pick;
-      if (task.confirmedAt > now) {
+      if (task.finishedAt > now) {
         continue;
       }
       picked.set(pallet.handlingUnit, (picked.get(pallet.handlingUnit) ?? 0) + task.quantity);
@@ -66,10 +66,10 @@ export function movingStock(days: readonly Day[], now: number): Stock[] {
 }
 
 function placeOf({ putaway, move }: Pallet, now: number): Place {
-  if (move && move.confirmedAt <= now) {
+  if (move && move.finishedAt <= now) {
     return move.to;
   }
-  return putaway.confirmedAt <= now ? putaway.to : GOODS_RECEIPT;
+  return putaway.finishedAt <= now ? putaway.to : GOODS_RECEIPT;
 }
 
 /** Slow-moving goods, which no task ever touches. */

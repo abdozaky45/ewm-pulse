@@ -14,7 +14,11 @@ export interface Task {
   readonly to: Place;
   readonly handlingUnit: string;
   readonly delivery: { readonly number: string; readonly item: string } | undefined;
-  readonly confirmedAt: number;
+  readonly isCanceled: boolean;
+  /** When it is confirmed or canceled. */
+  readonly finishedAt: number;
+  /** What SAP then says about the last change. It can be earlier. */
+  readonly changedAt: number;
 }
 
 export interface Order {
@@ -23,9 +27,13 @@ export interface Order {
   readonly queue: string;
   readonly resource: string;
   readonly createdAt: number;
-  readonly startedAt: number;
+  /** `undefined` when it is canceled before anybody starts. */
+  readonly startedAt: number | undefined;
   readonly latestStartAt: number | undefined;
-  readonly confirmedAt: number;
+  /** All of its tasks are canceled with it. */
+  readonly isCanceled: boolean;
+  readonly finishedAt: number;
+  readonly changedAt: number;
   readonly tasks: readonly Task[];
 }
 

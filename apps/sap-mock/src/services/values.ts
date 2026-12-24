@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 export const OPEN = '';
 export const ORDER_IN_PROCESS = 'D';
 export const CONFIRMED = 'C';
+export const CANCELED = 'A';
 export const NOT_STARTED = '1';
 export const PARTIALLY_COMPLETED = '2';
 export const COMPLETED = '9';

@@ -2,10 +2,10 @@ import type { EntitySet, Row, Service } from '../odata/entity.ts';
 import type { Snapshot } from '../simulation/simulation.ts';
 import type { Order, Task, TaskKind } from '../simulation/work.ts';
 import {
+  CANCELED,
   CONFIRMED,
   dateTime,
   dateTimeIfPast,
-  latestPast,
   NO_NUMBER,
   NO_TEXT,
   OPEN,
@@ -94,36 +94,45 @@ export function orderAndTaskService(snapshotsAt: (now: Date) => readonly Snapsho
 }
 
 function toOrder(warehouse: string, order: Order, now: number): Row {
-  const { createdAt, startedAt, confirmedAt, latestStartAt } = order;
+  const { createdAt, startedAt, latestStartAt } = order;
+  const isStarted = startedAt !== undefined && startedAt <= now;
+  const isFinished = order.finishedAt <= now;
   return {
     EWMWarehouse: warehouse,
     WarehouseOrder: order.number,
-    WarehouseOrderStatus:
-      confirmedAt <= now ? CONFIRMED : startedAt <= now ? ORDER_IN_PROCESS : OPEN,
+    WarehouseOrderStatus: isFinished ? endOf(order) : isStarted ? ORDER_IN_PROCESS : OPEN,
     WhseOrderCreationDateTime: dateTime(createdAt),
-    WarehouseOrderStartDateTime: dateTimeIfPast(startedAt, now),
-    WhseOrderConfirmedDateTime: dateTimeIfPast(confirmedAt, now),
-    WhseOrderLastChgUTCDateTime: latestPast([createdAt, startedAt, confirmedAt], now),
+    WarehouseOrderStartDateTime: isStarted ? dateTime(startedAt) : null,
+    // As in SAP, an order that was canceled before its start has no time here.
+    WhseOrderConfirmedDateTime: isFinished && isStarted ? dateTime(order.finishedAt) : null,
+    WhseOrderLastChgUTCDateTime: isFinished
+      ? dateTime(order.changedAt)
+      : dateTime(isStarted ? startedAt : createdAt),
     WhseOrderLatestStartDateTime: latestStartAt === undefined ? null : dateTime(latestStartAt),
     ActivityArea: order.area,
     Queue: order.queue,
-    ExecutingResource: startedAt <= now ? order.resource : NO_TEXT,
+    ExecutingResource: isStarted ? order.resource : NO_TEXT,
   };
 }
 
+function endOf({ isCanceled }: Order | Task): string {
+  return isCanceled ? CANCELED : CONFIRMED;
+}
+
 function toTask(warehouse: string, order: Order, task: Task, now: number): Row {
-  const isConfirmed = task.confirmedAt <= now;
+  const isFinished = task.finishedAt <= now;
+  const isConfirmed = isFinished && !task.isCanceled;
   const kind = KINDS[task.kind];
   return {
     EWMWarehouse: warehouse,
     WarehouseTask: task.number,
-    // Part of the key, and yet it changes, as in SAP.
+    // Part of the key, and yet it changes, as in SAP. A canceled task keeps it.
     WarehouseTaskItem: isConfirmed ? '1' : '0',
     WarehouseOrder: order.number,
     WhseTaskCrtnUTCDateTime: dateTime(order.createdAt),
-    WhseTaskLastChgUTCDateTime: latestPast([order.createdAt, task.confirmedAt], now),
-    WhseTaskConfUTCDateTime: dateTimeIfPast(task.confirmedAt, now),
-    WarehouseTaskStatus: isConfirmed ? CONFIRMED : OPEN,
+    WhseTaskLastChgUTCDateTime: dateTime(isFinished ? task.changedAt : order.createdAt),
+    WhseTaskConfUTCDateTime: dateTimeIfPast(task.finishedAt, now),
+    WarehouseTaskStatus: isFinished ? endOf(task) : OPEN,
     WarehouseProcessType: kind.processType,
     WarehouseProcessCategory: kind.category,
     Product: task.product.code,

@@ -6,8 +6,11 @@ const ROOT = '/sap/opu/odata4/sap';
 const WAREHOUSES = `${ROOT}/api_warehouse_2/srvd_a2x/sap/warehouse/0001/Warehouse`;
 const BINS = `${ROOT}/api_whse_storage_bin_2/srvd_a2x/sap/warehousestoragebin/0001/WarehouseStorageBin`;
 const TASKS = `${ROOT}/api_warehouse_order_task_2/srvd_a2x/sap/warehouseorder/0001/WarehouseTask`;
+const ORDERS = TASKS.replace(/Task$/, 'Order');
 const STOCK = `${ROOT}/api_whse_physstockprod/srvd_a2x/sap/whsephysicalstockproducts/0001/WarehousePhysicalStockProducts`;
 const INBOUND = `${ROOT}/api_whse_inb_delivery_2/srvd_a2x/sap/warehouseinbounddelivery/0001/WhseInboundDeliveryHead`;
+
+const HOUR = 3_600_000;
 
 interface Collection {
   '@odata.context': string;
@@ -122,8 +125,12 @@ it('expands the items of a delivery', async () => {
 });
 
 it('confirms a task when its time has come, which changes its key', async () => {
-  const [before] = await values(TASKS, { $filter: "WarehouseTaskStatus eq ''", $top: 1 });
-  time += 24 * 3_600_000;
+  const open = { $filter: "WarehouseTaskStatus eq ''", $top: 1 };
+  while ((await values(TASKS, open)).length === 0) {
+    time += HOUR;
+  }
+  const [before] = await values(TASKS, open);
+  time += 24 * HOUR;
   const [after] = await values(TASKS, {
     $filter: `EWMWarehouse eq '${String(before?.EWMWarehouse)}' and WarehouseTask eq '${String(before?.WarehouseTask)}'`,
   });
@@ -136,9 +143,55 @@ it('confirms a task when its time has come, which changes its key', async () => 
   expect(after).toMatchObject({
     WarehouseTaskItem: '1',
     WarehouseTaskStatus: 'C',
-    WhseTaskLastChgUTCDateTime: after?.WhseTaskConfUTCDateTime,
+    WhseTaskConfUTCDateTime: expect.any(String) as string,
     TargetQuantityInBaseUnit: before?.TargetQuantityInBaseUnit,
   });
+});
+
+it('has a time of confirmation for canceled tasks, which moved nothing', async () => {
+  const canceled = await values(TASKS, { $filter: "WarehouseTaskStatus eq 'A'" });
+
+  expect(canceled.length).toBeGreaterThan(10);
+  for (const task of canceled) {
+    expect(task).toMatchObject({
+      WarehouseTaskItem: '0',
+      WhseTaskConfUTCDateTime: expect.any(String) as string,
+      ActualQuantityInBaseUnit: 0,
+      DifferenceQuantityInBaseUnit: 0,
+    });
+  }
+});
+
+it('has canceled orders with and without a start, and only the first have a time of confirmation', async () => {
+  const canceled = await values(ORDERS, { $filter: "WarehouseOrderStatus eq 'A'" });
+  const { true: started = [], false: neverStarted = [] } = Object.groupBy(canceled, (order) =>
+    String(order.WarehouseOrderStartDateTime !== null),
+  );
+
+  expect(started.length).toBeGreaterThan(0);
+  expect(neverStarted.length).toBeGreaterThan(0);
+  expect(started.every((order) => order.WhseOrderConfirmedDateTime !== null)).toBe(true);
+  expect(neverStarted.every((order) => order.WhseOrderConfirmedDateTime === null)).toBe(true);
+});
+
+it('confirms some tasks later than their last change says, a few of them by more than 20 minutes', async () => {
+  const lags: number[] = [];
+  const confirmed = { $filter: "WarehouseTaskStatus eq 'C'", $top: 100 };
+  for (let page = 0; page < 10; page += 1) {
+    for (const task of await values(TASKS, { ...confirmed, $skip: page * 100 })) {
+      const [confirmedAt, changedAt] = [
+        task.WhseTaskConfUTCDateTime,
+        task.WhseTaskLastChgUTCDateTime,
+      ].map((value) => Date.parse(String(value)));
+      lags.push(Number(confirmedAt) - Number(changedAt));
+    }
+  }
+
+  const late = lags.filter((lag) => lag > 0);
+  expect(Math.min(...lags)).toBe(0);
+  expect(late.length).toBeGreaterThan(lags.length * 0.02);
+  expect(late.length).toBeLessThan(lags.length * 0.12);
+  expect(late.filter((lag) => lag > HOUR / 3).length).toBeGreaterThan(0);
 });
 
 it('calls a bin empty exactly when it has no stock', async () => {

@@ -141,7 +141,7 @@ function toInboundItems(warehouse: string, delivery: Inbound, now: number): Row[
   const { number, announcedAt, receivedAt } = delivery;
 
   return delivery.items.map(({ number: item, product, quantity, pallets }) => {
-    const putaways = pallets.map(({ putaway }) => putaway.confirmedAt);
+    const putaways = pallets.map(({ putaway }) => putaway.finishedAt);
     const done = putaways.filter((time) => time <= now).length;
     const putawayStatus =
       done === 0 ? NOT_STARTED : done < putaways.length ? PARTIALLY_COMPLETED : COMPLETED;
@@ -173,15 +173,15 @@ function toOutboundItems(warehouse: string, delivery: Outbound, now: number): Ro
     Batch: NO_TEXT,
     ProductQuantity: task.quantity,
     QuantityUnit: 'PC',
-    PickingStatus: task.confirmedAt <= now ? COMPLETED : NOT_STARTED,
+    PickingStatus: task.finishedAt <= now ? COMPLETED : NOT_STARTED,
     GoodsIssueStatus: leftStatus,
     CompletionStatus: leftStatus,
     ActlGoodsIssueStartUTCDateTime: dateTimeIfPast(issuedAt, now),
-    EWMDelivLastChangeUTCDateTime: latestPast([createdAt, task.confirmedAt, issuedAt], now),
+    EWMDelivLastChangeUTCDateTime: latestPast([createdAt, task.finishedAt, issuedAt], now),
   }));
 }
 
-/** `CUSTOMER-07` becomes `Customer 07`. */
+/** `CUST-07` becomes `Customer 07`. */
 function nameOf(partner: string): string {
   const [kind = '', number = ''] = partner.split('-');
   return `${kind.charAt(0)}${kind.slice(1).toLowerCase()} ${number}`;

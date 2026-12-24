@@ -1,6 +1,6 @@
 import { BIN_GROUPS, type Catalog, GOODS_RECEIPT, type Place, type Warehouse } from './catalog.ts';
 import { Numbering } from './numbering.ts';
-import { planOrders } from './plan-orders.ts';
+import { planOrders, tasksToDo } from './plan-orders.ts';
 import { randomFor } from './random.ts';
 import { HOUR, MINUTE, startOf, timeOfDay, weekdayOf, wholeSecond } from './time.ts';
 import type { Inbound, Order, Pallet, Task } from './work.ts';
@@ -70,11 +70,11 @@ export function planInbound(
       random,
     );
     orders.push(...putaway);
-    const done = putaway.flatMap(({ tasks }) => tasks);
+    const done = tasksToDo(putaway);
 
     deliveries.push({
       number,
-      partner: `SUPPLIER-${String(random.integer(1, 12)).padStart(2, '0')}`,
+      partner: `SUPP-${String(random.integer(1, 12)).padStart(2, '0')}`,
       announcedAt: wholeSecond(startOf(day - 1) + random.between(8, 16) * HOUR),
       plannedAt,
       receivedAt,
@@ -82,15 +82,15 @@ export function planInbound(
         ...item,
         pallets: done.splice(0, tasks.length).map((task): Pallet => {
           const target = random.chance(0.15) ? spare.shift() : undefined;
-          const order = target && planMove(task, target);
-          orders.push(...(order ? [order] : []));
+          const moving = target ? planMove(task, target) : [];
+          orders.push(...moving);
           return {
             handlingUnit: task.handlingUnit,
             product: task.product,
             quantity: task.quantity,
             receivedAt,
             putaway: task,
-            move: order?.tasks[0],
+            move: tasksToDo(moving)[0],
           };
         }),
       })),
@@ -98,7 +98,7 @@ export function planInbound(
   }
   return { deliveries, orders };
 
-  function planMove(putaway: Task, to: Place): Order | undefined {
+  function planMove(putaway: Task, to: Place): Order[] {
     const createdAt = startOf(day + DAYS_UNTIL_MOVE) + random.between(8, 16) * HOUR;
     const task = {
       ...putaway,
@@ -111,7 +111,7 @@ export function planInbound(
       { tasks: [task], createdAt, queue: 'INTERNAL', area: 'RACK', delays: 0.05 },
       moves,
       random,
-    )[0];
+    );
   }
 }
 

@@ -1,6 +1,6 @@
 import { type Catalog, GOODS_ISSUE, type Warehouse } from './catalog.ts';
 import { Numbering } from './numbering.ts';
-import { planOrders } from './plan-orders.ts';
+import { planOrders, tasksToDo } from './plan-orders.ts';
 import { randomFor } from './random.ts';
 import { HOUR, MINUTE, startOf, timeOfDay, wholeSecond } from './time.ts';
 import type { Order, Outbound, Pallet, Pick } from './work.ts';
@@ -58,11 +58,11 @@ export function planOutbound(
     );
     orders.push(...picking);
 
-    const picked = picking.flatMap(({ tasks }) => tasks);
-    const lastPick = Math.max(...picked.map(({ confirmedAt }) => confirmedAt));
+    const picked = tasksToDo(picking);
+    const lastPick = Math.max(...picked.map(({ finishedAt }) => finishedAt));
     deliveries.push({
       number,
-      partner: `CUSTOMER-${String(random.integer(1, 40)).padStart(2, '0')}`,
+      partner: `CUST-${String(random.integer(1, 40)).padStart(2, '0')}`,
       createdAt: wholeSecond(startOf(day - 1) + random.between(12, 20) * HOUR),
       departureAt,
       arrivalAt: departureAt + random.integer(12, 36) * HOUR,
