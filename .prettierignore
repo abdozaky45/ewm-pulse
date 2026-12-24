@@ -3,3 +3,4 @@ dist/
 build/
 coverage/
 apps/api/src/shared/database/generated/
+apps/api/openapi.json

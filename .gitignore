@@ -9,6 +9,7 @@ build/
 
 # Generated code
 apps/api/src/shared/database/generated/
+apps/api/openapi.json
 
 # Test output
 coverage/

@@ -12,3 +12,5 @@ allowBuilds:
   # Downloads its engine when a command first needs it.
   '@prisma/engines': false
   prisma: false
+  # Only sends install telemetry.
+  '@scarf/scarf': false
