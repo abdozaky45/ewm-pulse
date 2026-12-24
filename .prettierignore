@@ -3,6 +3,8 @@ dist/
 dist-dev/
 build/
 coverage/
+playwright-report/
+test-results/
 apps/api/src/shared/database/generated/
 apps/api/openapi.json
 packages/contracts/src/openapi.generated.ts

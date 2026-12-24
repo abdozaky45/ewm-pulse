@@ -1,0 +1,19 @@
+{
+  "name": "@ewm-pulse/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser tests of the whole application.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "browser": "playwright install chromium",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@ewm-pulse/config": "workspace:*",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "typescript": "~6.0.3"
+  }
+}

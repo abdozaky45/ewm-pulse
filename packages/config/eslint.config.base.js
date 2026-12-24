@@ -14,7 +14,14 @@ const MAX_LINES_PER_FILE = 400;
  */
 export function createEslintConfig({ tsconfigRootDir }) {
   return defineConfig(
-    globalIgnores(['**/dist/', '**/dist-dev/', '**/build/', '**/coverage/']),
+    globalIgnores([
+      '**/dist/',
+      '**/dist-dev/',
+      '**/build/',
+      '**/coverage/',
+      '**/playwright-report/',
+      '**/test-results/',
+    ]),
     js.configs.recommended,
     tseslint.configs.strictTypeChecked,
     tseslint.configs.stylisticTypeChecked,

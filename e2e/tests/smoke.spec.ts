@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+const PAGES = ['Overview', 'Warehouse Tasks', 'Stock & Bins', 'Deliveries', 'Sync'];
+
+/** The panel asks again every 10 seconds, so one early "Degraded" is not a failure. */
+const NEXT_POLL_MS = 15_000;
+
+test('every page in the sidebar opens', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.goto('/');
+  const sidebar = page.getByRole('navigation', { name: 'Main' });
+
+  await expect(sidebar.getByRole('link')).toHaveText(PAGES);
+  // From the last to the first, so that every click changes the page.
+  for (const name of PAGES.toReversed()) {
+    await sidebar.getByRole('link', { name }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    await expect(page).toHaveTitle(`${name} · ewm-pulse`);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the System status panel reports that PostgreSQL and Redis are up', async ({ page }) => {
+  await page.goto('/sync');
+
+  await expect(page.getByRole('heading', { name: 'System status' })).toBeVisible();
+  await expect(page.getByText('Healthy', { exact: true })).toBeVisible({ timeout: NEXT_POLL_MS });
+  await expect(page.getByRole('listitem').filter({ hasText: 'PostgreSQL' })).toContainText('Up');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Redis' })).toContainText('Up');
+});
