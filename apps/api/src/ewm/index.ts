@@ -4,6 +4,7 @@ export type { StorageBin } from './domain/storage-bin';
 export type { Warehouse } from './domain/warehouse';
 export type { WarehouseOrder } from './domain/warehouse-order';
 export type { WarehouseTask } from './domain/warehouse-task';
+export { EwmModule } from './ewm.module';
 export {
   type ChangedSinceQuery,
   type DeliveryQuery,

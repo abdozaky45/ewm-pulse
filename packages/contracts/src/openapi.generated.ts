@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    readonly "/api/v1/sap/status": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Which SAP system is in use, and does it answer? */
+        readonly get: operations["SapController_status_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/health/live": {
         readonly parameters: {
             readonly query?: never;
@@ -96,6 +113,31 @@ export interface components {
             /** Format: date-time */
             readonly timestamp: string;
         };
+        readonly SapStatusDto: {
+            /**
+             * @description The value of SAP_ADAPTER.
+             * @example mock
+             */
+            readonly adapter: string;
+            /**
+             * Format: date-time
+             * @description The result can be a few seconds old.
+             */
+            readonly checkedAt: string;
+            /**
+             * @description Host and port of the SAP system.
+             * @example localhost:3110
+             */
+            readonly host: string;
+            /** @example 12 */
+            readonly latencyMs: number | null;
+            /**
+             * @description Why SAP cannot be used, when it is not reachable.
+             * @example null
+             */
+            readonly problem: string | null;
+            readonly reachable: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -105,6 +147,29 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    readonly "SapController_status_api/v1": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["SapStatusDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+        };
+    };
     readonly HealthController_live: {
         readonly parameters: {
             readonly query?: never;
