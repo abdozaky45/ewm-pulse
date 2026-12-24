@@ -1,6 +1,7 @@
 import { type Env, envSchema } from './env.schema';
 import { InvalidEnvironmentError } from './invalid-environment.error';
 import { type SapConfig, toSapConfig } from './sap-env';
+import { type SyncConfig, toSyncConfig } from './sync-env';
 
 /** The validated configuration. Inject this class wherever a setting is needed. */
 export class AppConfig {
@@ -10,6 +11,7 @@ export class AppConfig {
   readonly databaseUrl: string;
   readonly redisUrl: string;
   readonly sap: SapConfig;
+  readonly sync: SyncConfig;
 
   constructor(env: Env) {
     this.isProduction = env.NODE_ENV === 'production';
@@ -18,6 +20,7 @@ export class AppConfig {
     this.databaseUrl = env.DATABASE_URL;
     this.redisUrl = env.REDIS_URL;
     this.sap = toSapConfig(env);
+    this.sync = toSyncConfig(env, this);
   }
 
   /** @throws {InvalidEnvironmentError} listing every variable that is missing or invalid. */

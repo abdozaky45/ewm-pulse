@@ -50,6 +50,46 @@ describe('AppConfig.fromEnv', () => {
     expect(error.message).not.toContain('hunter2');
   });
 
+  describe('the sync', () => {
+    const MINUTE = 60_000;
+
+    it('reads tasks and orders most often', () => {
+      const { everyMs, overlapMs } = AppConfig.fromEnv(VALID).sync;
+
+      expect(everyMs).toMatchObject({ warehouseTasks: 2 * MINUTE, physicalStock: 30 * MINUTE });
+      expect(overlapMs).toBe(5 * MINUTE);
+    });
+
+    it.each([
+      ['on by default', {}, true],
+      ['off in production', { NODE_ENV: 'production' }, false],
+      [
+        'on where it is asked for',
+        { NODE_ENV: 'production', SYNC_MANUAL_TRIGGER_ENABLED: 'true' },
+        true,
+      ],
+      ['off where it is not wanted', { SYNC_MANUAL_TRIGGER_ENABLED: 'false' }, false],
+      [
+        'off when nothing is synced',
+        { SYNC_ENABLED: 'false', SYNC_MANUAL_TRIGGER_ENABLED: 'true' },
+        false,
+      ],
+    ])('can be started by hand: %s', (_, env, expected) => {
+      expect(AppConfig.fromEnv({ ...VALID, ...env }).sync.isManualTriggerEnabled).toBe(expected);
+    });
+
+    it.each([
+      ['SYNC_ENABLED', 'no'],
+      ['SYNC_WAREHOUSE_TASKS_EVERY_MINUTES', '0'],
+      ['SYNC_OVERLAP_MINUTES', '-1'],
+      ['SYNC_STOCK_RETENTION_DAYS', '1.5'],
+    ])('rejects a wrong %s', (variable, value) => {
+      const { problems } = problemsOf({ ...VALID, [variable]: value });
+
+      expect(problems.map((problem) => problem.variable)).toEqual([variable]);
+    });
+  });
+
   describe('SAP', () => {
     it('reads the local mock by default', () => {
       expect(AppConfig.fromEnv(VALID).sap).toEqual({

@@ -7,6 +7,8 @@ import { AppConfig } from '../config/app-config';
 import { PrismaClient } from './generated/client';
 
 const CONNECTION_TIMEOUT_MS = 5_000;
+/** Prisma's default of 5 seconds is short for a statement that touches a whole table of a large warehouse. */
+const TRANSACTION_TIMEOUT_MS = 30_000;
 
 const logger = new Logger('Database');
 
@@ -32,6 +34,7 @@ export class PrismaService extends PrismaClient implements OnApplicationShutdown
           }),
         },
       ),
+      transactionOptions: { timeout: TRANSACTION_TIMEOUT_MS },
       // The other formats quote the query's arguments in error messages, and so in the logs.
       errorFormat: 'minimal',
     });

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { checkSapEnv, sapEnv } from './sap-env';
+import { syncEnv } from './sync-env';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 
@@ -20,6 +21,7 @@ export const envSchema = z
     }),
     REDIS_URL: z.url({ protocol: /^rediss?$/, error: 'must be set to a redis:// URL' }),
     ...sapEnv,
+    ...syncEnv,
   })
   .superRefine(checkSapEnv);
 

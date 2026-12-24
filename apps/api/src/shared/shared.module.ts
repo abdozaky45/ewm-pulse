@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 
+import { ClockModule } from './clock/clock.module';
 import type { AppConfig } from './config/app-config';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
@@ -15,6 +16,7 @@ export class SharedModule {
       module: SharedModule,
       imports: [
         ConfigModule.register(config),
+        ClockModule,
         LoggingModule,
         DatabaseModule,
         RedisModule,
