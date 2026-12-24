@@ -38,14 +38,10 @@ change.
 
 For example: `feat(api): add health endpoint`.
 
-## Pull request checklist
+## Pull requests
 
-- [ ] The change does one thing, and the description explains why.
-- [ ] `pnpm check` passes.
-- [ ] New behaviour has tests, and bug fixes have a test that failed before the fix.
-- [ ] Documentation is updated if behaviour, setup or architecture changed.
-- [ ] Every new dependency is used in this change.
-- [ ] There are no secrets, real warehouse data or company-specific names, including in tests and
-      screenshots.
+The description starts with a checklist; go through it before you ask for a review. CI then runs every
+check, including those that need Docker or a browser. All of them also run on your machine: see
+[Tests and checks](README.md#tests-and-checks).
 
 Significant technical decisions get a short record in [docs/decisions](docs/decisions).

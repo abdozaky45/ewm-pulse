@@ -1,0 +1,40 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Is it a security problem?** Then don't open an issue. Use **Report a vulnerability** in the Security tab.
+
+        Please leave out secrets, real warehouse data and company names, including in logs and screenshots.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: |
+        1. Run `pnpm dev`
+        2. Open …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The API's log lines, or the request ID from the error message.
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Commit, operating system and browser
+      placeholder: 1a2b3c4, Windows 11, Chrome 161
+    validations:
+      required: true
