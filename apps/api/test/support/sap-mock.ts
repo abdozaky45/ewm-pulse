@@ -1,0 +1,49 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+import { createSapMock } from '@ewm-pulse/sap-mock';
+
+/** Fewer than the adapter asks for, so that every long list has links to follow. */
+const MAX_PAGE_SIZE = 100;
+
+/** Returns `true` when it answered the request, so that the mock doesn't. */
+export type Interceptor = (request: IncomingMessage, response: ServerResponse) => boolean;
+
+export interface TestSapMock {
+  readonly baseUrl: string;
+  /** The mock's clock. It only moves when a test moves it. */
+  now: Date;
+  /** Stands between the adapter and the mock, to break something or to look at a request. */
+  intercept: Interceptor | undefined;
+  /** Every address that was asked for, without the host. */
+  readonly requests: string[];
+  close(): Promise<void>;
+}
+
+/** Runs the SAP mock on a free port, inside the process of the test. */
+export async function startSapMock(now: Date): Promise<TestSapMock> {
+  const mock = createSapMock({ size: 'small', maxPageSize: MAX_PAGE_SIZE, now: () => running.now });
+  await mock.ready();
+
+  const server = createServer((request, response) => {
+    running.requests.push(request.url ?? '');
+    if (!running.intercept?.(request, response)) {
+      mock.routing(request, response);
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+
+  const running: TestSapMock = {
+    baseUrl: `http://127.0.0.1:${String(port)}`,
+    now,
+    intercept: undefined,
+    requests: [],
+    close: async () => {
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
+      await mock.close();
+    },
+  };
+  return running;
+}
