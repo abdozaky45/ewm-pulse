@@ -10,19 +10,19 @@ asked for, then stop for review. In the README it stays "In progress" until the 
 
 | Path                 | Contents                                                         |
 | -------------------- | ---------------------------------------------------------------- |
-| `apps/api`           | NestJS 11 + Fastify, Prisma, PostgreSQL, Redis; BullMQ later     |
+| `apps/api`           | NestJS 11 + Fastify, Prisma, PostgreSQL, Redis, BullMQ           |
 | `apps/web`           | React 19 + Vite, TanStack Query, Tailwind 4, shadcn/ui, Recharts |
 | `apps/sap-mock`      | Stand-in for the SAP EWM APIs, with invented data                |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration               |
 | `packages/contracts` | API types generated from OpenAPI; never edited by hand           |
 | `e2e`                | Playwright tests of the whole application                        |
-| `docs/`              | `architecture.md`, `decisions/` and `sap/ewm-primer.md`          |
+| `docs/`              | `architecture.md`, `decisions/`, `sap/` (primer, sync strategy)  |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
 
-Use the matching skill in `.claude/skills/`: `new-feature` (a feature folder in the API), `new-endpoint` (any new or changed
-route), `prisma-model` (any schema change), `ewm-adapter` (anything read from SAP), `new-page`,
-`new-query-hook` (calling an endpoint from the web app) or `new-chart` (a chart or KPI tile).
+Use the matching skill in `.claude/skills/`: `new-feature` (a feature folder in the API), `new-endpoint` (any new or
+changed route), `prisma-model` (any schema change), `ewm-adapter` (anything read from SAP), `sync-entity` (anything
+of it that we store), `new-page`, `new-query-hook` (calling an endpoint) or `new-chart` (a chart or KPI tile).
 
 ## Commands
 
@@ -44,7 +44,7 @@ Requires Node 24. Use pnpm, never npm or yarn.
 ## Tests and CI
 
 - Unit tests sit next to the code and need no services. Most tests belong here. Integration tests
-  (`apps/api/test/integration`) cover every repository. Keep e2e tests few.
+  (`apps/api/test/integration`, `*.integration.ts`) cover every repository. Keep e2e tests few.
 - `.github/workflows/ci.yml` runs one job per check: `quality`, `unit`, `contracts`, `integration`,
   `migrations`, `e2e`, `build` and `secrets`. It fails when generated types or migrations are out of date.
 - Add a new check as a script first, then to CI. Job names are required checks on GitHub, so renaming one
@@ -53,12 +53,12 @@ Requires Node 24. Use pnpm, never npm or yarn.
 ## Backend layering
 
 Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports`, `persistence`,
-`adapters`, `__tests__`. `apps/api/src/health` is the example to copy.
+`adapters`, `__tests__`. `src/health` is the example to copy, and `src/sync` the one with data and jobs.
 
 - Controllers receive, delegate and return. They hold no business rules.
 - One use case per file in `application`.
 - `domain` is plain TypeScript: no NestJS, no Prisma.
-- `application` depends only on `domain`, `ports` and, from `shared`, errors and `TransactionRunner`.
+- `application` depends only on `domain`, `ports` and, from `shared`, errors, `TransactionRunner`, `Clock`, `AppConfig`.
 - Ports are abstract classes and serve as their own injection tokens.
 - `persistence` and `adapters` implement ports; the feature's module connects them.
 - Import another feature only from its `index.ts`. `src/shared` never imports a feature.
@@ -97,6 +97,7 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 - Never guess a field or a code. Prove it from SAP's documentation, or mark it as unverified in the primer.
 - The mock is the default. It must work without SAP access, and answer only what SAP would.
 - SAP is called from background jobs, never while serving a request. Only `/sap/status` may.
+- The adapter never sends more than two requests at once. Only a full sync may mark records as deleted.
 
 ## Code rules
 

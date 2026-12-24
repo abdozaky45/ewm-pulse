@@ -9,8 +9,9 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 5 is done: the API can read warehouses, bins, tasks, stock and deliveries from SAP's
-> sandbox or from a mock. Phase 6, which stores them in the background, is in progress.
+> **Status:** The API copies warehouses, bins, tasks, stock and deliveries from SAP's sandbox or from a mock into
+> its database, and the Sync page shows how that is going. This is phase 6, which is in progress until it is
+> reviewed. KPIs and the dashboard come next.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -24,7 +25,8 @@ SAP EWM ──► apps/api (adapter → sync → db → kpi → REST) ──► 
 
 - **SAP sits behind a port.** One OData adapter reads any SAP system. By default that is
   [a local mock](apps/sap-mock) with invented data, which answers like SAP.
-- **Sync runs in the background.** The dashboard reads from its own database and never waits on SAP.
+- **Sync runs in the background.** The dashboard reads from its own database and never waits on SAP. Most runs
+  read only [what has changed](docs/sap/sync-strategy.md).
 - **One repository.** The API, web app and shared packages live together in a pnpm workspace.
 
 Read more in [docs/architecture.md](docs/architecture.md) and [docs/decisions](docs/decisions).
@@ -33,7 +35,7 @@ Read more in [docs/architecture.md](docs/architecture.md) and [docs/decisions](d
 
 | Area    | Tools                                                                                  |
 | ------- | -------------------------------------------------------------------------------------- |
-| API     | NestJS 11, Fastify, Prisma, PostgreSQL, Redis; BullMQ planned                          |
+| API     | NestJS 11, Fastify, Prisma, PostgreSQL, Redis, BullMQ                                  |
 | Web     | React 19, Vite, TanStack Query, Tailwind 4, shadcn/ui, Recharts, react-hook-form + zod |
 | Tooling | Node 24, pnpm, TypeScript, ESLint, Prettier, Husky, commitlint                         |
 | Testing | Jest, Vitest, Testcontainers, Playwright, GitHub Actions                               |
@@ -57,7 +59,8 @@ pnpm dev                          # start the SAP mock, the API and the web app,
 
 Then open:
 
-- <http://localhost:5173/sync> for the web app. It should say "Healthy" and "Reachable".
+- <http://localhost:5173/sync> for the web app. It should say "Healthy" and "Reachable", and after a few seconds
+  "Up to date" for all data. The mock works at night, too, but more slowly than during the day.
 - <http://localhost:5173/dev/charts> for the chart components with sample data, in development only
 - <http://localhost:3100/docs> for the API documentation
 
@@ -65,13 +68,28 @@ The API uses port 3100 rather than the usual 3000, so that it doesn't clash with
 5173 is taken, Vite uses the next free one and prints it. To move the API, set `API_PORT` in
 `.env`; the web app follows. `pnpm --filter api dev` and `pnpm --filter web dev` start one of them.
 
-Business routes are served under `/api/v1`. So far there is one, `GET /api/v1/sap/status`.
+Business routes are served under `/api/v1`:
+
+| Route                       | Purpose                                           |
+| --------------------------- | ------------------------------------------------- |
+| `GET /api/v1/sap/status`    | Which SAP system is in use, and does it answer    |
+| `GET /api/v1/sync/status`   | How recent the copy of the data is, for each kind |
+| `GET /api/v1/sync/runs`     | What the sync has done, with filters and pages    |
+| `POST /api/v1/sync/trigger` | Sync now; off in production by default            |
 
 The defaults in `.env.example` match `docker-compose.yml`, so you don't need to change anything.
 PostgreSQL is published on port **5433** instead of the usual 5432, so that it doesn't clash with a
 PostgreSQL installed on your machine.
 
 `docker compose down` stops the services and keeps their data; add `--volumes` to delete it.
+
+## Settings of the sync
+
+The sync starts with the API. How often it runs, how much it reads again and how long the history of the stock is
+kept can be set in `.env`; [`.env.example`](.env.example) explains each setting. `SYNC_ENABLED=false` turns it off.
+
+There is no sign-in yet, so in production nobody can start a sync over the API unless
+`SYNC_MANUAL_TRIGGER_ENABLED=true`.
 
 ## Use the SAP sandbox
 
@@ -88,10 +106,14 @@ read SAP's own test data instead:
    SAP_SANDBOX_API_KEY=<your key>
    ```
 
-4. The Sync page now says "SAP sandbox". `pnpm test:sandbox` lists which of the APIs return data, and
-   which query options they accept.
+4. The Sync page now says "SAP sandbox". Records of the mock stay in the database, but are no longer updated.
+   For a clean start, run `docker compose down --volumes` first, which deletes all data, and then create the
+   tables again.
 
 Set `SAP_ADAPTER=mock` to go back. The key belongs to you: never commit it.
+
+`pnpm test:sandbox` lists which of the APIs return data and which query options they accept, and then syncs
+everything into a database of its own. It doesn't need the steps above, only the key.
 
 ewm-pulse is not affiliated with SAP SE. The sandbox is SAP's service, and SAP's terms apply to your use
 of it.
@@ -101,14 +123,14 @@ APIs and the concepts behind them, and says what is verified and what isn't.
 
 ## Tests and checks
 
-| Command                 | What it does                                                                | Needs                            |
-| ----------------------- | --------------------------------------------------------------------------- | -------------------------------- |
-| `pnpm check`            | Format check, lint, type check and unit tests; run it before every push     | Nothing                          |
-| `pnpm test`             | Unit tests of every app, and the SAP adapter against the mock               | Nothing                          |
-| `pnpm test:coverage`    | The same, with a report in `coverage/` of each app                          | Nothing                          |
-| `pnpm test:integration` | The API against a real PostgreSQL and Redis, in containers it starts itself | Docker                           |
-| `pnpm test:e2e`         | Builds the apps and opens them in Chromium                                  | `.env`, and the services running |
-| `pnpm test:sandbox`     | Asks the SAP sandbox for a little of everything                             | A key; without one it is skipped |
+| Command                 | What it does                                                                | Needs                              |
+| ----------------------- | --------------------------------------------------------------------------- | ---------------------------------- |
+| `pnpm check`            | Format check, lint, type check and unit tests; run it before every push     | Nothing                            |
+| `pnpm test`             | Unit tests of every app, and the SAP adapter against the mock               | Nothing                            |
+| `pnpm test:coverage`    | The same, with a report in `coverage/` of each app                          | Nothing                            |
+| `pnpm test:integration` | The API against a real PostgreSQL and Redis, in containers it starts itself | Docker                             |
+| `pnpm test:e2e`         | Builds the apps and opens them in Chromium                                  | `.env`, and the services running   |
+| `pnpm test:sandbox`     | Reads the SAP sandbox, and syncs it into a container                        | Docker and a key, or it is skipped |
 
 Before the first e2e run, download the browser with `pnpm --filter e2e browser`.
 

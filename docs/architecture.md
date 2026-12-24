@@ -1,8 +1,9 @@
 # Architecture
 
 ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. This document describes
-the agreed target. The API can read SAP EWM, and the web app shows whether SAP answers. Sync, KPIs and the
-dashboard do not exist yet. The [roadmap](../README.md#roadmap) shows which phase delivers each part.
+the agreed target. The API copies SAP EWM data into its database in the background, and the web app shows how
+that is going. KPIs and the dashboard do not exist yet. The [roadmap](../README.md#roadmap) shows which phase
+delivers each part.
 
 ## Overview
 
@@ -52,8 +53,9 @@ Each feature owns one folder under `apps/api/src/`, one level deep:
 └── index.ts       what other features may import
 ```
 
-Create a folder only when it has a file to hold. `apps/api/src/health` is the reference example. When
-`adapters` has many files, group them by task, as `apps/api/src/ewm/adapters` does.
+Create a folder only when it has a file to hold. `apps/api/src/health` is the reference example, and
+`apps/api/src/sync` the one with data and background jobs. When a folder has many files, group them by task, as
+`apps/api/src/ewm/adapters` does.
 
 `src/shared` holds what every feature builds on: configuration, database, Redis, logging, errors, HTTP
 behaviour and OpenAPI. It knows nothing about any feature.
@@ -61,8 +63,8 @@ behaviour and OpenAPI. It knows nothing about any feature.
 ### Dependency rules
 
 - `domain` imports nothing from the framework, Prisma or the other layers.
-- `application` depends on `domain`, `ports` and, from `shared`, errors and `TransactionRunner`. It never
-  imports `persistence`, `adapters` or `controller`.
+- `application` depends on `domain`, `ports` and, from `shared`, errors, `TransactionRunner`, `Clock` and
+  `AppConfig`. It never imports `persistence`, `adapters` or `controller`.
 - `persistence` and `adapters` implement `ports`. Only the feature's module connects the two.
 - A feature imports another feature only from its `index.ts`, never from the files inside it.
 - `shared` never imports from a feature.
@@ -173,6 +175,7 @@ SapEwmPort ◄── ODataEwmAdapter ──HTTP──► apps/sap-mock    SAP_AD
   function that maps it to our own type. A code that we don't know becomes `unknown`.
 - **Lists arrive in pages,** fetched only when they are needed. The table in the port says which lists can
   return only what has changed.
+- **At most two requests run at a time,** whoever asks. The others wait. SAP's sandbox refuses more than three.
 - **Failures** are retried when they may be temporary: no answer, 429 or a 5xx, up to four attempts, with
   growing pauses or as long as SAP asks. Whatever remains becomes an `unavailable` error with a `SAP_…`
   code. What SAP itself said is only logged.
@@ -184,11 +187,31 @@ SapEwmPort ◄── ODataEwmAdapter ──HTTP──► apps/sap-mock    SAP_AD
 
 ## Sync
 
-Data moves from SAP to the database in background jobs run by BullMQ:
+`apps/api/src/sync` keeps a copy of the SAP data in PostgreSQL, one table for each kind of record.
 
-1. **Fetch** records through `SapEwmPort`.
-2. **Store** them under a dedupe key, so running the same job twice changes nothing.
-3. **Snapshot** the state needed for KPIs and trends.
+```
+schedule ──► QueuePort ──► SyncEntityUseCase ──► RunSyncUseCase ───► sync_runs, sync_watermarks
+POST /trigger  BullMQ       each warehouse        │         ▲
+                                                  ▼         │
+                                             SapEwmPort   RecordStores ──► the tables
+```
+
+1. **A job per entity** arrives at its interval, or by hand. BullMQ runs one at a time for each entity, also when
+   there are several APIs, and tries a failed one again.
+2. **Fetch** through `SapEwmPort`, page by page: everything, or only what has changed since the watermark.
+3. **Store** under SAP's key. A hash of the content decides whether there is anything to write, so running
+   the same job twice changes nothing.
+4. **Finish** in one transaction: mark what a full sync no longer saw as deleted, add the stock to its
+   history, move the watermark, and write the result of the run.
+
+A run that fails writes why, and leaves the watermark where it was. [sync-strategy.md](sap/sync-strategy.md) says
+what is read how and when, and [decision 6](decisions/0006-background-sync.md) gives the reasons.
+
+| Route                       | Answers                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `GET /api/v1/sync/status`   | How each entity is doing: health, last success, last attempt, age and records |
+| `GET /api/v1/sync/runs`     | The runs of the last 30 days, with filters and pages                          |
+| `POST /api/v1/sync/trigger` | Starts a sync; off in production until there is authentication                |
 
 Dashboard requests read only from our own database and never wait on SAP. If SAP is slow or down,
 the dashboard keeps working on the last synced data and shows how old it is.
@@ -223,8 +246,13 @@ These apply from the phase in which the relevant code first appears.
 | The mock's fields and types are compared with those that SAP documents         | 5     |
 | An unknown SAP code becomes `unknown`; a missing field is an error             | 5     |
 | An SAP key never leaves its server and never appears in a log or an answer     | 5     |
+| SAP never gets more than two requests at a time                                | 6     |
+| A sync can be repeated at any time without changing the result                 | 6     |
+| A watermark moves only together with the success of its run                    | 6     |
+| Only a sync that has read everything may mark a record as deleted              | 6     |
+| Time comes from `Clock` where a rule depends on it, so that tests can set it   | 6     |
 
-The rules of phases 2 to 5 are in place. Two more apply everywhere: source files stay under 400 lines of
+The rules of phases 2 to 6 are in place. Two more apply everywhere: source files stay under 400 lines of
 code, which ESLint enforces, and a dependency is added only in the change that first uses it.
 
 ## Tests
@@ -233,8 +261,8 @@ code, which ESLint enforces, and a dependency is added only in the change that f
 | ----------- | ------------------------------------------------------------------- | ---------------------------------- |
 | Unit        | `__tests__/` and `test/` in the API, beside the file in the web app | Nothing outside the process        |
 | Contract    | `*.contract.spec.ts` in `apps/api/src/ewm`                          | The SAP mock, in the same process  |
-| Sandbox     | `*.sandbox.ts` in `apps/api/src/ewm`                                | The SAP sandbox, by hand only      |
-| Integration | `apps/api/test/integration/`                                        | PostgreSQL and Redis in containers |
+| Sandbox     | `*.sandbox.ts` in the API                                           | The SAP sandbox, by hand only      |
+| Integration | `apps/api/test/integration/`, and `*.integration.ts` in a feature   | PostgreSQL and Redis in containers |
 | e2e         | `e2e/`                                                              | The built apps, in Chromium        |
 
 A test belongs to the first kind that can prove its point. [Decision 4](decisions/0004-ci-and-testing.md)
