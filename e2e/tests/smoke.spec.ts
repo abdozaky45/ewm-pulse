@@ -33,6 +33,8 @@ test('the System status panel reports that PostgreSQL and Redis are up', async (
 });
 
 test('the data from SAP arrives, and "Sync now" brings more', async ({ page }) => {
+  // The first sync alone may take as long as a whole test usually has.
+  test.setTimeout(60_000);
   await page.goto('/sync');
   const status = page.getByRole('table', { name: 'Sync status' });
   const runs = page.getByRole('table', { name: 'Sync runs' });
