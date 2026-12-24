@@ -1,0 +1,179 @@
+import { setTimeout as wait } from 'node:timers/promises';
+
+import { Logger } from '@nestjs/common';
+import { z } from 'zod';
+
+import { type ODataQuery, toQueryString } from './odata-query';
+import {
+  failureFromException,
+  failureFromResponse,
+  invalidResponse,
+  parseJson,
+  type SapFailure,
+} from './sap-failure';
+
+export interface ODataClientOptions {
+  readonly baseUrl: string;
+  readonly headers?: Readonly<Record<string, string>>;
+  /** Records per request. SAP may split the answer into smaller parts. */
+  readonly pageSize?: number;
+  readonly timeoutMs?: number;
+  /** How often to try at most, including the first time. */
+  readonly maxAttempts?: number;
+  /** Waits between two attempts. Tests replace it. */
+  readonly sleep?: (ms: number) => Promise<unknown>;
+}
+
+const FIRST_DELAY_MS = 500;
+/** When SAP asks for more patience than this, it is better to fail and to come back another time. */
+const LONGEST_DELAY_MS = 30_000;
+
+const collection = z.object({
+  value: z.array(z.unknown()),
+  '@odata.nextLink': z.string().optional(),
+});
+
+type Attempt = { readonly body: z.infer<typeof collection> } | { readonly failure: SapFailure };
+
+/** Reads collections from OData V4 services. Knows nothing about warehouses. */
+export class ODataClient {
+  private readonly logger = new Logger(ODataClient.name);
+  private readonly options: Required<ODataClientOptions>;
+
+  constructor(options: ODataClientOptions) {
+    this.options = {
+      headers: {},
+      pageSize: 1_000,
+      timeoutMs: 30_000,
+      maxAttempts: 4,
+      sleep: (ms) => wait(ms),
+      ...options,
+      baseUrl: options.baseUrl.replace(/\/+$/, ''),
+    };
+  }
+
+  /**
+   * Every record that matches, page by page. The query needs an `orderBy` that is unique: without one,
+   * SAP could return a record twice and leave out another.
+   *
+   * @param resource the path of an entity set, below the base URL.
+   */
+  async *pages<T>(
+    resource: string,
+    query: ODataQuery & Required<Pick<ODataQuery, 'orderBy'>>,
+    schema: z.ZodType<T>,
+  ): AsyncGenerator<readonly T[], void, undefined> {
+    const { pageSize } = this.options;
+
+    for (let skip = 0, received = pageSize; received === pageSize; skip += pageSize) {
+      received = 0;
+      const page = { ...query, top: pageSize, ...(skip > 0 && { skip }) };
+      let search: string | undefined = toQueryString(page);
+
+      while (search !== undefined) {
+        const body = await this.getWithRetries(resource, search);
+        const records = readRecords(body.value, schema, resource);
+        received += records.length;
+        if (records.length > 0) {
+          yield records;
+        }
+        search = nextSearch(body['@odata.nextLink'], search, resource);
+      }
+    }
+  }
+
+  /** One request, without a second try. Rejects with the reason when it fails. */
+  async check(resource: string, query: ODataQuery, timeoutMs: number): Promise<void> {
+    const attempt = await this.get(resource, toQueryString(query), timeoutMs);
+    if ('failure' in attempt) {
+      throw attempt.failure.error;
+    }
+  }
+
+  private async getWithRetries(
+    resource: string,
+    search: string,
+  ): Promise<z.infer<typeof collection>> {
+    const { maxAttempts, timeoutMs, sleep } = this.options;
+
+    for (let attempt = 1; ; attempt += 1) {
+      const result = await this.get(resource, search, timeoutMs);
+      if ('body' in result) {
+        return result.body;
+      }
+      const { error, isTemporary, retryAfterMs = 0 } = result.failure;
+      const delay = Math.max(retryAfterMs, backoff(attempt));
+      if (!isTemporary || attempt >= maxAttempts || delay > LONGEST_DELAY_MS) {
+        throw error;
+      }
+      this.logger.warn(
+        `${error.code} for ${resource}, attempt ${String(attempt)} of ${String(maxAttempts)}`,
+      );
+      await sleep(delay);
+    }
+  }
+
+  private async get(resource: string, search: string, timeoutMs: number): Promise<Attempt> {
+    const { baseUrl, headers } = this.options;
+    // Without the query, because logs must not contain it.
+    const diagnostics = { resource };
+
+    let response: Response;
+    let text: string;
+    try {
+      response = await fetch(`${baseUrl}/${resource}?${search}`, {
+        headers: { Accept: 'application/json', ...headers },
+        signal: AbortSignal.timeout(timeoutMs),
+        // Following one could take the credentials to another server.
+        redirect: 'manual',
+      });
+      text = await response.text();
+    } catch (cause) {
+      return { failure: failureFromException(cause, diagnostics) };
+    }
+
+    if (!response.ok) {
+      return { failure: failureFromResponse(response, text, diagnostics) };
+    }
+    const body = collection.safeParse(parseJson(text));
+    return body.success
+      ? { body: body.data }
+      : { failure: invalidResponse({ ...diagnostics, reason: 'Not a collection' }) };
+  }
+}
+
+function readRecords<T>(values: readonly unknown[], schema: z.ZodType<T>, resource: string): T[] {
+  const result = z.array(schema).safeParse(values);
+  if (!result.success) {
+    // Names the fields, but not their values.
+    const problems = result.error.issues
+      .slice(0, 5)
+      .map(({ path, code }) => `${path.join('.')}: ${code}`);
+    throw invalidResponse({ resource, problems }).error;
+  }
+  return result.data;
+}
+
+/**
+ * Takes only the query from the link. Its address may be relative, or may name a host that is not the
+ * one we talk to, as behind a proxy, and the credentials must not go anywhere else.
+ */
+function nextSearch(
+  link: string | undefined,
+  current: string,
+  resource: string,
+): string | undefined {
+  if (link === undefined) {
+    return undefined;
+  }
+  const [, next = ''] = link.split('?', 2);
+  if (next === '' || next === current) {
+    throw invalidResponse({ resource, reason: 'The link to the next page leads nowhere' }).error;
+  }
+  return next;
+}
+
+/** Doubles with every attempt. The random part keeps several clients from returning all at once. */
+function backoff(attempt: number): number {
+  return FIRST_DELAY_MS * 2 ** (attempt - 1) * (0.5 + Math.random() / 2);
+}
