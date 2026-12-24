@@ -1,0 +1,75 @@
+import type { Place, Product } from './catalog.ts';
+
+export type TaskKind = 'putaway' | 'picking' | 'internal';
+
+/** A task with its whole future. What has already happened depends on the time it is looked at. */
+export interface Task {
+  readonly number: string;
+  readonly kind: TaskKind;
+  readonly product: Product;
+  readonly quantity: number;
+  /** Less than planned was there. */
+  readonly missing: number;
+  readonly from: Place;
+  readonly to: Place;
+  readonly handlingUnit: string;
+  readonly delivery: { readonly number: string; readonly item: string } | undefined;
+  readonly confirmedAt: number;
+}
+
+export interface Order {
+  readonly number: string;
+  readonly area: string;
+  readonly queue: string;
+  readonly resource: string;
+  readonly createdAt: number;
+  readonly startedAt: number;
+  readonly latestStartAt: number | undefined;
+  readonly confirmedAt: number;
+  readonly tasks: readonly Task[];
+}
+
+export interface Pallet {
+  readonly handlingUnit: string;
+  readonly product: Product;
+  readonly quantity: number;
+  readonly receivedAt: number;
+  readonly putaway: Task;
+  readonly move: Task | undefined;
+}
+
+export interface Inbound {
+  readonly number: string;
+  readonly partner: string;
+  readonly announcedAt: number;
+  readonly plannedAt: number;
+  readonly receivedAt: number;
+  readonly items: readonly {
+    readonly number: string;
+    readonly product: Product;
+    readonly quantity: number;
+    readonly pallets: readonly Pallet[];
+  }[];
+}
+
+export interface Pick {
+  readonly pallet: Pallet;
+  readonly task: Task;
+}
+
+export interface Outbound {
+  readonly number: string;
+  readonly partner: string;
+  readonly createdAt: number;
+  readonly departureAt: number;
+  readonly arrivalAt: number;
+  readonly issuedAt: number;
+  readonly items: readonly { readonly number: string; readonly pick: Pick }[];
+}
+
+/** Everything that a day brings. It never changes, whenever it is generated. */
+export interface Day {
+  readonly inbound: readonly Inbound[];
+  readonly outbound: readonly Outbound[];
+  readonly orders: readonly Order[];
+}

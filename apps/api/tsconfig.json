@@ -5,12 +5,13 @@
     "module": "node20",
     "lib": ["ES2024"],
     "types": ["node", "jest"],
-    "rootDir": ".",
-    "outDir": "dist",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "isolatedModules": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    // The tests import the SAP mock, which Node runs as TypeScript, so its imports end in ".ts".
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "include": ["src", "test", "prisma.config.ts"]
 }

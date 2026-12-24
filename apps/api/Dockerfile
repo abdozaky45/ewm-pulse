@@ -8,6 +8,8 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY packages/config/package.json packages/config/
+# Only used by tests, but the install fails without it.
+COPY apps/sap-mock/package.json apps/sap-mock/
 
 # No install scripts here and below: they set up Git hooks and need files that aren't copied yet.
 FROM base AS dependencies

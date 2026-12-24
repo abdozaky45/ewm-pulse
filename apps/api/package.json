@@ -42,6 +42,7 @@
   },
   "devDependencies": {
     "@ewm-pulse/config": "workspace:*",
+    "@ewm-pulse/sap-mock": "workspace:*",
     "@nestjs/cli": "^11.0.24",
     "@testcontainers/postgresql": "^12.2.3",
     "@testcontainers/redis": "^12.2.3",

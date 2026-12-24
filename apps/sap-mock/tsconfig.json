@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@ewm-pulse/config/tsconfig.base.json",
+  "compilerOptions": {
+    "module": "node20",
+    "lib": ["ES2024"],
+    "types": ["node"],
+    // Node runs these files as they are, so only syntax that it can strip is allowed.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.ts"]
+}

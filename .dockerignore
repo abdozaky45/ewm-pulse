@@ -5,6 +5,7 @@
 !pnpm-workspace.yaml
 !packages/config
 !apps/api
+!apps/sap-mock/package.json
 
 **/node_modules
 **/dist
