@@ -104,6 +104,15 @@ describe('records as SAP sends them', () => {
     });
   });
 
+  it('has no time of confirmation for canceled work, although SAP sends one', () => {
+    const task = { ...confirmedTasks.value[0], WarehouseTaskStatus: 'A' };
+    const order = { ...confirmedOrder, WarehouseOrderStatus: 'A' };
+
+    const canceled = { status: 'canceled', confirmedAt: null };
+    expect(toWarehouseTask(sapWarehouseTask.parse(task))).toMatchObject(canceled);
+    expect(toWarehouseOrder(sapWarehouseOrder.parse(order))).toMatchObject(canceled);
+  });
+
   it('maps physical stock', () => {
     expect(toPhysicalStock(sapPhysicalStock.parse(physicalStock.value[0]))).toEqual({
       warehouseCode: 'WH01',

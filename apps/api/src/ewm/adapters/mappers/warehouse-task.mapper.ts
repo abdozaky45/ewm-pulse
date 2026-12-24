@@ -35,12 +35,13 @@ export const sapWarehouseTask = z.object({
 });
 
 export function toWarehouseTask(sap: z.infer<typeof sapWarehouseTask>): WarehouseTask {
+  const status = toTaskStatus(sap.WarehouseTaskStatus);
   return {
     warehouseCode: sap.EWMWarehouse,
     taskNumber: sap.WarehouseTask,
     orderNumber: numberOrNull(sap.WarehouseOrder),
     type: toTaskType(sap.WarehouseProcessCategory),
-    status: toTaskStatus(sap.WarehouseTaskStatus),
+    status,
     productCode: textOrNull(sap.Product),
     batchCode: textOrNull(sap.Batch),
     unit: textOrNull(sap.BaseUnit),
@@ -61,7 +62,8 @@ export function toWarehouseTask(sap: z.infer<typeof sapWarehouseTask>): Warehous
     deliveryNumber: numberOrNull(sap.EWMDelivery),
     deliveryItemNumber: numberOrNull(sap.EWMDeliveryItem),
     createdAt: new Date(sap.WhseTaskCrtnUTCDateTime),
-    confirmedAt: dateOrNull(sap.WhseTaskConfUTCDateTime),
+    // For a canceled task, SAP has the time of the cancellation here.
+    confirmedAt: status === 'canceled' ? null : dateOrNull(sap.WhseTaskConfUTCDateTime),
     changedAt: new Date(sap.WhseTaskLastChgUTCDateTime),
   };
 }

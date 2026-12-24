@@ -10,8 +10,8 @@ import type { WarehouseTaskStatus, WarehouseTaskType } from '../../domain/wareho
 const TASK_STATUSES = new Map<string, WarehouseTaskStatus>([
   ['', 'open'],
   ['C', 'confirmed'],
-  // Assumed. SAP documents these two states, but not their codes.
   ['A', 'canceled'],
+  // Assumed. SAP documents this state, but not its code.
   ['B', 'waiting'],
 ]);
 
@@ -19,7 +19,6 @@ const ORDER_STATUSES = new Map<string, WarehouseOrderStatus>([
   ['', 'open'],
   ['D', 'inProcess'],
   ['C', 'confirmed'],
-  // Assumed, as above.
   ['A', 'canceled'],
 ]);
 
