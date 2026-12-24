@@ -1,10 +1,11 @@
-import { ThemeToggle } from './layout/theme-toggle';
+import { BrowserRouter } from 'react-router';
+
+import { AppRoutes } from './router/app-routes';
 
 export function App() {
   return (
-    <>
-      <h1>ewm-pulse</h1>
-      <ThemeToggle />
-    </>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }

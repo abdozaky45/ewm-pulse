@@ -1,15 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
 import { ThemeToggle } from './theme-toggle';
 
-beforeEach(() => {
-  vi.stubGlobal('matchMedia', () => new EventTarget());
-});
-
 afterEach(() => {
-  vi.unstubAllGlobals();
   localStorage.clear();
   document.documentElement.classList.remove('dark');
 });

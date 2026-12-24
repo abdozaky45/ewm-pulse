@@ -1,3 +1,11 @@
+import { EmptyState } from '@/shared/ui/empty-state';
+import { PageHeader } from '@/shared/ui/page-header';
+
 export function StockPage() {
-  return <h1>Stock &amp; Bins</h1>;
+  return (
+    <>
+      <PageHeader title="Stock & Bins" />
+      <EmptyState message="This page has no content yet." />
+    </>
+  );
 }
