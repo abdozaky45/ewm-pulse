@@ -85,7 +85,8 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 - Types of requests and responses come from `@ewm-pulse/contracts`, never written by hand.
 - Requests go through `shared/api/client`, in one TanStack Query hook per endpoint.
 - A failed query is shown inline. A failed mutation is shown as a toast by the mutation cache in
-  `app/providers/query-client.ts`, and nowhere else.
+  `app/providers/query-client.ts`, and nowhere else. It skips the toast when a form shows the whole
+  error at its fields.
 - Colours come from `app/styles/tokens.css`, and charts from `shared/charts`.
 - Forms use `shared/ui/form`: react-hook-form with a zod schema.
 - No Redux and no global client store. Server state lives in TanStack Query.

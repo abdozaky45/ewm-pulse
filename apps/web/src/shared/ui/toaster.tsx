@@ -21,7 +21,7 @@ export function Toaster() {
           color: 'var(--card-foreground)',
           borderColor: 'var(--border)',
         },
-        classNames: { description: 'text-muted-foreground!' },
+        classNames: { description: 'text-muted-foreground! whitespace-pre-line' },
       }}
     />
   );

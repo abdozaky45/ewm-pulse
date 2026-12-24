@@ -113,8 +113,8 @@ reference example.
   throws an `ApiError` for everything that goes wrong, including a network failure.
 - TanStack Query holds all server state. There is no other global store.
 - A failed query is shown where its data would be, with a way to try again. A failed mutation is shown
-  as a toast by the mutation cache, so it can never appear twice. A form also shows the details at its
-  fields.
+  as a toast by the mutation cache, so it can never appear twice. A form shows problems at their
+  fields instead, and the toast then has only the ones without a field, if any.
 - Colours are CSS variables with a value per theme. ESLint rejects raw colour values in components.
 
 ## Requests and responses

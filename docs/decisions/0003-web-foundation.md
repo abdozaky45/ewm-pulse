@@ -18,7 +18,9 @@ their data, how they fail and how they look, so they should be the same everywhe
 - **TanStack Query for server state, and no global client store.** The theme is the only state that
   the whole app shares, and it lives in a class on `<html>`.
 - **One place per kind of error.** Queries fail inline and mutations through the mutation cache. Only
-  that file and the component that renders toasts may import the toast library.
+  that file and the component that renders toasts may import the toast library. When a form can show
+  every problem at a field, the cache shows no toast. It hears of an error before the form does, so a
+  form announces its fields when it submits.
 - **React Router in declarative mode.** TanStack Query loads the data, so the router's loaders and
   actions would be a second way to do the same.
 - **Error boundaries of our own,** one around each page and one at the root. They reset with "Try

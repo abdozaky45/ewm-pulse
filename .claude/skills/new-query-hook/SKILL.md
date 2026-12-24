@@ -79,12 +79,15 @@ export function useStartSyncRun() {
 Every failed call is an `ApiError` (`src/shared/api/api-error.ts`) with `code`, `status`, `details` and
 `requestId`.
 
-| What failed | Who shows it                                                              | What you do                                  |
-| ----------- | ------------------------------------------------------------------------- | -------------------------------------------- |
-| A query     | The component, where the data would be, with `QueryError` or a chart card | Handle `error` before `data`                 |
-| A mutation  | The mutation cache, as one toast                                          | Nothing. Don't show another message          |
-| A form      | The toast, and `Form` at each field                                       | Return `mutateAsync(values)` from `onSubmit` |
+| What failed | Who shows it                                                               | What you do                                  |
+| ----------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| A query     | The component, where the data would be, with `QueryError` or a chart card  | Handle `error` before `data`                 |
+| A mutation  | The mutation cache, as one toast                                           | Nothing. Don't show another message          |
+| A form      | `Form`, at each field. What has no field on the screen goes into the toast | Return `mutateAsync(values)` from `onSubmit` |
 
+- The mutation cache decides about the toast for forms as well: none when every detail is shown at a
+  field. It matches `details[].path` to the `name` of the inputs, so a new kind of field must pass on
+  the `name` it gets from react-hook-form.
 - `sonner` can't be imported in a feature, and `fetch` can't be called there. ESLint checks both.
 - When an error code is really an answer, turn it into data in the query function, as
   `use-readiness.ts` does with `NOT_READY`.

@@ -93,18 +93,6 @@ it('shows every problem the API reports at its field', async () => {
   expect(screen.getByLabelText('Capacity')).toHaveAccessibleDescription('capacity is too high');
 });
 
-it('shows a problem without a field above the form, until the next attempt', async () => {
-  onSubmit.mockRejectedValueOnce(
-    rejection([{ path: 'warehouse', code: 'closed', message: 'the warehouse is closed' }]),
-  );
-  await userEvent.type(screen.getByLabelText('Code'), 'A-01');
-  await save();
-  expect(screen.getByRole('alert')).toHaveTextContent('the warehouse is closed');
-
-  await save();
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-});
-
 it('cannot be submitted twice', async () => {
   const { promise, resolve } = Promise.withResolvers<undefined>();
   onSubmit.mockReturnValue(promise);
