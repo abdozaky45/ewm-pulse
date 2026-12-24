@@ -1,11 +1,13 @@
-import { EmptyState } from '@/shared/ui/empty-state';
+import { SystemStatusPanel } from '@/features/system-status';
 import { PageHeader } from '@/shared/ui/page-header';
 
 export function SyncPage() {
   return (
     <>
       <PageHeader title="Sync" />
-      <EmptyState message="This page has no content yet." />
+      <div className="max-w-xl">
+        <SystemStatusPanel />
+      </div>
     </>
   );
 }

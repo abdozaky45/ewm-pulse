@@ -1,18 +1,25 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { renderWithQuery } from '@/test/render-with-query';
 
 import { AppRoutes } from './app-routes';
 import { pages } from './pages';
 
 function renderAt(path: string) {
-  render(
+  renderWithQuery(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes />
     </MemoryRouter>,
   );
 }
+
+beforeEach(() => {
+  // These tests are about the routes, so the pages wait for their data.
+  vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => undefined));
+});
 
 it.each(pages)('opens $label from its address', async ({ path, label }) => {
   renderAt(path);

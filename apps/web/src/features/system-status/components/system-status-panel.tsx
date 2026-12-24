@@ -1,0 +1,97 @@
+import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from 'lucide-react';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { QueryError } from '@/shared/ui/query-error';
+import { Skeleton } from '@/shared/ui/skeleton';
+
+import { useReadiness } from '../api/use-readiness';
+import type { Dependency, Readiness } from '../types/readiness';
+
+const DEPENDENCIES: Readonly<Record<Dependency, string>> = {
+  database: 'PostgreSQL',
+  redis: 'Redis',
+};
+
+export function SystemStatusPanel() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>System status</CardTitle>
+        <CardDescription>Whether the API can reach everything it depends on.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <PanelContent />
+      </CardContent>
+    </Card>
+  );
+}
+
+function PanelContent() {
+  const { data, isError, error, refetch, dataUpdatedAt } = useReadiness();
+
+  // Before the data, because after a failed poll the data is what was true earlier.
+  if (isError) {
+    return (
+      <QueryError
+        title="Could not check the system status"
+        error={error}
+        onRetry={() => {
+          void refetch();
+        }}
+      />
+    );
+  }
+  if (!data) {
+    return (
+      <div role="status" aria-label="Checking the system status" className="space-y-3">
+        <Skeleton className="h-6 w-28" />
+        <Skeleton className="h-16" />
+      </div>
+    );
+  }
+  return <ReadinessReport readiness={data} checkedAt={new Date(dataUpdatedAt)} />;
+}
+
+function ReadinessReport({ readiness, checkedAt }: { readiness: Readiness; checkedAt: Date }) {
+  const dependencies = Object.entries(DEPENDENCIES) as [Dependency, string][];
+
+  return (
+    <div className="space-y-4 text-sm">
+      <p role="status" className="flex items-center gap-2 text-base font-medium">
+        {readiness.state === 'healthy' ? (
+          <>
+            <CircleCheckIcon aria-hidden className="text-good size-5" />
+            Healthy
+          </>
+        ) : (
+          <>
+            <TriangleAlertIcon aria-hidden className="text-warning size-5" />
+            Degraded
+          </>
+        )}
+      </p>
+      <ul className="divide-y rounded-md border">
+        {dependencies.map(([name, label]) => (
+          <li key={name} className="flex items-center justify-between px-4 py-2.5">
+            {label}
+            <DependencyState isUp={!readiness.down.includes(name)} />
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted-foreground text-xs">Checked at {checkedAt.toLocaleTimeString()}</p>
+    </div>
+  );
+}
+
+function DependencyState({ isUp }: { isUp: boolean }) {
+  return (
+    <span className="text-muted-foreground flex items-center gap-1.5">
+      {isUp ? (
+        <CircleCheckIcon aria-hidden className="text-good size-4" />
+      ) : (
+        <CircleXIcon aria-hidden className="text-critical size-4" />
+      )}
+      {isUp ? 'Up' : 'Down'}
+    </span>
+  );
+}
