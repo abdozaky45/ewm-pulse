@@ -24,9 +24,7 @@ afterEach(() => {
 });
 
 it('names the system and how long it took to answer', async () => {
-  jest.spyOn(sap, 'checkConnection').mockImplementation(async () => {
-    await jest.advanceTimersByTimeAsync(40);
-  });
+  jest.spyOn(sap, 'checkConnection').mockResolvedValue(39.6);
 
   expect(await useCase.execute()).toEqual({
     adapter: 'in-memory',

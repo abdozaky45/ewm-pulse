@@ -215,6 +215,49 @@ describe('when something goes wrong', () => {
     expect((await errorOf(collect(adapter.listWarehouses()))).code).toBe('SAP_TIMEOUT');
   });
 
+  it('never sends more than two requests at once, whoever asks', async () => {
+    const adapter = adapterWith();
+    let [running, peak] = [0, 0];
+    sap.intercept = (_request, response) => {
+      running += 1;
+      peak = Math.max(peak, running);
+      setTimeout(() => {
+        running -= 1;
+        response.setHeader('Content-Type', 'application/json').end('{"value":[]}');
+      }, 20);
+      return true;
+    };
+
+    await Promise.all([
+      collect(adapter.listWarehouseTasks({ ...WAREHOUSE, changedSince: NOW })),
+      collect(adapter.listStorageBins(WAREHOUSE)),
+      collect(adapter.listPhysicalStock(WAREHOUSE)),
+      collect(adapter.listWarehouses()),
+      adapter.checkConnection(),
+    ]);
+
+    expect(peak).toBe(2);
+  });
+
+  it('does not count the wait for other requests as the time that SAP took', async () => {
+    const adapter = adapterWith({ maxConcurrentRequests: 1 });
+    let requests = 0;
+    sap.intercept = (_request, response) => {
+      requests += 1;
+      setTimeout(
+        () => response.setHeader('Content-Type', 'application/json').end('{"value":[]}'),
+        requests === 1 ? 300 : 0,
+      );
+      return true;
+    };
+
+    const slow = collect(adapter.listWarehouses());
+    const latency = await adapter.checkConnection();
+    await slow;
+
+    expect(latency).toBeLessThan(250);
+  });
+
   it('checks the connection with one small request, without trying again', async () => {
     await adapterWith().checkConnection();
     expect(sap.requests).toHaveLength(1);

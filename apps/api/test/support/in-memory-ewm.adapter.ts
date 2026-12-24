@@ -34,8 +34,8 @@ export class InMemoryEwmAdapter extends SapEwmPort {
     super();
   }
 
-  checkConnection(): Promise<void> {
-    return this.failure ? Promise.reject(this.failure) : Promise.resolve();
+  checkConnection(): Promise<number> {
+    return this.failure ? Promise.reject(this.failure) : Promise.resolve(1);
   }
 
   listWarehouses(): Pages<Warehouse> {

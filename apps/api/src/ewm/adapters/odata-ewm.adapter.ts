@@ -48,9 +48,9 @@ export class ODataEwmAdapter extends SapEwmPort {
     this.client = new ODataClient({ ...options, headers: authHeaders(auth) });
   }
 
-  async checkConnection(): Promise<void> {
+  checkConnection(): Promise<number> {
     const query = { select: ['EWMWarehouse'], top: 1 };
-    await this.client.check(SAP_RESOURCES.warehouses, query, CHECK_TIMEOUT_MS);
+    return this.client.check(SAP_RESOURCES.warehouses, query, CHECK_TIMEOUT_MS);
   }
 
   listWarehouses(): Pages<Warehouse> {

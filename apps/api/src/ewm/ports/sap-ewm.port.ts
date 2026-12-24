@@ -50,8 +50,12 @@ export interface SapSource {
 export abstract class SapEwmPort {
   abstract readonly source: SapSource;
 
-  /** Makes one small request. Rejects with the reason when SAP doesn't answer it soon. */
-  abstract checkConnection(): Promise<void>;
+  /**
+   * Makes one small request. Rejects with the reason when SAP doesn't answer it soon.
+   *
+   * @returns how many milliseconds SAP took, without the wait for other requests.
+   */
+  abstract checkConnection(): Promise<number>;
 
   abstract listWarehouses(): Pages<Warehouse>;
   abstract listStorageBins(query: ChangedSinceQuery): Pages<StorageBin>;

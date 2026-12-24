@@ -39,15 +39,14 @@ export class GetSapStatusUseCase {
 
   private async check(): Promise<SapStatus> {
     const checkedAt = new Date().toISOString();
-    const start = performance.now();
-    const failure = await this.sap.checkConnection().then(() => undefined, asAppError);
-    const latencyMs = Math.round(performance.now() - start);
+    const answer = await this.sap.checkConnection().catch(asAppError);
+    const failure = answer instanceof AppError ? answer : undefined;
 
     this.logChange(failure);
     return {
       ...this.sap.source,
       reachable: !failure,
-      latencyMs: failure ? null : latencyMs,
+      latencyMs: answer instanceof AppError ? null : Math.round(answer),
       problem: failure?.message ?? null,
       checkedAt,
     };

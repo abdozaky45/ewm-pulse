@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common';
 import { z } from 'zod';
 
 import { type ODataQuery, toQueryString } from './odata-query';
+import { RequestLimit } from './request-limit';
 import {
   failureFromException,
   failureFromResponse,
@@ -20,6 +21,8 @@ export interface ODataClientOptions {
   readonly timeoutMs?: number;
   /** How often to try at most, including the first time. */
   readonly maxAttempts?: number;
+  /** Requests at the same time. SAP's sandbox refuses more than three. */
+  readonly maxConcurrentRequests?: number;
   /** Waits between two attempts. Tests replace it. */
   readonly sleep?: (ms: number) => Promise<unknown>;
 }
@@ -39,6 +42,7 @@ type Attempt = { readonly body: z.infer<typeof collection> } | { readonly failur
 export class ODataClient {
   private readonly logger = new Logger(ODataClient.name);
   private readonly options: Required<ODataClientOptions>;
+  private readonly limit: RequestLimit;
 
   constructor(options: ODataClientOptions) {
     this.options = {
@@ -46,10 +50,12 @@ export class ODataClient {
       pageSize: 1_000,
       timeoutMs: 30_000,
       maxAttempts: 4,
+      maxConcurrentRequests: 2,
       sleep: (ms) => wait(ms),
       ...options,
       baseUrl: options.baseUrl.replace(/\/+$/, ''),
     };
+    this.limit = new RequestLimit(this.options.maxConcurrentRequests);
   }
 
   /**
@@ -98,12 +104,20 @@ export class ODataClient {
     }
   }
 
-  /** One request, without a second try. Rejects with the reason when it fails. */
-  async check(resource: string, query: ODataQuery, timeoutMs: number): Promise<void> {
-    const attempt = await this.get(resource, toQueryString(query), timeoutMs);
-    if ('failure' in attempt) {
-      throw attempt.failure.error;
-    }
+  /**
+   * One request, without a second try. Rejects with the reason when it fails.
+   *
+   * @returns how many milliseconds it took. Waiting for other requests doesn't count, nor towards the timeout.
+   */
+  async check(resource: string, query: ODataQuery, timeoutMs: number): Promise<number> {
+    return this.limit.run(async () => {
+      const start = performance.now();
+      const attempt = await this.get(resource, toQueryString(query), timeoutMs);
+      if ('failure' in attempt) {
+        throw attempt.failure.error;
+      }
+      return performance.now() - start;
+    }, true);
   }
 
   private async getWithRetries(
@@ -113,7 +127,7 @@ export class ODataClient {
     const { maxAttempts, timeoutMs, sleep } = this.options;
 
     for (let attempt = 1; ; attempt += 1) {
-      const result = await this.get(resource, search, timeoutMs);
+      const result = await this.limit.run(() => this.get(resource, search, timeoutMs));
       if ('body' in result) {
         return result.body;
       }
