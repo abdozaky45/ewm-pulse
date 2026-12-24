@@ -9,8 +9,8 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 5 is done: the API can read warehouses, bins, tasks, stock and deliveries from SAP EWM.
-> Nothing is stored or shown yet, except whether SAP answers.
+> **Status:** Phase 5 is in progress: the API can read warehouses, bins, tasks, stock and deliveries from a
+> mock of SAP EWM. Nothing is stored or shown yet, except whether SAP answers.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -88,7 +88,8 @@ read SAP's own test data instead:
    SAP_SANDBOX_API_KEY=<your key>
    ```
 
-4. The Sync page now says "SAP sandbox". `pnpm test:sandbox` lists which of the APIs return data.
+4. The Sync page now says "SAP sandbox". `pnpm test:sandbox` lists which of the APIs return data, and
+   which query options they accept.
 
 Set `SAP_ADAPTER=mock` to go back. The key belongs to you: never commit it.
 
@@ -117,16 +118,16 @@ API's Docker image, and looks for secrets in the whole history.
 
 ## Roadmap
 
-| Phase | Goal                   | Status  |
-| ----- | ---------------------- | ------- |
-| 1     | Foundation             | Done    |
-| 2     | API skeleton           | Done    |
-| 3     | Web skeleton           | Done    |
-| 4     | CI                     | Done    |
-| 5     | EWM port + mock server | Done    |
-| 6     | Sync                   | Planned |
-| 7     | KPIs                   | Planned |
-| 8     | Dashboard              | Planned |
+| Phase | Goal                   | Status      |
+| ----- | ---------------------- | ----------- |
+| 1     | Foundation             | Done        |
+| 2     | API skeleton           | Done        |
+| 3     | Web skeleton           | Done        |
+| 4     | CI                     | Done        |
+| 5     | EWM port + mock server | In progress |
+| 6     | Sync                   | Planned     |
+| 7     | KPIs                   | Planned     |
+| 8     | Dashboard              | Planned     |
 
 ## Contributing
 

@@ -3,8 +3,8 @@
 A warehouse operations dashboard built on SAP EWM OData APIs. It is public, open source and not
 affiliated with SAP SE.
 
-Work is split into phases. The [README roadmap](README.md#roadmap) shows the current one. Do only the
-phase you were asked for, then stop for review.
+Work is split into phases, listed in the [README roadmap](README.md#roadmap). Do only the phase you were
+asked for, then stop for review. In the README it stays "In progress" until the user approves it.
 
 ## Layout
 
