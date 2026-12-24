@@ -8,6 +8,10 @@ import { renderWithQuery } from '@/test/render-with-query';
 import { AppRoutes } from './app-routes';
 import { pages } from './pages';
 
+// Loads the code of every page now. The first import of a page with charts takes seconds, which is
+// longer than a test waits for a heading.
+import.meta.glob('/src/features/*/index.ts', { eager: true });
+
 function renderAt(path: string) {
   renderWithQuery(
     <MemoryRouter initialEntries={[path]}>
