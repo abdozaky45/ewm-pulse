@@ -68,6 +68,7 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
 
   it.each<[string, () => Pages<unknown>]>([
     ['warehouses', () => sap.listWarehouses()],
+    ['storage types', () => sap.listStorageTypes(all())],
     ['storage bins', () => sap.listStorageBins(all())],
     ['storage bins, only changes', () => sap.listStorageBins(changed())],
     ['warehouse orders', () => sap.listWarehouseOrders(all())],

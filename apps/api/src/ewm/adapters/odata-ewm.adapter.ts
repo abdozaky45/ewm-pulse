@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { DeliveryOrder } from '../domain/delivery-order';
 import type { PhysicalStock } from '../domain/physical-stock';
 import type { StorageBin } from '../domain/storage-bin';
+import type { StorageType } from '../domain/storage-type';
 import type { Warehouse } from '../domain/warehouse';
 import type { WarehouseOrder } from '../domain/warehouse-order';
 import type { WarehouseTask } from '../domain/warehouse-task';
@@ -17,6 +18,7 @@ import {
 import { readDeliveryOrders } from './delivery-order.reader';
 import { sapPhysicalStock, toPhysicalStock } from './mappers/physical-stock.mapper';
 import { sapStorageBin, toStorageBin } from './mappers/storage-bin.mapper';
+import { sapStorageType, toStorageType } from './mappers/storage-type.mapper';
 import { sapWarehouse, toWarehouse } from './mappers/warehouse.mapper';
 import { sapWarehouseOrder, toWarehouseOrder } from './mappers/warehouse-order.mapper';
 import { sapWarehouseTask, toWarehouseTask } from './mappers/warehouse-task.mapper';
@@ -59,9 +61,17 @@ export class ODataEwmAdapter extends SapEwmPort {
     });
   }
 
-  listStorageBins(query: ChangedSinceQuery): Pages<StorageBin> {
+  listStorageTypes({ warehouseCode }: WarehouseQuery): Pages<StorageType> {
+    return this.read(SAP_RESOURCES.storageTypes, sapStorageType, toStorageType, {
+      filter: eq('EWMWarehouse', warehouseCode),
+      orderBy: ['EWMWarehouse', 'EWMStorageType'],
+    });
+  }
+
+  listStorageBins({ warehouseCode, changedSince }: ChangedSinceQuery): Pages<StorageBin> {
+    const isChanged = changedSince && since('EWMStorageBinLastChgDateTime', changedSince);
     return this.read(SAP_RESOURCES.storageBins, sapStorageBin, toStorageBin, {
-      filter: matching(query, 'EWMStorageBinLastChgDateTime'),
+      filter: and(eq('EWMWarehouse', warehouseCode), isChanged),
       orderBy: ['EWMWarehouse', 'EWMStorageBin'],
     });
   }

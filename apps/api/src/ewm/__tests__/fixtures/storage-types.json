@@ -1,0 +1,14 @@
+{
+  "@odata.context": "$metadata#WarehouseStorageType",
+  "@odata.metadataEtag": "W/\"20260101000000\"",
+  "value": [
+    {
+      "EWMWarehouse": "WH01",
+      "EWMStorageType": "0010"
+    },
+    {
+      "EWMWarehouse": "WH01",
+      "EWMStorageType": "0020"
+    }
+  ]
+}

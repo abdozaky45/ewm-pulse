@@ -12,6 +12,7 @@ interface EntitySet {
 
 export const ENTITY_SETS: Readonly<Record<keyof typeof SAP_RESOURCES, EntitySet>> = {
   warehouses: { key: ['EWMWarehouse'] },
+  storageTypes: { key: ['EWMWarehouse', 'EWMStorageType'] },
   storageBins: {
     key: ['EWMWarehouse', 'EWMStorageBin'],
     changedAt: 'EWMStorageBinLastChgDateTime',

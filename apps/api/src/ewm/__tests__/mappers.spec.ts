@@ -8,6 +8,7 @@ import { sapPhysicalStock, toPhysicalStock } from '../adapters/mappers/physical-
 import { toOrderStatus, toProgress, toTaskStatus, toTaskType } from '../adapters/mappers/sap-codes';
 import { numberOrNull, textOrNull } from '../adapters/mappers/sap-values';
 import { sapStorageBin, toStorageBin } from '../adapters/mappers/storage-bin.mapper';
+import { sapStorageType, toStorageType } from '../adapters/mappers/storage-type.mapper';
 import { sapWarehouse, toWarehouse } from '../adapters/mappers/warehouse.mapper';
 import { sapWarehouseOrder, toWarehouseOrder } from '../adapters/mappers/warehouse-order.mapper';
 import { sapWarehouseTask, toWarehouseTask } from '../adapters/mappers/warehouse-task.mapper';
@@ -16,6 +17,7 @@ import outboundDelivery from './fixtures/outbound-delivery.json';
 import physicalStock from './fixtures/physical-stock.json';
 import storageBin from './fixtures/storage-bin.json';
 import confirmedOrder from './fixtures/warehouse-order-confirmed.json';
+import storageTypes from './fixtures/storage-types.json';
 import openTask from './fixtures/warehouse-task-open.json';
 import confirmedTasks from './fixtures/warehouse-tasks-confirmed.json';
 import warehouses from './fixtures/warehouses.json';
@@ -27,6 +29,13 @@ describe('records as SAP sends them', () => {
       { warehouseCode: 'WH02' },
       { warehouseCode: 'WH03' },
       { warehouseCode: 'WH04' },
+    ]);
+  });
+
+  it('maps storage types', () => {
+    expect(storageTypes.value.map((it) => toStorageType(sapStorageType.parse(it)))).toEqual([
+      { warehouseCode: 'WH01', storageTypeCode: '0010' },
+      { warehouseCode: 'WH01', storageTypeCode: '0020' },
     ]);
   });
 
@@ -54,7 +63,7 @@ describe('records as SAP sends them', () => {
       warehouseCode: 'WH01',
       orderNumber: '7100000321',
       status: 'confirmed',
-      activityAreaCode: 'AREA-1',
+      activityAreaCode: 'AREA',
       queueCode: 'QUEUE-IN',
       resourceCode: null,
       createdAt: new Date('2026-03-10T07:00:00Z'),
@@ -80,7 +89,7 @@ describe('records as SAP sends them', () => {
       differenceQuantity: 4,
       source: { storageTypeCode: '9010', binCode: 'RECEIVING' },
       destination: { storageTypeCode: '0010', binCode: '0010-02-06-3' },
-      activityAreaCode: 'AREA-1',
+      activityAreaCode: 'AREA',
       queueCode: 'QUEUE-IN',
       resourceCode: null,
       deliveryNumber: '7400000077',
@@ -138,7 +147,7 @@ describe('records as SAP sends them', () => {
       warehouseCode: 'WH01',
       deliveryNumber: '7700000140',
       documentTypeCode: 'OUT',
-      partnerCode: 'CUSTOMER-07',
+      partnerCode: 'CUST-07',
       partnerName: 'Customer 07',
       plannedAt: new Date('2026-03-13T16:00:00Z'),
       completionStatus: 'notStarted',
@@ -165,7 +174,7 @@ describe('records as SAP sends them', () => {
       warehouseCode: 'WH01',
       deliveryNumber: '7400000077',
       documentTypeCode: 'INB',
-      partnerCode: 'SUPPLIER-05',
+      partnerCode: 'SUPP-05',
       partnerName: 'Supplier 05',
       plannedAt: new Date('2026-03-10T06:00:00Z'),
       completionStatus: 'completed',

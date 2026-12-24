@@ -4,12 +4,14 @@
  */
 const service = (path: string) => `sap/opu/odata4/sap/${path}/0001`;
 
+const warehouse = service('api_warehouse_2/srvd_a2x/sap/warehouse');
 const inboundDelivery = service('api_whse_inb_delivery_2/srvd_a2x/sap/warehouseinbounddelivery');
 const outboundDelivery = service('api_warehouse_odo_2/srvd_a2x/sap/warehouseoutbdeliveryorder');
 const orderAndTask = service('api_warehouse_order_task_2/srvd_a2x/sap/warehouseorder');
 
 export const SAP_RESOURCES = {
-  warehouses: `${service('api_warehouse_2/srvd_a2x/sap/warehouse')}/Warehouse`,
+  warehouses: `${warehouse}/Warehouse`,
+  storageTypes: `${warehouse}/WarehouseStorageType`,
   storageBins: `${service('api_whse_storage_bin_2/srvd_a2x/sap/warehousestoragebin')}/WarehouseStorageBin`,
   warehouseOrders: `${orderAndTask}/WarehouseOrder`,
   warehouseTasks: `${orderAndTask}/WarehouseTask`,

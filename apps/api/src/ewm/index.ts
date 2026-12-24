@@ -1,6 +1,7 @@
 export type { DeliveryDirection, DeliveryOrder, DeliveryOrderItem } from './domain/delivery-order';
 export type { PhysicalStock } from './domain/physical-stock';
 export type { StorageBin } from './domain/storage-bin';
+export type { StorageType } from './domain/storage-type';
 export type { Warehouse } from './domain/warehouse';
 export type { WarehouseOrder } from './domain/warehouse-order';
 export type { WarehouseTask } from './domain/warehouse-task';

@@ -16,5 +16,6 @@ import { SapEwmPort } from './ports/sap-ewm.port';
       useFactory: ({ sap }: AppConfig) => createSapEwmAdapter(sap),
     },
   ],
+  exports: [SapEwmPort],
 })
 export class EwmModule {}

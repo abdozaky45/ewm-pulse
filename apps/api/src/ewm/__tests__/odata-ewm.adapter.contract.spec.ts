@@ -93,10 +93,11 @@ describe('reading everything', () => {
     expect(sap.requests.some((url) => url.includes('$skiptoken='))).toBe(false);
   });
 
-  it('gets the bins, orders, stock and deliveries of one warehouse', async () => {
+  it('gets the storage types, bins, orders, stock and deliveries of one warehouse', async () => {
     const adapter = adapterWith();
     const inWarehouse = "EWMWarehouse eq 'WH01'";
-    const [bins, orders, stock, inbound, outbound] = await Promise.all([
+    const [types, bins, orders, stock, inbound, outbound] = await Promise.all([
+      collect(adapter.listStorageTypes(WAREHOUSE)),
       collect(adapter.listStorageBins(WAREHOUSE)),
       collect(adapter.listWarehouseOrders(WAREHOUSE)),
       collect(adapter.listPhysicalStock(WAREHOUSE)),
@@ -104,6 +105,7 @@ describe('reading everything', () => {
       collect(adapter.listDeliveryOrders({ ...WAREHOUSE, direction: 'outbound' })),
     ]);
 
+    expect(types).toHaveLength(await countInSap(SAP_RESOURCES.storageTypes, inWarehouse));
     expect(bins).toHaveLength(await countInSap(SAP_RESOURCES.storageBins, inWarehouse));
     expect(orders).toHaveLength(await countInSap(SAP_RESOURCES.warehouseOrders, inWarehouse));
     expect(stock).toHaveLength(await countInSap(SAP_RESOURCES.physicalStock, inWarehouse));
@@ -344,6 +346,7 @@ describe('the in-memory adapter', () => {
     ]);
     const memory = new InMemoryEwmAdapter({
       warehouses: await collect(odata.listWarehouses()),
+      storageTypes: await collect(odata.listStorageTypes(WAREHOUSE)),
       storageBins: await collect(odata.listStorageBins(WAREHOUSE)),
       warehouseOrders: await collect(odata.listWarehouseOrders(WAREHOUSE)),
       warehouseTasks: await collect(odata.listWarehouseTasks(WAREHOUSE)),
@@ -355,6 +358,7 @@ describe('the in-memory adapter', () => {
       const answers = await Promise.all(
         [memory, odata].map(async (adapter) => ({
           warehouses: await collect(adapter.listWarehouses()),
+          types: await collect(adapter.listStorageTypes(query)),
           bins: await collect(adapter.listStorageBins(query)),
           orders: await collect(adapter.listWarehouseOrders(query)),
           tasks: await collect(adapter.listWarehouseTasks(query)),

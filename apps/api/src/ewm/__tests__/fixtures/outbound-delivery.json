@@ -7,7 +7,7 @@
   "EWMWarehouse": "WH01",
   "EWMDeliveryDocumentCategory": "PDO",
   "EWMDeliveryDocumentType": "OUT",
-  "ShipToParty": "CUSTOMER-07",
+  "ShipToParty": "CUST-07",
   "ShipToPartyName": "Customer 07",
   "Carrier": "",
   "CarrierName": "",

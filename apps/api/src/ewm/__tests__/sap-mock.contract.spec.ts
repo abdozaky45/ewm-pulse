@@ -3,6 +3,7 @@ import inboundDelivery from './fixtures/inbound-delivery.json';
 import outboundDelivery from './fixtures/outbound-delivery.json';
 import physicalStock from './fixtures/physical-stock.json';
 import storageBin from './fixtures/storage-bin.json';
+import storageTypes from './fixtures/storage-types.json';
 import order from './fixtures/warehouse-order-confirmed.json';
 import tasks from './fixtures/warehouse-tasks-confirmed.json';
 import warehouses from './fixtures/warehouses.json';
@@ -13,6 +14,7 @@ type Json = Readonly<Record<string, unknown>>;
 /** Invented records with the fields and types that SAP documents, for each entity set that we read. */
 const SAMPLES: Readonly<Record<keyof typeof SAP_RESOURCES, Json | undefined>> = {
   warehouses: warehouses.value[0],
+  storageTypes: storageTypes.value[0],
   storageBins: storageBin,
   warehouseOrders: order,
   warehouseTasks: tasks.value[0],

@@ -6,7 +6,7 @@
   "EWMWarehouse": "WH01",
   "EWMDeliveryDocumentCategory": "PDI",
   "EWMDeliveryDocumentType": "INB",
-  "ShipFromParty": "SUPPLIER-05",
+  "ShipFromParty": "SUPP-05",
   "ShipFromPartyName": "Supplier 05",
   "Carrier": "",
   "CarrierName": "",

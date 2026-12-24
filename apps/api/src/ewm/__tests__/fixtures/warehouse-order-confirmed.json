@@ -12,7 +12,7 @@
   "WhseOrderLatestStartDateTime": null,
   "WarehouseOrderCreationRule": "RULE",
   "WhseOrderCreationRuleCategory": "X",
-  "ActivityArea": "AREA-1",
+  "ActivityArea": "AREA",
   "Queue": "QUEUE-IN",
   "Processor": "",
   "ExecutingResource": "",

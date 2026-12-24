@@ -7,6 +7,7 @@ import {
   SapEwmPort,
   type SapSource,
   type StorageBin,
+  type StorageType,
   type Warehouse,
   type WarehouseOrder,
   type WarehouseQuery,
@@ -15,6 +16,7 @@ import {
 
 export interface EwmRecords {
   readonly warehouses?: readonly Warehouse[];
+  readonly storageTypes?: readonly StorageType[];
   readonly storageBins?: readonly StorageBin[];
   readonly warehouseOrders?: readonly WarehouseOrder[];
   readonly warehouseTasks?: readonly WarehouseTask[];
@@ -40,6 +42,10 @@ export class InMemoryEwmAdapter extends SapEwmPort {
 
   listWarehouses(): Pages<Warehouse> {
     return this.pages(this.records.warehouses);
+  }
+
+  listStorageTypes({ warehouseCode }: WarehouseQuery): Pages<StorageType> {
+    return this.pages(this.records.storageTypes, (it) => it.warehouseCode === warehouseCode);
   }
 
   listStorageBins(query: ChangedSinceQuery): Pages<StorageBin> {
