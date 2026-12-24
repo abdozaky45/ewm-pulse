@@ -12,38 +12,39 @@ phase you were asked for, then stop for review.
 | -------------------- | ---------------------------------------------------------------- |
 | `apps/api`           | NestJS 11 + Fastify, Prisma, PostgreSQL, Redis; BullMQ later     |
 | `apps/web`           | React 19 + Vite, TanStack Query, Tailwind 4, shadcn/ui, Recharts |
+| `apps/sap-mock`      | Stand-in for the SAP EWM APIs, with invented data                |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration               |
 | `packages/contracts` | API types generated from OpenAPI; never edited by hand           |
 | `e2e`                | Playwright tests of the whole application                        |
-| `docs/`              | `architecture.md` and decision records in `decisions/`           |
+| `docs/`              | `architecture.md`, `decisions/` and `sap/ewm-primer.md`          |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
 
 Use the matching skill in `.claude/skills/`: `new-feature` (a feature folder in the API), `new-endpoint` (any new or changed
-route), `prisma-model` (any schema change), `new-page`, `new-query-hook` (calling an endpoint from the
-web app) or `new-chart` (a chart or KPI tile).
+route), `prisma-model` (any schema change), `ewm-adapter` (anything read from SAP), `new-page`,
+`new-query-hook` (calling an endpoint from the web app) or `new-chart` (a chart or KPI tile).
 
 ## Commands
 
 Requires Node 24. Use pnpm, never npm or yarn.
 
-| Command                        | Purpose                                                             |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `docker compose up -d --wait`  | Start PostgreSQL (port 5433) and Redis                              |
-| `pnpm --filter api db:deploy`  | Apply migrations                                                    |
-| `pnpm dev`                     | Run the API (port 3100, docs at `/docs`) and the web app            |
-| `pnpm contracts:generate`      | Regenerate the API types; run after changing a route or DTO         |
-| `pnpm check`                   | Format check, lint, type check and unit tests; run before finishing |
-| `pnpm test:integration`        | API against a real PostgreSQL and Redis; starts its own containers  |
-| `pnpm test:e2e`                | Build, then test in Chromium; needs `.env` and the services running |
-| `pnpm build`                   | Build every package                                                 |
-| `pnpm lint:fix`, `pnpm format` | Fix lint errors, format every file                                  |
+| Command                        | Purpose                                                               |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `docker compose up -d --wait`  | Start PostgreSQL (port 5433) and Redis                                |
+| `pnpm --filter api db:deploy`  | Apply migrations                                                      |
+| `pnpm dev`                     | Run the SAP mock (3110), the API (3100, docs at `/docs`), the web app |
+| `pnpm contracts:generate`      | Regenerate the API types; run after changing a route or DTO           |
+| `pnpm check`                   | Format check, lint, type check and unit tests; run before finishing   |
+| `pnpm test:integration`        | API against a real PostgreSQL and Redis; starts its own containers    |
+| `pnpm test:e2e`                | Build, then test in Chromium; needs `.env` and the services running   |
+| `pnpm test:sandbox`            | Ask the real SAP sandbox; needs a key, never runs in CI               |
+| `pnpm build`                   | Build every package                                                   |
+| `pnpm lint:fix`, `pnpm format` | Fix lint errors, format every file                                    |
 
 ## Tests and CI
 
-- Unit tests sit next to the code and need no services. Most tests belong here.
-- Integration tests (`apps/api/test/integration`) cover every repository.
-- e2e tests only prove that the parts work together. Keep them few.
+- Unit tests sit next to the code and need no services. Most tests belong here. Integration tests
+  (`apps/api/test/integration`) cover every repository. Keep e2e tests few.
 - `.github/workflows/ci.yml` runs one job per check: `quality`, `unit`, `contracts`, `integration`,
   `migrations`, `e2e`, `build` and `secrets`. It fails when generated types or migrations are out of date.
 - Add a new check as a script first, then to CI. Job names are required checks on GitHub, so renaming one
@@ -84,18 +85,18 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
   and `shared` never imports a feature.
 - Types of requests and responses come from `@ewm-pulse/contracts`, never written by hand.
 - Requests go through `shared/api/client`, in one TanStack Query hook per endpoint.
-- A failed query is shown inline. A failed mutation is shown as a toast by the mutation cache in
-  `app/providers/query-client.ts`, and nowhere else. It skips the toast when a form shows the whole
-  error at its fields.
+- A failed query is shown inline. A failed mutation is shown as a toast by `app/providers/query-client.ts`
+  only, unless a form shows the whole error at its fields.
 - Colours come from `app/styles/tokens.css`, and charts from `shared/charts`.
 - Forms use `shared/ui/form`: react-hook-form with a zod schema.
 - No Redux and no global client store. Server state lives in TanStack Query.
 
-## SAP rule
+## SAP rules
 
-- All SAP access goes through `SapEwmPort`. Only its adapters know about OData, SAP fields or credentials.
-- The mock adapter is the default and must always work without SAP access.
-- SAP is called only from background sync jobs, never while serving a dashboard request.
+- All SAP access goes through `SapEwmPort`. Only `apps/api/src/ewm/adapters` knows OData, SAP fields or keys.
+- Never guess a field or a code. Prove it from SAP's documentation, or mark it as unverified in the primer.
+- The mock is the default. It must work without SAP access, and answer only what SAP would.
+- SAP is called from background jobs, never while serving a request. Only `/sap/status` may.
 
 ## Code rules
 
@@ -106,8 +107,7 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 
 ## Secrets and data
 
-- Never commit secrets. Real values go in `.env`, which is ignored.
-- Never read or print the contents of `.env` files, other than `.env.example`.
+- Never commit secrets. Real values go in `.env`, which is ignored. Never read or print its contents.
 - Add new variables to `.env.example`, with a value only if it is a default for local development.
 - Use synthetic data only. No real warehouse data, customer names or company-specific details.
 

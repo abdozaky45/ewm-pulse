@@ -9,8 +9,8 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 5, reading from SAP EWM. The API and the web app run and talk to each other, and
-> every change is checked automatically. There are no warehouse features yet.
+> **Status:** Phase 5 is done: the API can read warehouses, bins, tasks, stock and deliveries from SAP EWM.
+> Nothing is stored or shown yet, except whether SAP answers.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -22,8 +22,8 @@ default, so you don't need access to an SAP system.
 SAP EWM ──► apps/api (adapter → sync → db → kpi → REST) ──► apps/web
 ```
 
-- **SAP sits behind a port.** The default adapter serves synthetic data. An adapter for the SAP
-  Business Accelerator Hub sandbox comes later.
+- **SAP sits behind a port.** One OData adapter reads any SAP system. By default that is
+  [a local mock](apps/sap-mock) with invented data, which answers like SAP.
 - **Sync runs in the background.** The dashboard reads from its own database and never waits on SAP.
 - **One repository.** The API, web app and shared packages live together in a pnpm workspace.
 
@@ -52,12 +52,12 @@ cp .env.example .env
 
 docker compose up -d --wait       # PostgreSQL and Redis
 pnpm --filter api db:deploy       # create the tables
-pnpm dev                          # start the API and the web app, reloading on changes
+pnpm dev                          # start the SAP mock, the API and the web app, reloading on changes
 ```
 
 Then open:
 
-- <http://localhost:5173/sync> for the web app. The System status panel should say "Healthy".
+- <http://localhost:5173/sync> for the web app. It should say "Healthy" and "Reachable".
 - <http://localhost:5173/dev/charts> for the chart components with sample data, in development only
 - <http://localhost:3100/docs> for the API documentation
 
@@ -65,7 +65,7 @@ The API uses port 3100 rather than the usual 3000, so that it doesn't clash with
 5173 is taken, Vite uses the next free one and prints it. To move the API, set `API_PORT` in
 `.env`; the web app follows. `pnpm --filter api dev` and `pnpm --filter web dev` start one of them.
 
-Business routes are served under `/api/v1`. There are none yet.
+Business routes are served under `/api/v1`. So far there is one, `GET /api/v1/sap/status`.
 
 The defaults in `.env.example` match `docker-compose.yml`, so you don't need to change anything.
 PostgreSQL is published on port **5433** instead of the usual 5432, so that it doesn't clash with a
@@ -73,34 +73,60 @@ PostgreSQL installed on your machine.
 
 `docker compose down` stops the services and keeps their data; add `--volumes` to delete it.
 
+## Use the SAP sandbox
+
+By default all data comes from [apps/sap-mock](apps/sap-mock) on port 3110, and you need no SAP access. To
+read SAP's own test data instead:
+
+1. Sign in to the [SAP Business Accelerator Hub](https://api.sap.com) with an SAP account.
+2. Open any API of SAP S/4HANA Cloud Public Edition, choose **Show API Key** and copy the key.
+3. Set these in `.env`, and start `pnpm dev` again:
+
+   ```bash
+   SAP_ADAPTER=sandbox
+   SAP_BASE_URL=
+   SAP_SANDBOX_API_KEY=<your key>
+   ```
+
+4. The Sync page now says "SAP sandbox". `pnpm test:sandbox` lists which of the APIs return data.
+
+Set `SAP_ADAPTER=mock` to go back. The key belongs to you: never commit it.
+
+ewm-pulse is not affiliated with SAP SE. The sandbox is SAP's service, and SAP's terms apply to your use
+of it.
+
+Which of the EWM APIs the sandbox offers is not verified yet. The [EWM primer](docs/sap/ewm-primer.md)
+explains the APIs and the concepts behind them, and says what is verified and what isn't.
+
 ## Tests and checks
 
 | Command                 | What it does                                                                | Needs                            |
 | ----------------------- | --------------------------------------------------------------------------- | -------------------------------- |
 | `pnpm check`            | Format check, lint, type check and unit tests; run it before every push     | Nothing                          |
-| `pnpm test`             | Unit tests of the API and the web app                                       | Nothing                          |
+| `pnpm test`             | Unit tests of every app, and the SAP adapter against the mock               | Nothing                          |
 | `pnpm test:coverage`    | The same, with a report in `coverage/` of each app                          | Nothing                          |
 | `pnpm test:integration` | The API against a real PostgreSQL and Redis, in containers it starts itself | Docker                           |
-| `pnpm test:e2e`         | Builds both apps and opens them in Chromium                                 | `.env`, and the services running |
+| `pnpm test:e2e`         | Builds the apps and opens them in Chromium                                  | `.env`, and the services running |
+| `pnpm test:sandbox`     | Asks the SAP sandbox for a little of everything                             | A key; without one it is skipped |
 
 Before the first e2e run, download the browser with `pnpm --filter e2e browser`.
 
-[CI](.github/workflows/ci.yml) runs all of this for every pull request and every push to `main`. It also
-checks that the generated API types and the migrations are up to date, builds the API's Docker image, and
-looks for secrets in the whole history.
+[CI](.github/workflows/ci.yml) runs all of this, except the sandbox test, for every pull request and every
+push to `main`. It also checks that the generated API types and the migrations are up to date, builds the
+API's Docker image, and looks for secrets in the whole history.
 
 ## Roadmap
 
-| Phase | Goal                   | Status      |
-| ----- | ---------------------- | ----------- |
-| 1     | Foundation             | Done        |
-| 2     | API skeleton           | Done        |
-| 3     | Web skeleton           | Done        |
-| 4     | CI                     | Done        |
-| 5     | EWM port + mock server | In progress |
-| 6     | Sync                   | Planned     |
-| 7     | KPIs                   | Planned     |
-| 8     | Dashboard              | Planned     |
+| Phase | Goal                   | Status  |
+| ----- | ---------------------- | ------- |
+| 1     | Foundation             | Done    |
+| 2     | API skeleton           | Done    |
+| 3     | Web skeleton           | Done    |
+| 4     | CI                     | Done    |
+| 5     | EWM port + mock server | Done    |
+| 6     | Sync                   | Planned |
+| 7     | KPIs                   | Planned |
+| 8     | Dashboard              | Planned |
 
 ## Contributing
 

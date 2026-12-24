@@ -15,7 +15,8 @@ access to an SAP system.
 - **One repository with pnpm workspaces.** Apps live in `apps/`, shared code in `packages/`.
 - **API:** NestJS 11 on Fastify, Prisma, PostgreSQL, Redis and BullMQ.
 - **Web:** React and Vite, TanStack Query, Tailwind, shadcn/ui, Recharts, react-hook-form and zod.
-- **SAP behind a port.** `SapEwmPort` has a mock adapter by default.
+- **SAP behind a port.** `SapEwmPort` has a mock adapter by default. ([Decision 5](0005-sap-ewm-integration.md)
+  replaced it with a mock server.)
 - **Toolchain:** Node 24 LTS, pnpm pinned through corepack, TypeScript 6.0.
 
 ## Alternatives considered

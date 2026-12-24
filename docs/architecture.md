@@ -1,8 +1,8 @@
 # Architecture
 
 ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. This document describes
-the agreed target. The skeletons of the API and the web app exist, and CI checks them; sync and KPIs do not exist yet. The
-[roadmap](../README.md#roadmap) shows which phase delivers each part.
+the agreed target. The API can read SAP EWM, and the web app shows whether SAP answers. Sync, KPIs and the
+dashboard do not exist yet. The [roadmap](../README.md#roadmap) shows which phase delivers each part.
 
 ## Overview
 
@@ -30,6 +30,7 @@ A monorepo using pnpm workspaces.
 | -------------------- | --------------------------------------------------------------------------------- |
 | `apps/api`           | NestJS 11 on Fastify, Prisma, PostgreSQL, Redis, BullMQ                           |
 | `apps/web`           | React, Vite, TanStack Query, Tailwind, shadcn/ui, Recharts, react-hook-form + zod |
+| `apps/sap-mock`      | A local stand-in for the SAP EWM APIs, with invented data                         |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration                                |
 | `packages/contracts` | API types generated from OpenAPI                                                  |
 | `e2e`                | Playwright tests of the whole application                                         |
@@ -51,7 +52,8 @@ Each feature owns one folder under `apps/api/src/`, one level deep:
 └── index.ts       what other features may import
 ```
 
-Create a folder only when it has a file to hold. `apps/api/src/health` is the reference example.
+Create a folder only when it has a file to hold. `apps/api/src/health` is the reference example. When
+`adapters` has many files, group them by task, as `apps/api/src/ewm/adapters` does.
 
 `src/shared` holds what every feature builds on: configuration, database, Redis, logging, errors, HTTP
 behaviour and OpenAPI. It knows nothing about any feature.
@@ -157,19 +159,28 @@ Every route gets this behaviour from `src/shared/http` without asking for it.
 
 ## SAP access
 
-All SAP access goes through `SapEwmPort`. No other code knows about OData, SAP field names or SAP
-credentials.
+All SAP access goes through `SapEwmPort` in `apps/api/src/ewm`, which only reads. No other code knows
+about OData, SAP field names or SAP credentials.
 
-| Adapter             | Data source                                          | Status            |
-| ------------------- | ---------------------------------------------------- | ----------------- |
-| `MockEwmAdapter`    | Synthetic data generated locally; the default        | Planned (Phase 5) |
-| `SandboxEwmAdapter` | SAP Business Accelerator Hub, which needs an API key | Later             |
+```
+SapEwmPort ◄── ODataEwmAdapter ──HTTP──► apps/sap-mock    SAP_ADAPTER=mock, the default
+                                    └──► SAP sandbox      SAP_ADAPTER=sandbox
+```
 
-`SAP_ADAPTER` selects the adapter. With the mock adapter, anyone can run the whole project without
-access to an SAP system.
+- **One adapter serves every system.** Only the address and the way to sign in differ, so what works with the
+  mock uses the same code with SAP. The mock answers with the same addresses, fields and formats.
+- **SAP's answers are translated at the boundary.** Each entity has a schema with SAP's names and a pure
+  function that maps it to our own type. A code that we don't know becomes `unknown`.
+- **Lists arrive in pages,** fetched only when they are needed. The table in the port says which lists can
+  return only what has changed.
+- **Failures** are retried when they may be temporary: no answer, 429 or a 5xx, up to four attempts, with
+  growing pauses or as long as SAP asks. Whatever remains becomes an `unavailable` error with a `SAP_…`
+  code. What SAP itself said is only logged.
+- **The key stays with its server.** Redirects are not followed, and links to a next page are used without
+  their host.
 
-Adapters translate SAP responses into our own types at the boundary, so a change in an SAP API
-affects one adapter and nothing else.
+[ewm-primer.md](sap/ewm-primer.md) explains the concepts and the APIs, and what is verified.
+[Decision 5](decisions/0005-sap-ewm-integration.md) gives the reasons.
 
 ## Sync
 
@@ -181,6 +192,9 @@ Data moves from SAP to the database in background jobs run by BullMQ:
 
 Dashboard requests read only from our own database and never wait on SAP. If SAP is slow or down,
 the dashboard keeps working on the last synced data and shows how old it is.
+
+One route is an exception: `GET /api/v1/sap/status` asks SAP whether it answers, because that is its
+subject. It does so at most every ten seconds, and answers 200 when SAP is down.
 
 ## Engineering rules
 
@@ -204,8 +218,13 @@ These apply from the phase in which the relevant code first appears.
 | Repositories are tested against a real PostgreSQL, not a mocked client         | 4     |
 | CI fails when the generated API types or the migrations are out of date        | 4     |
 | CI scans the whole history for secrets                                         | 4     |
+| Only the adapters in `apps/api/src/ewm` know SAP's names                       | 5     |
+| Facts about SAP have a source, or are marked as not verified                   | 5     |
+| The mock's fields and types are compared with SAP's own samples                | 5     |
+| An unknown SAP code becomes `unknown`; a missing field is an error             | 5     |
+| An SAP key never leaves its server and never appears in a log or an answer     | 5     |
 
-The rules of phases 2 to 4 are in place. Two more apply everywhere: source files stay under 400 lines of
+The rules of phases 2 to 5 are in place. Two more apply everywhere: source files stay under 400 lines of
 code, which ESLint enforces, and a dependency is added only in the change that first uses it.
 
 ## Tests
@@ -213,6 +232,8 @@ code, which ESLint enforces, and a dependency is added only in the change that f
 | Kind        | Where                                                               | Runs against                       |
 | ----------- | ------------------------------------------------------------------- | ---------------------------------- |
 | Unit        | `__tests__/` and `test/` in the API, beside the file in the web app | Nothing outside the process        |
+| Contract    | `*.contract.spec.ts` in `apps/api/src/ewm`                          | The SAP mock, in the same process  |
+| Sandbox     | `*.sandbox.ts` in `apps/api/src/ewm`                                | The SAP sandbox, by hand only      |
 | Integration | `apps/api/test/integration/`                                        | PostgreSQL and Redis in containers |
 | e2e         | `e2e/`                                                              | The built apps, in Chromium        |
 
