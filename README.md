@@ -9,8 +9,8 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 4, CI. The API and the web app run and talk to each other, and every change is
-> checked automatically. There are no warehouse features yet.
+> **Status:** Phase 5, reading from SAP EWM. The API and the web app run and talk to each other, and
+> every change is checked automatically. There are no warehouse features yet.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -91,16 +91,16 @@ looks for secrets in the whole history.
 
 ## Roadmap
 
-| Phase | Goal                    | Status      |
-| ----- | ----------------------- | ----------- |
-| 1     | Foundation              | Done        |
-| 2     | API skeleton            | Done        |
-| 3     | Web skeleton            | Done        |
-| 4     | CI                      | In progress |
-| 5     | EWM port + mock adapter | Planned     |
-| 6     | Sync                    | Planned     |
-| 7     | KPIs                    | Planned     |
-| 8     | Dashboard               | Planned     |
+| Phase | Goal                   | Status      |
+| ----- | ---------------------- | ----------- |
+| 1     | Foundation             | Done        |
+| 2     | API skeleton           | Done        |
+| 3     | Web skeleton           | Done        |
+| 4     | CI                     | Done        |
+| 5     | EWM port + mock server | In progress |
+| 6     | Sync                   | Planned     |
+| 7     | KPIs                   | Planned     |
+| 8     | Dashboard              | Planned     |
 
 ## Contributing
 
