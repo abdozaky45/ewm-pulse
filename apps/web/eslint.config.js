@@ -46,6 +46,14 @@ export default defineConfig(
         { selector: `Literal[value=/${RAW_COLOR}/i]`, message: rawColorMessage },
         { selector: `TemplateElement[value.raw=/${RAW_COLOR}/i]`, message: rawColorMessage },
       ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'fetch', message: 'Call the API through src/shared/api/client.ts.' },
+      ],
     },
+  },
+  {
+    files: ['src/shared/api/client.ts'],
+    rules: { 'no-restricted-globals': 'off' },
   },
 );

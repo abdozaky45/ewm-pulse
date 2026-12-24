@@ -334,6 +334,9 @@ importers:
       '@ewm-pulse/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@ewm-pulse/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
