@@ -25,7 +25,7 @@ export function AppRoutes() {
           <Route key={path} path={path} element={page(Component)} />
         ))}
         {ChartShowcasePage && <Route path="/dev/charts" element={page(ChartShowcasePage)} />}
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="*" element={page(NotFoundPage)} />
       </Route>
     </Routes>
   );
