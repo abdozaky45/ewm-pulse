@@ -18,6 +18,3 @@ allowBuilds:
 overrides:
   # Declares only TypeScript 5 as its peer. Its output is type-checked here with 6.
   openapi-typescript>typescript:peer: ^5.0.0 || ^6.0.0
-
-minimumReleaseAgeExclude:
-  - '@hookform/resolvers@7.0.27'
