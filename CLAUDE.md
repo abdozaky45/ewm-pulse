@@ -16,11 +16,10 @@ phase you were asked for, then stop for review.
 | `packages/contracts` | API types generated from OpenAPI; never edited by hand           |
 | `e2e`                | Playwright tests of the whole application                        |
 | `docs/`              | `architecture.md` and decision records in `decisions/`           |
-| `.claude/skills/`    | Step-by-step instructions for common tasks; see below            |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
 
-Use the matching skill: `new-feature` (a feature folder in the API), `new-endpoint` (any new or changed
+Use the matching skill in `.claude/skills/`: `new-feature` (a feature folder in the API), `new-endpoint` (any new or changed
 route), `prisma-model` (any schema change), `new-page`, `new-query-hook` (calling an endpoint from the
 web app) or `new-chart` (a chart or KPI tile).
 
@@ -43,8 +42,7 @@ Requires Node 24. Use pnpm, never npm or yarn.
 ## Tests and CI
 
 - Unit tests sit next to the code and need no services. Most tests belong here.
-- Integration tests (`apps/api/test/integration`) cover every repository, and whatever relies on what
-  PostgreSQL or Redis really do.
+- Integration tests (`apps/api/test/integration`) cover every repository.
 - e2e tests only prove that the parts work together. Keep them few.
 - `.github/workflows/ci.yml` runs one job per check: `quality`, `unit`, `contracts`, `integration`,
   `migrations`, `e2e`, `build` and `secrets`. It fails when generated types or migrations are out of date.
@@ -62,8 +60,7 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 - `application` depends only on `domain`, `ports` and, from `shared`, errors and `TransactionRunner`.
 - Ports are abstract classes and serve as their own injection tokens.
 - `persistence` and `adapters` implement ports; the feature's module connects them.
-- Import another feature only from its `index.ts`. `src/shared` never imports a feature. ESLint enforces
-  both.
+- Import another feature only from its `index.ts`. `src/shared` never imports a feature.
 
 ## API conventions
 
@@ -74,10 +71,8 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
   `HttpException`. `diagnostics` and `cause` are logged; everything else reaches the client.
 - Route parameters called `id` or `<something>Id` must be UUIDs; the global pipe checks them. Name
   identifiers from other systems differently, such as `warehouseCode`.
-- Repositories use `DatabaseContext`. Use cases write records that belong together inside
-  `TransactionRunner.run`.
-- Settings come from `AppConfig`. Only `shared/config`, `main.ts` and `prisma.config.ts` may read
-  `process.env`.
+- Repositories use `DatabaseContext`. Use cases group writes with `TransactionRunner.run`.
+- Settings come from `AppConfig`, never straight from `process.env`.
 - Log with Nest's `Logger`. Never log a query string, a request body or a secret.
 
 ## Web conventions
@@ -98,9 +93,7 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 
 ## SAP rule
 
-All SAP access goes through `SapEwmPort`. Nothing outside its adapters may know about OData, SAP field
-names or SAP credentials.
-
+- All SAP access goes through `SapEwmPort`. Only its adapters know about OData, SAP fields or credentials.
 - The mock adapter is the default and must always work without SAP access.
 - SAP is called only from background sync jobs, never while serving a dashboard request.
 
@@ -115,14 +108,12 @@ names or SAP credentials.
 
 - Never commit secrets. Real values go in `.env`, which is ignored.
 - Never read or print the contents of `.env` files, other than `.env.example`.
-- When you add a variable, add it to `.env.example`. Only defaults for local development may have a
-  value there.
+- Add new variables to `.env.example`, with a value only if it is a default for local development.
 - Use synthetic data only. No real warehouse data, customer names or company-specific details.
 
 ## Git workflow
 
 - `main` is the only branch. Commit to it directly; don't create feature branches.
 - Make small commits, one logical change each, using Conventional Commits.
-- Don't push or add a remote unless asked.
-- Never skip the Git hooks with `--no-verify`.
+- Don't push or add a remote unless asked. Never skip the Git hooks with `--no-verify`.
 - No Co-authored-by trailers or other AI attribution in commit messages or pull requests.
