@@ -184,6 +184,14 @@ describe('failures', () => {
     expect(error).toMatchObject({ code: 'UNEXPECTED_RESPONSE', status, details: [] });
   });
 
+  it('says that the server is not available when a proxy answers for it', async () => {
+    fetchMock.mockResolvedValue(new Response('<h1>Bad gateway</h1>', { status: 502 }));
+
+    const error = await failureOf(client.get('/bins'));
+
+    expect(error.message).toBe('The server is not available right now. Try again in a moment.');
+  });
+
   it('reports a request without an answer as a network error', async () => {
     const cause = new TypeError('Failed to fetch');
     fetchMock.mockRejectedValue(cause);

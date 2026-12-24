@@ -105,7 +105,12 @@ function unwrap(response: Response, body: unknown): unknown {
   }
 
   const requestId = response.headers.get(REQUEST_ID_HEADER);
-  throw new ApiError('The server sent an answer that the app does not understand.', {
+  // A server error without an envelope comes from a proxy whose API is down.
+  const message =
+    response.status >= 500
+      ? 'The server is not available right now. Try again in a moment.'
+      : 'The server sent an answer that the app does not understand.';
+  throw new ApiError(message, {
     code: UNEXPECTED_RESPONSE,
     status: response.status,
     ...(requestId && { requestId }),
