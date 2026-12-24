@@ -18,6 +18,7 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "test:integration": "pnpm --filter api test:integration",
     "build": "pnpm -r build",
     "contracts:generate": "pnpm --filter api openapi && pnpm --filter contracts generate",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",

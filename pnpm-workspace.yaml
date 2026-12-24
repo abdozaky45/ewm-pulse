@@ -14,6 +14,11 @@ allowBuilds:
   prisma: false
   # Only sends install telemetry.
   '@scarf/scarf': false
+  # Used by Testcontainers. The first two only build optional speed-ups for SSH, the last one checks
+  # version numbers.
+  cpu-features: false
+  ssh2: false
+  protobufjs: false
 
 overrides:
   # Declares only TypeScript 5 as its peer. Its output is type-checked here with 6.

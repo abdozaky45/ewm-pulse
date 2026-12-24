@@ -20,16 +20,17 @@ To run it, follow [Getting started](../../README.md#getting-started).
 
 Run these from the repository root as `pnpm --filter api <script>`.
 
-| Script                                   | Purpose                                             |
-| ---------------------------------------- | --------------------------------------------------- |
-| `dev`                                    | Run with reload and readable logs                   |
-| `build`, `start`                         | Build to `dist/`, and run the result with JSON logs |
-| `test`                                   | Unit and e2e tests; no database needed              |
-| `lint`, `typecheck`                      | Check this package only                             |
-| `db:deploy`                              | Apply the committed migrations                      |
-| `db:migrate --create-only --name <name>` | Create a migration after a schema change            |
-| `db:generate`                            | Regenerate the Prisma client; also runs on install  |
-| `openapi`                                | Write `openapi.json`; not committed                 |
+| Script                                   | Purpose                                                 |
+| ---------------------------------------- | ------------------------------------------------------- |
+| `dev`                                    | Run with reload and readable logs                       |
+| `build`, `start`                         | Build to `dist/`, and run the result with JSON logs     |
+| `test`                                   | Unit tests, and routes through `inject`; no Docker      |
+| `test:integration`                       | Tests against a real PostgreSQL and Redis; needs Docker |
+| `lint`, `typecheck`                      | Check this package only                                 |
+| `db:deploy`                              | Apply the committed migrations                          |
+| `db:migrate --create-only --name <name>` | Create a migration after a schema change                |
+| `db:generate`                            | Regenerate the Prisma client; also runs on install      |
+| `openapi`                                | Write `openapi.json`; not committed                     |
 
 ## Layout
 
@@ -43,7 +44,8 @@ src/
 ├── app.module.ts   lists the features
 ├── health/         the reference example for a feature
 └── shared/         config, database, redis, logging, errors, http, openapi
-test/               e2e tests, using Fastify's inject
+test/               routes of the whole app, using Fastify's inject
+└── integration/    the same against a real PostgreSQL and Redis
 ```
 
 See [docs/architecture.md](../../docs/architecture.md) for the layering rules.

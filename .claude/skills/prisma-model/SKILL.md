@@ -80,3 +80,10 @@ ask before running it.
     throw Errors.conflict('This warehouse already exists.', { cause: error });
   }
   ```
+
+## Tests
+
+Test every repository against a real PostgreSQL, in `apps/api/test/integration/`. A mocked client can't
+find a wrong query, a missing constraint or a transaction that doesn't roll back. Follow
+`sync-run.spec.ts` there: `startIntegrationApp` starts the app, and `emptyDatabase` runs before each
+test. Run them with `pnpm test:integration`, which needs Docker but not `docker compose`.

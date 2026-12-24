@@ -97,9 +97,10 @@ async find(@Param('id') id: string): Promise<Envelope<SyncRunDto>> {
 ## 7. Tests
 
 - **Use case:** a unit test per outcome, including each error it throws.
-- **Route:** an e2e test, with the full `/api/v1` path, in `apps/api/test/`, using `startTestApp` and `app.inject` as
-  `test/health.e2e.spec.ts` does. PostgreSQL and Redis are not available there.
-- Don't repeat what `test/http.e2e.spec.ts` already proves for every route: the envelope, validation
+- **Route:** a test in `apps/api/test/` with the full `/api/v1` path, using `startTestApp` and
+  `app.inject` as `test/health.spec.ts` does. PostgreSQL and Redis are not available there.
+- **Queries:** an integration test against a real database; see the `prisma-model` skill.
+- Don't repeat what `test/http.spec.ts` already proves for every route: the envelope, validation
   format, bad IDs, unknown routes and request IDs.
 
 ## Done when
