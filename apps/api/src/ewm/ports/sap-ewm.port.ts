@@ -34,7 +34,7 @@ export interface SapSource {
 
 /**
  * Read-only access to SAP EWM, and the only way to reach it. Every failure is an `unavailable` error
- * with one of the `SAP_…` codes.
+ * with one of the `SAP_…` codes. Never more than two requests run at the same time; others wait.
  *
  * | Method                | Only changes | Remarks                                                |
  * | --------------------- | ------------ | ------------------------------------------------------ |

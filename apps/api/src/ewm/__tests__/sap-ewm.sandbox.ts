@@ -47,18 +47,18 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
 
   afterAll(() => {
     const rows = NAMES.map((name) => rowOf(name, probes.get(name)));
-    const header = row('', 'records', '$orderby', '$skip/$top', 'changed since');
+    const header = row('', 'records', '$orderby', '$skip/$top', 'changed since', 'finished since');
     process.stdout.write(
       `\n${[header, ...rows].join('\n')}\n\nThe adapter, for warehouse ${warehouseCode}:\n${report.join('\n')}\n`,
     );
   });
 
   it.each(NAMES)('%s: accepts the query options we use, if it is offered', (name) => {
-    const { refusal, orderBy, paging, changedSince } = probes.get(name) ?? {};
+    const { refusal, orderBy, paging, changedSince, finishedSince } = probes.get(name) ?? {};
 
     // Only these two say that SAP doesn't offer it. After any other failure we don't know.
     expect(refusal ?? 'rejected: 404').toMatch(/^rejected: 40[34]/);
-    for (const verdict of [orderBy, paging, changedSince]) {
+    for (const verdict of [orderBy, paging, changedSince, finishedSince]) {
       expect(verdict).not.toMatch(/^(wrong|rejected)/);
     }
   });
@@ -102,8 +102,9 @@ function rowOf(name: Name, probe: Probe | undefined): string {
   if (probe?.refusal !== undefined) {
     return row(name, probe.refusal);
   }
-  const { records = [], orderBy = '-', paging = '-', changedSince = '-' } = probe ?? {};
-  return row(name, String(records.length), orderBy, paging, changedSince);
+  const { records = [], orderBy = '-', paging = '-' } = probe ?? {};
+  const { changedSince = '-', finishedSince = '-' } = probe ?? {};
+  return row(name, String(records.length), orderBy, paging, changedSince, finishedSince);
 }
 
 function warehouseOf(record: Readonly<Record<string, unknown>>): string {

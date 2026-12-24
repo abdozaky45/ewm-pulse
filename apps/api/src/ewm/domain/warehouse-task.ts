@@ -47,5 +47,7 @@ export interface WarehouseTask {
   readonly deliveryItemNumber: string | null;
   readonly createdAt: Date;
   readonly confirmedAt: Date | null;
+  readonly canceledAt: Date | null;
+  /** Can be earlier than the confirmation or the cancellation. */
   readonly changedAt: Date;
 }

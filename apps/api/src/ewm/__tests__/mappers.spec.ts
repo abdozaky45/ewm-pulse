@@ -69,6 +69,7 @@ describe('records as SAP sends them', () => {
       createdAt: new Date('2026-03-10T07:00:00Z'),
       startedAt: new Date('2026-03-10T07:12:30Z'),
       confirmedAt: new Date('2026-03-10T07:31:45Z'),
+      canceledAt: null,
       latestStartAt: null,
       changedAt: new Date('2026-03-10T07:31:46Z'),
     });
@@ -96,6 +97,7 @@ describe('records as SAP sends them', () => {
       deliveryItemNumber: '20',
       createdAt: new Date('2026-03-10T07:00:00Z'),
       confirmedAt: new Date('2026-03-10T07:31:45Z'),
+      canceledAt: null,
       changedAt: new Date('2026-03-10T07:31:46Z'),
     });
   });
@@ -113,11 +115,12 @@ describe('records as SAP sends them', () => {
     });
   });
 
-  it('has no time of confirmation for canceled work, although SAP sends one', () => {
+  it('takes the time of confirmation for the cancellation when work is canceled, as SAP means it', () => {
     const task = { ...confirmedTasks.value[0], WarehouseTaskStatus: 'A' };
     const order = { ...confirmedOrder, WarehouseOrderStatus: 'A' };
 
-    const canceled = { status: 'canceled', confirmedAt: null };
+    const canceledAt = new Date('2026-03-10T07:31:45Z');
+    const canceled = { status: 'canceled', confirmedAt: null, canceledAt };
     expect(toWarehouseTask(sapWarehouseTask.parse(task))).toMatchObject(canceled);
     expect(toWarehouseOrder(sapWarehouseOrder.parse(order))).toMatchObject(canceled);
   });

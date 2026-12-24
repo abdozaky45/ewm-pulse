@@ -21,6 +21,8 @@ export const sapWarehouseOrder = z.object({
 
 export function toWarehouseOrder(sap: z.infer<typeof sapWarehouseOrder>): WarehouseOrder {
   const status = toOrderStatus(sap.WarehouseOrderStatus);
+  // SAP has one time for both.
+  const finishedAt = dateOrNull(sap.WhseOrderConfirmedDateTime);
   return {
     warehouseCode: sap.EWMWarehouse,
     orderNumber: sap.WarehouseOrder,
@@ -30,8 +32,8 @@ export function toWarehouseOrder(sap: z.infer<typeof sapWarehouseOrder>): Wareho
     resourceCode: textOrNull(sap.ExecutingResource),
     createdAt: new Date(sap.WhseOrderCreationDateTime),
     startedAt: dateOrNull(sap.WarehouseOrderStartDateTime),
-    // A canceled order can have a time here, too.
-    confirmedAt: status === 'canceled' ? null : dateOrNull(sap.WhseOrderConfirmedDateTime),
+    confirmedAt: status === 'canceled' ? null : finishedAt,
+    canceledAt: status === 'canceled' ? finishedAt : null,
     latestStartAt: dateOrNull(sap.WhseOrderLatestStartDateTime),
     changedAt: new Date(sap.WhseOrderLastChgUTCDateTime),
   };

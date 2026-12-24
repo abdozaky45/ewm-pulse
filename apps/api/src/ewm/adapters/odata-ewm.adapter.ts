@@ -15,6 +15,7 @@ import {
   type SapSource,
   type WarehouseQuery,
 } from '../ports/sap-ewm.port';
+import { readChangedWork } from './changed-work.reader';
 import { readDeliveryOrders } from './delivery-order.reader';
 import { sapPhysicalStock, toPhysicalStock } from './mappers/physical-stock.mapper';
 import { sapStorageBin, toStorageBin } from './mappers/storage-bin.mapper';
@@ -23,7 +24,7 @@ import { sapWarehouse, toWarehouse } from './mappers/warehouse.mapper';
 import { sapWarehouseOrder, toWarehouseOrder } from './mappers/warehouse-order.mapper';
 import { sapWarehouseTask, toWarehouseTask } from './mappers/warehouse-task.mapper';
 import { ODataClient, type ODataClientOptions } from './odata/odata-client';
-import { and, eq, type ODataQuery, since } from './odata/odata-query';
+import { and, eq, type Filter, type ODataQuery, since } from './odata/odata-query';
 import { authHeaders, type SapAuth } from './odata/sap-auth';
 import { SAP_RESOURCES } from './sap-resources';
 
@@ -77,16 +78,28 @@ export class ODataEwmAdapter extends SapEwmPort {
   }
 
   listWarehouseOrders(query: ChangedSinceQuery): Pages<WarehouseOrder> {
-    return this.read(SAP_RESOURCES.warehouseOrders, sapWarehouseOrder, toWarehouseOrder, {
-      filter: matching(query, 'WhseOrderLastChgUTCDateTime'),
-      orderBy: ['EWMWarehouse', 'WarehouseOrder'],
+    const read = (filter: Filter) =>
+      this.read(SAP_RESOURCES.warehouseOrders, sapWarehouseOrder, toWarehouseOrder, {
+        filter,
+        orderBy: ['EWMWarehouse', 'WarehouseOrder'],
+      });
+    return readChangedWork(read, query, {
+      changedAt: 'WhseOrderLastChgUTCDateTime',
+      finishedAt: 'WhseOrderConfirmedDateTime',
+      numberOf: ({ orderNumber }) => orderNumber,
     });
   }
 
   listWarehouseTasks(query: ChangedSinceQuery): Pages<WarehouseTask> {
-    return this.read(SAP_RESOURCES.warehouseTasks, sapWarehouseTask, toWarehouseTask, {
-      filter: matching(query, 'WhseTaskLastChgUTCDateTime'),
-      orderBy: ['EWMWarehouse', 'WarehouseTask', 'WarehouseTaskItem'],
+    const read = (filter: Filter) =>
+      this.read(SAP_RESOURCES.warehouseTasks, sapWarehouseTask, toWarehouseTask, {
+        filter,
+        orderBy: ['EWMWarehouse', 'WarehouseTask', 'WarehouseTaskItem'],
+      });
+    return readChangedWork(read, query, {
+      changedAt: 'WhseTaskLastChgUTCDateTime',
+      finishedAt: 'WhseTaskConfUTCDateTime',
+      numberOf: ({ taskNumber }) => taskNumber,
     });
   }
 
@@ -111,8 +124,4 @@ export class ODataEwmAdapter extends SapEwmPort {
     const select = Object.keys(schema.shape);
     return this.client.pages(resource, { ...query, select }, schema.transform(toDomain));
   }
-}
-
-function matching({ warehouseCode, changedSince }: ChangedSinceQuery, changedAt: string) {
-  return and(eq('EWMWarehouse', warehouseCode), changedSince && since(changedAt, changedSince));
 }

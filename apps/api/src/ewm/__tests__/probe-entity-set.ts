@@ -8,6 +8,8 @@ interface EntitySet {
   readonly key: readonly string[];
   /** The field for "changed since". */
   readonly changedAt?: string;
+  /** The field for "confirmed or canceled since". */
+  readonly finishedAt?: string;
 }
 
 export const ENTITY_SETS: Readonly<Record<keyof typeof SAP_RESOURCES, EntitySet>> = {
@@ -20,10 +22,12 @@ export const ENTITY_SETS: Readonly<Record<keyof typeof SAP_RESOURCES, EntitySet>
   warehouseOrders: {
     key: ['EWMWarehouse', 'WarehouseOrder'],
     changedAt: 'WhseOrderLastChgUTCDateTime',
+    finishedAt: 'WhseOrderConfirmedDateTime',
   },
   warehouseTasks: {
     key: ['EWMWarehouse', 'WarehouseTask', 'WarehouseTaskItem'],
     changedAt: 'WhseTaskLastChgUTCDateTime',
+    finishedAt: 'WhseTaskConfUTCDateTime',
   },
   physicalStock: { key: ['ParentHandlingUnitUUID', 'StockItemUUID'] },
   inboundHeads: { key: ['EWMInboundDelivery'], changedAt: 'EWMDelivLastChangeUTCDateTime' },
@@ -52,6 +56,7 @@ export interface Probe {
   readonly orderBy: Verdict;
   readonly paging: Verdict;
   readonly changedSince: Verdict;
+  readonly finishedSince: Verdict;
 }
 
 type Ask = (query: ODataQuery) => Promise<readonly Json[] | Rejection>;
@@ -65,7 +70,7 @@ export async function probeEntitySet(
   name: keyof typeof SAP_RESOURCES,
   headers: Readonly<Record<string, string>> = {},
 ): Promise<Probe> {
-  const { key, changedAt } = ENTITY_SETS[name];
+  const { key, changedAt, finishedAt } = ENTITY_SETS[name];
   const ask: Ask = async (query) => {
     const url = `${baseUrl}/${SAP_RESOURCES[name]}?${toQueryString(query)}`;
     const response = await fetch(url, {
@@ -84,14 +89,16 @@ export async function probeEntitySet(
 
   const records = await ask({ top: SAMPLE_SIZE });
   if (typeof records === 'string') {
-    return { refusal: records, records: [], orderBy: '-', paging: '-', changedSince: '-' };
+    const unknown = { orderBy: '-', paging: '-', changedSince: '-', finishedSince: '-' } as const;
+    return { refusal: records, records: [], ...unknown };
   }
   return {
     refusal: undefined,
     records,
     orderBy: await probeOrderBy(ask, key),
     paging: await probePaging(ask, key),
-    changedSince: changedAt === undefined ? 'no such field' : await probeSince(ask, changedAt),
+    changedSince: await probeSince(ask, changedAt),
+    finishedSince: await probeSince(ask, finishedAt),
   };
 }
 
@@ -124,7 +131,10 @@ async function probePaging(ask: Ask, key: readonly string[]): Promise<Verdict> {
 }
 
 /** The last change must be found when asking from that very second, and nothing from the far future. */
-async function probeSince(ask: Ask, field: string): Promise<Verdict> {
+async function probeSince(ask: Ask, field: string | undefined): Promise<Verdict> {
+  if (field === undefined) {
+    return 'no such field';
+  }
   const sample = await ask({ top: 200, select: [field] });
   if (typeof sample === 'string') {
     return sample;

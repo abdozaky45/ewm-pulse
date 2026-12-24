@@ -124,8 +124,10 @@ describe('reading everything', () => {
     expect(new Set(tasks.map(({ type }) => type))).toEqual(
       new Set(['putaway', 'picking', 'internalMovement']),
     );
-    expect(tasks.map(({ status }) => status)).not.toContain('unknown');
-    expect(orders.map(({ status }) => status)).not.toContain('unknown');
+    for (const statuses of [tasks, orders].map((all) => all.map(({ status }) => status))) {
+      expect(statuses).toEqual(expect.arrayContaining(['confirmed', 'canceled']));
+      expect(statuses).not.toContain('unknown');
+    }
   });
 
   it('treats a quote in a value as text', async () => {
@@ -152,7 +154,59 @@ describe('reading only changes', () => {
     expect(open.length).toBeGreaterThan(0);
     expect(confirmed).toEqual(expect.arrayContaining(open));
     expect(changed.length).toBeLessThan(before.length / 5);
-    expect(changed.every(({ changedAt }) => changedAt >= NOW)).toBe(true);
+  });
+
+  describe('of work that was finished later than its last change', () => {
+    /** A time after the last change of a task, and before its confirmation. */
+    async function findLateTask() {
+      const tasks = await collect(adapterWith().listWarehouseTasks(WAREHOUSE));
+      const late = tasks.find(
+        ({ changedAt, confirmedAt }) =>
+          confirmedAt && confirmedAt.getTime() - changedAt.getTime() > 20 * MINUTE,
+      );
+      if (!late?.confirmedAt) {
+        throw new Error('The mock has no such task');
+      }
+      return {
+        taskNumber: late.taskNumber,
+        changedSince: new Date(late.confirmedAt.getTime() - 5 * MINUTE),
+      };
+    }
+
+    it('finds the task, and every other one only once', async () => {
+      const { taskNumber, changedSince } = await findLateTask();
+
+      const tasks = await collect(adapterWith().listWarehouseTasks({ ...WAREHOUSE, changedSince }));
+
+      const numbers = tasks.map((task) => task.taskNumber);
+      expect(numbers).toContain(taskNumber);
+      expect(new Set(numbers).size).toBe(numbers.length);
+    });
+
+    it('needs the second request for it', async () => {
+      const { taskNumber, changedSince } = await findLateTask();
+      sap.intercept = (request, response) => {
+        const isSecond = request.url?.includes(encodeURIComponent('WhseTaskConfUTCDateTime ge'));
+        if (isSecond) {
+          response.setHeader('Content-Type', 'application/json').end('{"value":[]}');
+        }
+        return isSecond ?? false;
+      };
+
+      const tasks = await collect(adapterWith().listWarehouseTasks({ ...WAREHOUSE, changedSince }));
+
+      expect(tasks.length).toBeGreaterThan(0);
+      expect(tasks.map((task) => task.taskNumber)).not.toContain(taskNumber);
+    });
+  });
+
+  it('knows when work was canceled', async () => {
+    const adapter = adapterWith();
+    const tasks = await collect(adapter.listWarehouseTasks(WAREHOUSE));
+    const canceled = tasks.filter(({ status }) => status === 'canceled');
+
+    expect(canceled.length).toBeGreaterThan(0);
+    expect(canceled.every((it) => it.canceledAt && !it.confirmedAt)).toBe(true);
   });
 
   it.each<DeliveryDirection>(['inbound', 'outbound'])(
@@ -335,6 +389,14 @@ describe('signing in', () => {
   });
 });
 
+/** What is found by a second request comes last, so the order can differ. */
+function sorted<Key extends string, T extends Readonly<Record<Key, string>>>(
+  records: readonly T[],
+  key: Key,
+): T[] {
+  return records.toSorted((a, b) => a[key].localeCompare(b[key]));
+}
+
 /** Whatever a unit test proves with the in-memory adapter must also hold for the real one. */
 describe('the in-memory adapter', () => {
   it('answers like the OData adapter', async () => {
@@ -360,12 +422,13 @@ describe('the in-memory adapter', () => {
           warehouses: await collect(adapter.listWarehouses()),
           types: await collect(adapter.listStorageTypes(query)),
           bins: await collect(adapter.listStorageBins(query)),
-          orders: await collect(adapter.listWarehouseOrders(query)),
-          tasks: await collect(adapter.listWarehouseTasks(query)),
+          orders: sorted(await collect(adapter.listWarehouseOrders(query)), 'orderNumber'),
+          tasks: sorted(await collect(adapter.listWarehouseTasks(query)), 'taskNumber'),
           stock: await collect(adapter.listPhysicalStock(query)),
-          deliveries: (
-            await collect(adapter.listDeliveryOrders({ ...query, direction: 'outbound' }))
-          ).toSorted((a, b) => a.deliveryNumber.localeCompare(b.deliveryNumber)),
+          deliveries: sorted(
+            await collect(adapter.listDeliveryOrders({ ...query, direction: 'outbound' })),
+            'deliveryNumber',
+          ),
         })),
       );
       expect(answers[0]).toEqual(answers[1]);

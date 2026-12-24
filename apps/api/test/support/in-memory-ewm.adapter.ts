@@ -84,8 +84,16 @@ export class InMemoryEwmAdapter extends SapEwmPort {
   }
 }
 
+interface Changeable {
+  readonly warehouseCode: string;
+  readonly changedAt: Date | null;
+  readonly confirmedAt?: Date | null;
+  readonly canceledAt?: Date | null;
+}
+
 function matches({ warehouseCode, changedSince }: ChangedSinceQuery) {
-  return (record: { readonly warehouseCode: string; readonly changedAt: Date | null }) =>
+  return ({ changedAt, confirmedAt, canceledAt, ...record }: Changeable) =>
     record.warehouseCode === warehouseCode &&
-    (!changedSince || (record.changedAt !== null && record.changedAt >= changedSince));
+    (!changedSince ||
+      [changedAt, confirmedAt, canceledAt].some((time) => time && time >= changedSince));
 }

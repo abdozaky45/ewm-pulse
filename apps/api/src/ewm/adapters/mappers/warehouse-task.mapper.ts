@@ -36,6 +36,8 @@ export const sapWarehouseTask = z.object({
 
 export function toWarehouseTask(sap: z.infer<typeof sapWarehouseTask>): WarehouseTask {
   const status = toTaskStatus(sap.WarehouseTaskStatus);
+  // SAP has one time for both.
+  const finishedAt = dateOrNull(sap.WhseTaskConfUTCDateTime);
   return {
     warehouseCode: sap.EWMWarehouse,
     taskNumber: sap.WarehouseTask,
@@ -62,8 +64,8 @@ export function toWarehouseTask(sap: z.infer<typeof sapWarehouseTask>): Warehous
     deliveryNumber: numberOrNull(sap.EWMDelivery),
     deliveryItemNumber: numberOrNull(sap.EWMDeliveryItem),
     createdAt: new Date(sap.WhseTaskCrtnUTCDateTime),
-    // For a canceled task, SAP has the time of the cancellation here.
-    confirmedAt: status === 'canceled' ? null : dateOrNull(sap.WhseTaskConfUTCDateTime),
+    confirmedAt: status === 'canceled' ? null : finishedAt,
+    canceledAt: status === 'canceled' ? finishedAt : null,
     changedAt: new Date(sap.WhseTaskLastChgUTCDateTime),
   };
 }

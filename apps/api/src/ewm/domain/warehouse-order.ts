@@ -19,7 +19,10 @@ export interface WarehouseOrder {
   readonly createdAt: Date;
   readonly startedAt: Date | null;
   readonly confirmedAt: Date | null;
+  /** Not every canceled order has one. */
+  readonly canceledAt: Date | null;
   /** Starting later than this puts the delivery at risk. */
   readonly latestStartAt: Date | null;
+  /** Can be earlier than the confirmation or the cancellation. */
   readonly changedAt: Date;
 }
