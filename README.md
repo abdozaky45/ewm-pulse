@@ -6,8 +6,8 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 1, Foundation. The tooling and documentation are in place. There is no
-> application to run yet.
+> **Status:** Phase 2, API skeleton. The API starts, connects to its database and reports its health.
+> It has no warehouse features yet, and there is no web app.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -28,33 +28,47 @@ Read more in [docs/architecture.md](docs/architecture.md) and [docs/decisions](d
 
 ## Tech stack
 
-| Area    | Planned tools                                                                     |
-| ------- | --------------------------------------------------------------------------------- |
-| API     | NestJS 11, Fastify, Prisma, PostgreSQL, Redis, BullMQ                             |
-| Web     | React, Vite, TanStack Query, Tailwind, shadcn/ui, Recharts, react-hook-form + zod |
-| Tooling | Node 24, pnpm, TypeScript, ESLint, Prettier, Husky, commitlint                    |
+| Area    | Tools                                                                                      |
+| ------- | ------------------------------------------------------------------------------------------ |
+| API     | NestJS 11, Fastify, Prisma, PostgreSQL, Redis; BullMQ planned                              |
+| Web     | Planned: React, Vite, TanStack Query, Tailwind, shadcn/ui, Recharts, react-hook-form + zod |
+| Tooling | Node 24, pnpm, TypeScript, ESLint, Prettier, Husky, commitlint                             |
 
 ## Getting started
 
-You need [Node.js 24](https://nodejs.org) and corepack, which comes with it.
+You need [Node.js 24](https://nodejs.org) with corepack, which comes with it, and
+[Docker](https://docs.docker.com/get-started/get-docker/) for PostgreSQL and Redis.
 
 ```bash
 git clone <repository-url>
 cd ewm-pulse
 corepack enable
 pnpm install
-pnpm check
+cp .env.example .env
+
+docker compose up -d --wait       # PostgreSQL and Redis
+pnpm --filter api db:deploy       # create the tables
+pnpm --filter api dev             # start the API, restarting on changes
 ```
 
-`pnpm check` runs the format and lint checks. Steps for the database, API and web app will be added
-in the phases that introduce them.
+Then open:
+
+- <http://localhost:3000/health/ready> to check that the API reaches PostgreSQL and Redis
+- <http://localhost:3000/docs> for the API documentation
+
+The defaults in `.env.example` match `docker-compose.yml`, so you don't need to change anything.
+PostgreSQL is published on port **5433** instead of the usual 5432, so that it doesn't clash with a
+PostgreSQL installed on your machine.
+
+`pnpm check` runs the format check, lint, type check and tests. It needs neither Docker nor a `.env`.
+`docker compose down` stops the services and keeps their data; add `--volumes` to delete it.
 
 ## Roadmap
 
 | Phase | Goal                    | Status      |
 | ----- | ----------------------- | ----------- |
-| 1     | Foundation              | In progress |
-| 2     | API skeleton            | Planned     |
+| 1     | Foundation              | Done        |
+| 2     | API skeleton            | In progress |
 | 3     | Web skeleton            | Planned     |
 | 4     | CI                      | Planned     |
 | 5     | EWM port + mock adapter | Planned     |

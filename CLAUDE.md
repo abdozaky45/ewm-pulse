@@ -8,43 +8,67 @@ phase you were asked for, then stop for review.
 
 ## Layout
 
-| Path                 | Contents                                                    |
-| -------------------- | ----------------------------------------------------------- |
-| `apps/api`           | NestJS 11 + Fastify, Prisma, PostgreSQL, Redis, BullMQ      |
-| `apps/web`           | React + Vite, TanStack Query, Tailwind, shadcn/ui, Recharts |
-| `packages/config`    | Shared tsconfig, ESLint and Prettier configuration          |
-| `packages/contracts` | API types generated from OpenAPI; never edited by hand      |
-| `docs/`              | `architecture.md` and decision records in `decisions/`      |
-| `.claude/skills/`    | Project skills; empty for now, to be added in later phases  |
+| Path                 | Contents                                                             |
+| -------------------- | -------------------------------------------------------------------- |
+| `apps/api`           | NestJS 11 + Fastify, Prisma, PostgreSQL, Redis; BullMQ later         |
+| `apps/web`           | Planned: React + Vite, TanStack Query, Tailwind, shadcn/ui, Recharts |
+| `packages/config`    | Shared tsconfig, ESLint and Prettier configuration                   |
+| `packages/contracts` | API types generated from OpenAPI; never edited by hand               |
+| `docs/`              | `architecture.md` and decision records in `decisions/`               |
+| `.claude/skills/`    | Step-by-step instructions for common tasks; see below                |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
+
+Use the matching skill for these tasks:
+
+- [new-feature](.claude/skills/new-feature/SKILL.md): a new feature folder in the API
+- [new-endpoint](.claude/skills/new-endpoint/SKILL.md): any new or changed route
+- [prisma-model](.claude/skills/prisma-model/SKILL.md): any database schema change
 
 ## Commands
 
 Requires Node 24. Use pnpm, never npm or yarn.
 
-| Command         | Purpose                                     |
-| --------------- | ------------------------------------------- |
-| `pnpm install`  | Install dependencies and set up Git hooks   |
-| `pnpm check`    | Format check and lint; run before finishing |
-| `pnpm lint:fix` | Lint and fix what can be fixed              |
-| `pnpm format`   | Format every file                           |
+| Command                       | Purpose                                                        |
+| ----------------------------- | -------------------------------------------------------------- |
+| `pnpm install`                | Install dependencies and set up Git hooks                      |
+| `docker compose up -d --wait` | Start PostgreSQL (port 5433) and Redis                         |
+| `pnpm --filter api db:deploy` | Apply migrations                                               |
+| `pnpm --filter api dev`       | Run the API with reload; docs at `/docs`                       |
+| `pnpm --filter api openapi`   | Write `apps/api/openapi.json`                                  |
+| `pnpm check`                  | Format check, lint, type check and tests; run before finishing |
+| `pnpm build`                  | Build every package                                            |
+| `pnpm lint:fix`               | Lint and fix what can be fixed                                 |
+| `pnpm format`                 | Format every file                                              |
 
-Add new checks, such as type checks and tests, to `pnpm check` when they exist, and update this table.
+Tests need no database or Redis. Add new checks to `pnpm check`, and update this table.
 
 ## Backend layering
 
 Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports`, `persistence`,
-`adapters`, `__tests__`.
+`adapters`, `__tests__`. `apps/api/src/health` is the example to copy.
 
 - Controllers receive, delegate and return. They hold no business rules.
 - One use case per file in `application`.
 - `domain` is plain TypeScript: no NestJS, no Prisma.
-- `application` depends on `domain` and `ports` only.
+- `application` depends only on `domain`, `ports` and, from `shared`, errors and `TransactionRunner`.
 - Ports are abstract classes and serve as their own injection tokens.
 - `persistence` and `adapters` implement ports; the feature's module connects them.
-- Use another feature only through what its module exports.
-- Write records that belong together in one transaction.
+- Import another feature only from its `index.ts`. `src/shared` never imports a feature. ESLint enforces
+  both.
+
+## API conventions
+
+- Controllers return `ok()`, `created()` or `paginated()` from `shared/http/envelope`.
+- Expected failures are thrown with `Errors.*` from `shared/errors/errors`, never as an
+  `HttpException`. `diagnostics` and `cause` are logged; everything else reaches the client.
+- Route parameters called `id` or `<something>Id` must be UUIDs; the global pipe checks them. Name
+  identifiers from other systems differently, such as `warehouseCode`.
+- Repositories use `DatabaseContext`. Use cases write records that belong together inside
+  `TransactionRunner.run`.
+- Settings come from `AppConfig`. Only `shared/config`, `main.ts` and `prisma.config.ts` may read
+  `process.env`.
+- Log with Nest's `Logger`. Never log a query string, a request body or a secret.
 
 ## SAP rule
 
@@ -65,7 +89,8 @@ names or SAP credentials.
 
 - Never commit secrets. Real values go in `.env`, which is ignored.
 - Never read or print the contents of `.env` files, other than `.env.example`.
-- When you add a variable, add its name to `.env.example` without a real value.
+- When you add a variable, add it to `.env.example`. Only defaults for local development may have a
+  value there.
 - Use synthetic data only. No real warehouse data, customer names or company-specific details.
 
 ## Git workflow

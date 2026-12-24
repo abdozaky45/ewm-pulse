@@ -1,8 +1,8 @@
 # Architecture
 
 ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. This document describes
-the agreed target. Most of it is not built yet; the [roadmap](../README.md#roadmap) shows which phase
-delivers each part.
+the agreed target. The API skeleton exists; sync, KPIs and the web app do not yet. The
+[roadmap](../README.md#roadmap) shows which phase delivers each part.
 
 ## Overview
 
@@ -46,18 +46,25 @@ Each feature owns one folder under `apps/api/src/`, one level deep:
 ├── ports/         abstract classes, used as dependency injection tokens
 ├── persistence/   Prisma implementations of the ports
 ├── adapters/      other port implementations: SAP, queues, HTTP clients
-└── __tests__/
+├── __tests__/
+└── index.ts       what other features may import
 ```
 
-Create a folder only when it has a file to hold.
+Create a folder only when it has a file to hold. `apps/api/src/health` is the reference example.
+
+`src/shared` holds what every feature builds on: configuration, database, Redis, logging, errors, HTTP
+behaviour and OpenAPI. It knows nothing about any feature.
 
 ### Dependency rules
 
 - `domain` imports nothing from the framework, Prisma or the other layers.
-- `application` depends on `domain` and `ports`, never on `persistence`, `adapters` or `controller`.
+- `application` depends on `domain`, `ports` and, from `shared`, errors and `TransactionRunner`. It never
+  imports `persistence`, `adapters` or `controller`.
 - `persistence` and `adapters` implement `ports`. Only the feature's module connects the two.
-- A feature uses another feature only through what that feature's module exports. It never imports
-  its `persistence` or `adapters`.
+- A feature imports another feature only from its `index.ts`, never from the files inside it.
+- `shared` never imports from a feature.
+
+ESLint enforces the last two (`apps/api/eslint.config.mjs`). The others are checked in review.
 
 Because a port is an abstract class, it exists at runtime and can be its own injection token:
 
@@ -69,6 +76,41 @@ export abstract class ExampleRepository {
 // example.module.ts
 providers: [{ provide: ExampleRepository, useClass: PrismaExampleRepository }];
 ```
+
+## Requests and responses
+
+Every route gets this behaviour from `src/shared/http` without asking for it.
+
+```jsonc
+// Success. "pagination" is present only for lists.
+{ "data": {}, "meta": { "requestId": "…", "timestamp": "…", "pagination": {} } }
+
+// Error. "details" has one entry per problem, for example per invalid field.
+{
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "Some values are not valid.",
+    "details": [{ "path": "items.0.quantity", "code": "isInt", "message": "…" }]
+  },
+  "meta": { "requestId": "…", "timestamp": "…" }
+}
+```
+
+- An expected failure carries a message, code and details for the client, and separate diagnostics and
+  cause that are only logged. Any other exception becomes a 500 that explains nothing.
+- The request ID is the same in the response body, the `x-request-id` header and the log. A caller can
+  supply its own.
+- Logs are JSON, one object per line. Secrets are redacted, and query strings, headers and bodies are
+  not logged.
+
+## Database
+
+- Repositories reach PostgreSQL through `DatabaseContext`, which gives them the running transaction
+  when there is one. Use cases open a transaction through the `TransactionRunner` port, so they don't
+  depend on Prisma.
+- The API starts even when PostgreSQL or Redis is down, and reconnects by itself. `/health/ready`
+  answers 503 until both respond, while `/health/live` only says that the process runs.
+- On shutdown, requests in progress finish before the connections close.
 
 ## SAP access
 
@@ -104,6 +146,9 @@ These apply from the phase in which the relevant code first appears.
 | Rule                                                                              | Phase |
 | --------------------------------------------------------------------------------- | ----- |
 | Environment variables are validated at startup; a bad value stops the boot        | 2     |
+| IDs in routes must be UUIDs; a bad one is a 400, never a 500                      | 2     |
+| Internal error details are logged, never sent to the client                       | 2     |
+| Features import each other only through `index.ts`; ESLint enforces it            | 2     |
 | Validation errors list every invalid field, not only the first                    | 2     |
 | Records that belong together are written in one transaction                       | 2     |
 | Error boundaries around the app and each dashboard section                        | 3     |
@@ -112,8 +157,8 @@ These apply from the phase in which the relevant code first appears.
 | Repositories are tested against a real PostgreSQL, not a mocked client            | 4     |
 | Charts go through shared wrappers with loading, empty and error states            | 8     |
 
-Two apply already: source files stay under 400 lines of code, which ESLint enforces, and a dependency
-is added only in the change that first uses it.
+The rules of phase 2 are in place. Two more apply everywhere: source files stay under 400 lines of
+code, which ESLint enforces, and a dependency is added only in the change that first uses it.
 
 ## Authentication
 

@@ -5,13 +5,7 @@ before starting anything large.
 
 ## Setup
 
-You need Node.js 24.
-
-```bash
-corepack enable
-pnpm install
-pnpm check
-```
+Follow [Getting started](README.md#getting-started) in the README, then run `pnpm check`.
 
 `pnpm install` also sets up the Git hooks. They lint and format staged files and check the commit
 message.
