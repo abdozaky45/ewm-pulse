@@ -1,5 +1,6 @@
 import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from 'lucide-react';
 
+import { formatTime } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QueryError } from '@/shared/ui/query-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -16,7 +17,9 @@ export function SystemStatusPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>System status</CardTitle>
+        <CardTitle>
+          <h2>System status</h2>
+        </CardTitle>
         <CardDescription>Whether the API can reach everything it depends on.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -78,7 +81,7 @@ function ReadinessReport({ readiness, checkedAt }: { readiness: Readiness; check
           </li>
         ))}
       </ul>
-      <p className="text-muted-foreground text-xs">Checked at {checkedAt.toLocaleTimeString()}</p>
+      <p className="text-muted-foreground text-xs">Checked at {formatTime(checkedAt)}</p>
     </div>
   );
 }

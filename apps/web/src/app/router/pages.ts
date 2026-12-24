@@ -18,6 +18,11 @@ export interface Page {
   readonly Component: ComponentType;
 }
 
+/** The build removes the code of this page, because it can only be reached in development. */
+export const ChartShowcasePage = import.meta.env.DEV
+  ? lazyPage(async () => (await import('../showcase/charts-page')).ChartsPage)
+  : undefined;
+
 /** The pages in the sidebar, in its order. The router and the sidebar both read this list. */
 export const pages: readonly Page[] = [
   {

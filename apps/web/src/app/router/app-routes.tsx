@@ -5,7 +5,7 @@ import { PageBoundary } from '../errors/page-boundary';
 import { AppShell } from '../layout/app-shell';
 import { NotFoundPage } from './not-found-page';
 import { PageSkeleton } from './page-skeleton';
-import { pages } from './pages';
+import { ChartShowcasePage, pages } from './pages';
 
 function page(Component: ComponentType) {
   return (
@@ -24,6 +24,7 @@ export function AppRoutes() {
         {pages.map(({ path, Component }) => (
           <Route key={path} path={path} element={page(Component)} />
         ))}
+        {ChartShowcasePage && <Route path="/dev/charts" element={page(ChartShowcasePage)} />}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

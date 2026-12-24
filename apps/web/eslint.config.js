@@ -15,6 +15,10 @@ const RAW_COLOR = [
   // Tailwind's own palette, which the app removes.
   String.raw`\b(bg|text|border|ring|outline|fill|stroke|shadow|from|via|to|decoration)-(${NAMED_COLORS})\b`,
 ].join('|');
+const chartImport = {
+  name: 'recharts',
+  message: 'Use the chart components in src/shared/charts, which follow the theme.',
+};
 const toastImport = {
   name: 'sonner',
   message:
@@ -56,7 +60,7 @@ export default defineConfig(
         { selector: `Literal[value=/${RAW_COLOR}/i]`, message: rawColorMessage },
         { selector: `TemplateElement[value.raw=/${RAW_COLOR}/i]`, message: rawColorMessage },
       ],
-      'no-restricted-imports': ['error', { paths: [toastImport] }],
+      'no-restricted-imports': ['error', { paths: [toastImport, chartImport] }],
       'no-restricted-globals': [
         'error',
         { name: 'fetch', message: 'Call the API through src/shared/api/client.ts.' },
@@ -65,7 +69,11 @@ export default defineConfig(
   },
   {
     files: ['src/app/providers/query-client.ts', 'src/shared/ui/toaster.tsx', '**/*.test.tsx'],
-    rules: { 'no-restricted-imports': 'off' },
+    rules: { 'no-restricted-imports': ['error', { paths: [chartImport] }] },
+  },
+  {
+    files: ['src/shared/charts/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { paths: [toastImport] }] },
   },
   {
     files: ['src/shared/api/client.ts'],
