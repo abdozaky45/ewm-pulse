@@ -117,7 +117,14 @@ export class InMemoryRuns implements SyncRunRepository {
   removeStartedBefore(): Promise<void> {
     return Promise.resolve();
   }
+
+  // A sync only writes runs. Reading them is tested with a real database.
+  readonly findLatest = notHere;
+  readonly list = notHere;
+  readonly count = notHere;
 }
+
+const notHere = (): Promise<never> => Promise.reject(new Error('Needs a real database'));
 
 export class InMemoryWatermarks implements WatermarkRepository {
   private readonly all = new Map<string, Watermark & { adapter: string }>();

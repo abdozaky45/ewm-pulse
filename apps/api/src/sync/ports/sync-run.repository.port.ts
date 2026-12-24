@@ -25,6 +25,14 @@ export abstract class SyncRunRepository {
    */
   abstract start(run: NewSyncRun): Promise<{ id: string }>;
   abstract finish(id: string, outcome: SyncRunOutcome): Promise<void>;
+  /** For every warehouse that SAP still has, and without a warehouse: the latest run of each entity and status. */
+  abstract findLatest(): Promise<SyncRun[]>;
+  /** The latest first. */
+  abstract list(
+    filter: SyncRunFilter,
+    range: { readonly skip: number; readonly take: number },
+  ): Promise<SyncRun[]>;
+  abstract count(filter: SyncRunFilter): Promise<number>;
   abstract removeStartedBefore(
     run: Pick<SyncRun, 'entity' | 'warehouseCode'>,
     time: Date,

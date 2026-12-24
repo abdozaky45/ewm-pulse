@@ -21,6 +21,57 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/sync/runs": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** List the runs of the last 30 days, the latest first */
+        readonly get: operations["SyncController_runs_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/sync/status": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** How recent is our copy of the SAP data? */
+        readonly get: operations["SyncController_status_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/sync/trigger": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /** Sync now, without waiting for the result */
+        readonly post: operations["SyncController_trigger_api/v1"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/health/live": {
         readonly parameters: {
             readonly query?: never;
@@ -59,6 +110,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        readonly EntitySyncStatusDto: {
+            readonly entity: components["schemas"]["SyncEntity"];
+            /** @description What no later run has made up for. */
+            readonly failures: readonly components["schemas"]["SyncFailureDto"][];
+            /** @description Late means that nothing has failed, but that the last success is too long ago. */
+            readonly health: components["schemas"]["SyncHealth"];
+            /** @description How often it is synced. */
+            readonly intervalSeconds: number;
+            readonly isRunning: boolean;
+            /** @description Since the last success. */
+            readonly lagSeconds: number | null;
+            /** Format: date-time */
+            readonly lastAttemptAt: string | null;
+            /**
+             * Format: date-time
+             * @description The data of every warehouse is at least as recent as this.
+             */
+            readonly lastSuccessAt: string | null;
+            /** @description Stored records that SAP still has. */
+            readonly recordCount: number;
+        };
         readonly ErrorBodyDto: {
             readonly error: components["schemas"]["ErrorDto"];
             readonly meta: components["schemas"]["ResponseMetaDto"];
@@ -138,6 +210,82 @@ export interface components {
             readonly problem: string | null;
             readonly reachable: boolean;
         };
+        readonly SyncCountsDto: {
+            /** @description Marked as deleted, because SAP has them no more. */
+            readonly deleted: number;
+            /** @description Received from SAP. */
+            readonly fetched: number;
+            /** @description Received, but the same as before. */
+            readonly skipped: number;
+            /** @description Written, because they were new or had changed. */
+            readonly stored: number;
+        };
+        /** @enum {string} */
+        readonly SyncEntity: "warehouses" | "storageTypes" | "storageBins" | "warehouseOrders" | "warehouseTasks" | "physicalStock" | "deliveryOrders";
+        readonly SyncFailureDto: {
+            /** @example SAP cannot be reached. */
+            readonly error: string;
+            /**
+             * @description Null when it has to do with all warehouses.
+             * @example WH01
+             */
+            readonly warehouseCode: string | null;
+        };
+        /**
+         * @description Late means that nothing has failed, but that the last success is too long ago.
+         * @enum {string}
+         */
+        readonly SyncHealth: "neverSynced" | "upToDate" | "late" | "failed";
+        /** @enum {string} */
+        readonly SyncMode: "full" | "delta";
+        readonly SyncRunDto: {
+            /**
+             * @description The value of SAP_ADAPTER at that time.
+             * @example mock
+             */
+            readonly adapter: string;
+            readonly counts: components["schemas"]["SyncCountsDto"];
+            readonly durationMs: number | null;
+            readonly entity: components["schemas"]["SyncEntity"];
+            /** @description Why it failed. */
+            readonly error: string | null;
+            /** Format: date-time */
+            readonly finishedAt: string | null;
+            /** Format: uuid */
+            readonly id: string;
+            readonly mode: components["schemas"]["SyncMode"];
+            /** Format: date-time */
+            readonly startedAt: string;
+            readonly status: components["schemas"]["SyncRunStatus"];
+            /**
+             * @description Null for the list of warehouses, and when it was not known which ones there are.
+             * @example WH01
+             */
+            readonly warehouseCode: string | null;
+        };
+        /** @enum {string} */
+        readonly SyncRunStatus: "running" | "succeeded" | "failed";
+        readonly SyncStatusDto: {
+            readonly entities: readonly components["schemas"]["EntitySyncStatusDto"][];
+            /** @description Whether this API syncs in the background. */
+            readonly isEnabled: boolean;
+            /** @description Whether POST /sync/trigger is allowed. */
+            readonly isManualTriggerEnabled: boolean;
+        };
+        readonly TriggeredSyncDto: {
+            /** @description Somebody asked for the same before, and it has not finished yet. */
+            readonly alreadyQueued: readonly components["schemas"]["SyncEntity"][];
+            readonly queued: readonly components["schemas"]["SyncEntity"][];
+        };
+        readonly TriggerSyncDto: {
+            /** @description Everything, if left out. */
+            readonly entity?: components["schemas"]["SyncEntity"];
+            /**
+             * @description Full reads everything, also what SAP does not list as changed.
+             * @default delta
+             */
+            readonly mode: components["schemas"]["SyncMode"];
+        };
     };
     responses: never;
     parameters: never;
@@ -166,6 +314,120 @@ export interface operations {
                         readonly data: components["schemas"]["SapStatusDto"];
                         readonly meta: components["schemas"]["ResponseMetaDto"];
                     };
+                };
+            };
+        };
+    };
+    readonly "SyncController_runs_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                readonly entity?: components["schemas"]["SyncEntity"];
+                readonly page?: number;
+                readonly pageSize?: number;
+                readonly status?: components["schemas"]["SyncRunStatus"];
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: readonly components["schemas"]["SyncRunDto"][];
+                        readonly meta: components["schemas"]["PaginatedMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "SyncController_status_api/v1": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["SyncStatusDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+        };
+    };
+    readonly "SyncController_trigger_api/v1": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["TriggerSyncDto"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["TriggeredSyncDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
                 };
             };
         };

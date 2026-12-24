@@ -23,7 +23,7 @@ model SyncRun {
   /// Records marked as deleted because a full sync did not see them any more.
   deletedCount  Int           @default(0) @map("deleted_count")
 
-  @@index([entity, warehouseCode, startedAt(sort: Desc)])
+  @@index([entity, warehouseCode, status, startedAt(sort: Desc)])
   @@index([startedAt(sort: Desc)])
   @@map("sync_runs")
 }
