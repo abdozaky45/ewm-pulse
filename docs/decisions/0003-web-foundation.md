@@ -49,8 +49,8 @@ their data, how they fail and how they look, so they should be the same everywhe
 
 ## Consequences
 
-- After a change to a route or DTO, someone must run `pnpm contracts:generate`. Until CI checks this in
-  Phase 4, forgetting it goes unnoticed.
+- After a change to a route or DTO, someone must run `pnpm contracts:generate`. CI fails if it was
+  forgotten.
 - Setting `VITE_API_URL` to another origin needs CORS in the API first.
 - Changing `VITE_API_URL` needs a new build.
 - An override in `pnpm-workspace.yaml` lets `openapi-typescript` 7 run with TypeScript 6, which it does

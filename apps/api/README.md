@@ -29,6 +29,7 @@ Run these from the repository root as `pnpm --filter api <script>`.
 | `lint`, `typecheck`                      | Check this package only                                 |
 | `db:deploy`                              | Apply the committed migrations                          |
 | `db:migrate --create-only --name <name>` | Create a migration after a schema change                |
+| `db:check`                               | Fail if the migrations don't produce the schema         |
 | `db:generate`                            | Regenerate the Prisma client; also runs on install      |
 | `openapi`                                | Write `openapi.json`; not committed                     |
 

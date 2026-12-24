@@ -14,37 +14,42 @@ phase you were asked for, then stop for review.
 | `apps/web`           | React 19 + Vite, TanStack Query, Tailwind 4, shadcn/ui, Recharts |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration               |
 | `packages/contracts` | API types generated from OpenAPI; never edited by hand           |
+| `e2e`                | Playwright tests of the whole application                        |
 | `docs/`              | `architecture.md` and decision records in `decisions/`           |
 | `.claude/skills/`    | Step-by-step instructions for common tasks; see below            |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
 
-Use the matching skill for these tasks:
-
-- [new-feature](.claude/skills/new-feature/SKILL.md): a new feature folder in the API
-- [new-endpoint](.claude/skills/new-endpoint/SKILL.md): any new or changed route
-- [prisma-model](.claude/skills/prisma-model/SKILL.md): any database schema change
-- [new-page](.claude/skills/new-page/SKILL.md): a page in the web app
-- [new-query-hook](.claude/skills/new-query-hook/SKILL.md): calling an endpoint from the web app
-- [new-chart](.claude/skills/new-chart/SKILL.md): a chart or KPI tile
+Use the matching skill: `new-feature` (a feature folder in the API), `new-endpoint` (any new or changed
+route), `prisma-model` (any schema change), `new-page`, `new-query-hook` (calling an endpoint from the
+web app) or `new-chart` (a chart or KPI tile).
 
 ## Commands
 
 Requires Node 24. Use pnpm, never npm or yarn.
 
-| Command                       | Purpose                                                        |
-| ----------------------------- | -------------------------------------------------------------- |
-| `pnpm install`                | Install dependencies and set up Git hooks                      |
-| `docker compose up -d --wait` | Start PostgreSQL (port 5433) and Redis                         |
-| `pnpm --filter api db:deploy` | Apply migrations                                               |
-| `pnpm dev`                    | Run the API (port 3100, docs at `/docs`) and the web app       |
-| `pnpm contracts:generate`     | Regenerate the API types; run after changing a route or DTO    |
-| `pnpm check`                  | Format check, lint, type check and tests; run before finishing |
-| `pnpm build`                  | Build every package                                            |
-| `pnpm lint:fix`               | Lint and fix what can be fixed                                 |
-| `pnpm format`                 | Format every file                                              |
+| Command                        | Purpose                                                             |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `docker compose up -d --wait`  | Start PostgreSQL (port 5433) and Redis                              |
+| `pnpm --filter api db:deploy`  | Apply migrations                                                    |
+| `pnpm dev`                     | Run the API (port 3100, docs at `/docs`) and the web app            |
+| `pnpm contracts:generate`      | Regenerate the API types; run after changing a route or DTO         |
+| `pnpm check`                   | Format check, lint, type check and unit tests; run before finishing |
+| `pnpm test:integration`        | API against a real PostgreSQL and Redis; starts its own containers  |
+| `pnpm test:e2e`                | Build, then test in Chromium; needs `.env` and the services running |
+| `pnpm build`                   | Build every package                                                 |
+| `pnpm lint:fix`, `pnpm format` | Fix lint errors, format every file                                  |
 
-Tests need no database or Redis. Add new checks to `pnpm check`, and update this table.
+## Tests and CI
+
+- Unit tests sit next to the code and need no services. Most tests belong here.
+- Integration tests (`apps/api/test/integration`) cover every repository, and whatever relies on what
+  PostgreSQL or Redis really do.
+- e2e tests only prove that the parts work together. Keep them few.
+- `.github/workflows/ci.yml` runs one job per check: `quality`, `unit`, `contracts`, `integration`,
+  `migrations`, `e2e`, `build` and `secrets`. It fails when generated types or migrations are out of date.
+- Add a new check as a script first, then to CI. Job names are required checks on GitHub, so renaming one
+  also changes `docs/publishing.md`. Pin actions to a commit.
 
 ## Backend layering
 

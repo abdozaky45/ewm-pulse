@@ -21,5 +21,7 @@ project, so responses are best effort.
 - Never commit data from a real warehouse or SAP system. Use synthetic data.
 - The SAP API key belongs to the API only. Never expose it to the web app.
 
+CI looks for secrets in every commit, but it recognises only common kinds.
+
 If you commit a secret by mistake, revoke or rotate it straight away. Deleting it in a later commit is
 not enough, because it stays in the Git history.

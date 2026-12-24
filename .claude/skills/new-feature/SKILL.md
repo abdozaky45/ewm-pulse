@@ -86,6 +86,7 @@ One level deep. Create a folder only when it has a file to hold.
 
 7. **Test.** Give the use case plain objects in place of its ports, as
    `health/__tests__/check-readiness.use-case.spec.ts` does. No Nest testing module is needed.
+   Test repositories against a real database; see the `prisma-model` skill.
 
 ## Done when
 

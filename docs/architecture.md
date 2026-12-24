@@ -1,7 +1,7 @@
 # Architecture
 
 ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. This document describes
-the agreed target. The skeletons of the API and the web app exist; sync and KPIs do not yet. The
+the agreed target. The skeletons of the API and the web app exist, and CI checks them; sync and KPIs do not exist yet. The
 [roadmap](../README.md#roadmap) shows which phase delivers each part.
 
 ## Overview
@@ -32,6 +32,7 @@ A monorepo using pnpm workspaces.
 | `apps/web`           | React, Vite, TanStack Query, Tailwind, shadcn/ui, Recharts, react-hook-form + zod |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration                                |
 | `packages/contracts` | API types generated from OpenAPI                                                  |
+| `e2e`                | Playwright tests of the whole application                                         |
 
 ## Backend layout
 
@@ -185,25 +186,38 @@ the dashboard keeps working on the last synced data and shows how old it is.
 
 These apply from the phase in which the relevant code first appears.
 
-| Rule                                                                              | Phase |
-| --------------------------------------------------------------------------------- | ----- |
-| Environment variables are validated at startup; a bad value stops the boot        | 2     |
-| IDs in routes must be UUIDs; a bad one is a 400, never a 500                      | 2     |
-| Internal error details are logged, never sent to the client                       | 2     |
-| Features import each other only through `index.ts`; ESLint enforces it            | 2     |
-| Validation errors list every invalid field, not only the first                    | 2     |
-| Records that belong together are written in one transaction                       | 2     |
-| Error boundaries around the app and around each page                              | 3     |
-| One form approach: react-hook-form with zod                                       | 3     |
-| The web app's API types are generated, never written by hand                      | 3     |
-| A failed query is shown inline; a failed mutation as one toast, from one place    | 3     |
-| Colours come from design tokens; ESLint rejects raw colour values                 | 3     |
-| Charts go through shared wrappers with loading, empty and error states            | 3     |
-| CI runs format, lint, type checks, tests and build on every push and pull request | 4     |
-| Repositories are tested against a real PostgreSQL, not a mocked client            | 4     |
+| Rule                                                                           | Phase |
+| ------------------------------------------------------------------------------ | ----- |
+| Environment variables are validated at startup; a bad value stops the boot     | 2     |
+| IDs in routes must be UUIDs; a bad one is a 400, never a 500                   | 2     |
+| Internal error details are logged, never sent to the client                    | 2     |
+| Features import each other only through `index.ts`; ESLint enforces it         | 2     |
+| Validation errors list every invalid field, not only the first                 | 2     |
+| Records that belong together are written in one transaction                    | 2     |
+| Error boundaries around the app and around each page                           | 3     |
+| One form approach: react-hook-form with zod                                    | 3     |
+| The web app's API types are generated, never written by hand                   | 3     |
+| A failed query is shown inline; a failed mutation as one toast, from one place | 3     |
+| Colours come from design tokens; ESLint rejects raw colour values              | 3     |
+| Charts go through shared wrappers with loading, empty and error states         | 3     |
+| CI runs every check on each pull request and each push to `main`               | 4     |
+| Repositories are tested against a real PostgreSQL, not a mocked client         | 4     |
+| CI fails when the generated API types or the migrations are out of date        | 4     |
+| CI scans the whole history for secrets                                         | 4     |
 
-The rules of phases 2 and 3 are in place. Two more apply everywhere: source files stay under 400 lines of
+The rules of phases 2 to 4 are in place. Two more apply everywhere: source files stay under 400 lines of
 code, which ESLint enforces, and a dependency is added only in the change that first uses it.
+
+## Tests
+
+| Kind        | Where                                                               | Runs against                       |
+| ----------- | ------------------------------------------------------------------- | ---------------------------------- |
+| Unit        | `__tests__/` and `test/` in the API, beside the file in the web app | Nothing outside the process        |
+| Integration | `apps/api/test/integration/`                                        | PostgreSQL and Redis in containers |
+| e2e         | `e2e/`                                                              | The built apps, in Chromium        |
+
+A test belongs to the first kind that can prove its point. [Decision 4](decisions/0004-ci-and-testing.md)
+explains the choices, and [ci.yml](../.github/workflows/ci.yml) shows what runs when.
 
 ## Authentication
 

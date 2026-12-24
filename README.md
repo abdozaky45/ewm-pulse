@@ -1,13 +1,16 @@
 # ewm-pulse
 
+[![CI](https://github.com/abdozaky45/ewm-pulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abdozaky45/ewm-pulse/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A warehouse operations dashboard built on SAP EWM OData APIs. It syncs warehouse data in the
 background, turns it into KPIs and shows them on a fast web dashboard.
 
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 3, web skeleton. The API and the web app run and talk to each other, and the web
-> app shows whether the system is healthy. There are no warehouse features yet.
+> **Status:** Phase 4, CI. The API and the web app run and talk to each other, and every change is
+> checked automatically. There are no warehouse features yet.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -33,6 +36,7 @@ Read more in [docs/architecture.md](docs/architecture.md) and [docs/decisions](d
 | API     | NestJS 11, Fastify, Prisma, PostgreSQL, Redis; BullMQ planned                          |
 | Web     | React 19, Vite, TanStack Query, Tailwind 4, shadcn/ui, Recharts, react-hook-form + zod |
 | Tooling | Node 24, pnpm, TypeScript, ESLint, Prettier, Husky, commitlint                         |
+| Testing | Jest, Vitest, Testcontainers, Playwright, GitHub Actions                               |
 
 ## Getting started
 
@@ -40,7 +44,7 @@ You need [Node.js 24](https://nodejs.org) with corepack, which comes with it, an
 [Docker](https://docs.docker.com/get-started/get-docker/) for PostgreSQL and Redis.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/abdozaky45/ewm-pulse.git
 cd ewm-pulse
 corepack enable
 pnpm install
@@ -67,8 +71,23 @@ The defaults in `.env.example` match `docker-compose.yml`, so you don't need to 
 PostgreSQL is published on port **5433** instead of the usual 5432, so that it doesn't clash with a
 PostgreSQL installed on your machine.
 
-`pnpm check` runs the format check, lint, type check and tests. It needs neither Docker nor a `.env`.
 `docker compose down` stops the services and keeps their data; add `--volumes` to delete it.
+
+## Tests and checks
+
+| Command                 | What it does                                                                | Needs                            |
+| ----------------------- | --------------------------------------------------------------------------- | -------------------------------- |
+| `pnpm check`            | Format check, lint, type check and unit tests; run it before every push     | Nothing                          |
+| `pnpm test`             | Unit tests of the API and the web app                                       | Nothing                          |
+| `pnpm test:coverage`    | The same, with a report in `coverage/` of each app                          | Nothing                          |
+| `pnpm test:integration` | The API against a real PostgreSQL and Redis, in containers it starts itself | Docker                           |
+| `pnpm test:e2e`         | Builds both apps and opens them in Chromium                                 | `.env`, and the services running |
+
+Before the first e2e run, download the browser with `pnpm --filter e2e browser`.
+
+[CI](.github/workflows/ci.yml) runs all of this for every pull request and every push to `main`. It also
+checks that the generated API types and the migrations are up to date, builds the API's Docker image, and
+looks for secrets in the whole history.
 
 ## Roadmap
 
@@ -76,8 +95,8 @@ PostgreSQL installed on your machine.
 | ----- | ----------------------- | ----------- |
 | 1     | Foundation              | Done        |
 | 2     | API skeleton            | Done        |
-| 3     | Web skeleton            | In progress |
-| 4     | CI                      | Planned     |
+| 3     | Web skeleton            | Done        |
+| 4     | CI                      | In progress |
 | 5     | EWM port + mock adapter | Planned     |
 | 6     | Sync                    | Planned     |
 | 7     | KPIs                    | Planned     |
