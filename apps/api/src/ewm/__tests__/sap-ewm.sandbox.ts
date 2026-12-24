@@ -1,3 +1,4 @@
+import { isSandboxEnabled } from '../../../test/sandbox/is-enabled';
 import { AppConfig } from '../../shared/config/app-config';
 import { AppError } from '../../shared/errors/app-error';
 import { ODataEwmAdapter } from '../adapters/odata-ewm.adapter';
@@ -8,8 +9,7 @@ import { type Probe, probeEntitySet } from './probe-entity-set';
 
 type Name = keyof typeof SAP_RESOURCES;
 
-const { CI, SAP_SANDBOX_API_KEY: apiKey } = process.env;
-const isEnabled = Boolean(apiKey) && !CI;
+const apiKey = process.env.SAP_SANDBOX_API_KEY;
 
 const NAMES = Object.keys(SAP_RESOURCES) as Name[];
 const LONG_AGO = new Date('2015-01-01T00:00:00Z');
@@ -20,7 +20,7 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
  * Finds out what the sandbox really offers, and whether our picture of the APIs is right. Run it with
  * `pnpm test:sandbox`, and update `docs/sap/ewm-primer.md` with what it reports.
  */
-(isEnabled ? describe : describe.skip)('the SAP sandbox', () => {
+(isSandboxEnabled() ? describe : describe.skip)('the SAP sandbox', () => {
   const auth = { kind: 'apiKey', key: apiKey ?? '' } as const;
   const report: string[] = [];
   const probes = new Map<Name, Probe>();
