@@ -1,0 +1,30 @@
+{
+  "name": "@ewm-pulse/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Backend of ewm-pulse: syncs warehouse data and serves KPIs over REST.",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "nest build",
+    "start": "node --enable-source-maps dist/main.js",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.15",
+    "@nestjs/core": "^11.2.15",
+    "@nestjs/platform-fastify": "^11.2.15",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@ewm-pulse/config": "workspace:*",
+    "@nestjs/cli": "^11.0.24",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3"
+  }
+}

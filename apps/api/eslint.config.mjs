@@ -1,0 +1,10 @@
+import { createEslintConfig } from '@ewm-pulse/config/eslint';
+import { defineConfig } from 'eslint/config';
+
+export default defineConfig(createEslintConfig({ tsconfigRootDir: import.meta.dirname }), {
+  files: ['**/*.ts'],
+  rules: {
+    // Nest modules are classes whose only content is their decorator.
+    '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+  },
+});
