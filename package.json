@@ -20,6 +20,7 @@
     "test": "pnpm -r test",
     "test:coverage": "pnpm -r test:coverage",
     "test:integration": "pnpm --filter api test:integration",
+    "test:sandbox": "pnpm --filter api test:sandbox",
     "test:e2e": "pnpm build && pnpm --filter e2e e2e",
     "build": "pnpm -r build",
     "contracts:generate": "pnpm --filter api openapi && pnpm --filter contracts generate",
