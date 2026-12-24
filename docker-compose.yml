@@ -1,0 +1,39 @@
+# Services for local development. The API and web app run on the host.
+# The credentials are throwaway defaults, so the ports are published on this machine only.
+name: ewm-pulse
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: ewm_pulse
+      POSTGRES_PASSWORD: ewm_pulse
+      POSTGRES_DB: ewm_pulse
+    ports:
+      # 5433 on the host, so it does not clash with a PostgreSQL installed there.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      # Since version 18 the image keeps its data in a subfolder of this path.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready --username=ewm_pulse --dbname=ewm_pulse']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:8.12.2-alpine
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:
