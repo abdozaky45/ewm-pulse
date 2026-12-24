@@ -220,7 +220,7 @@ These apply from the phase in which the relevant code first appears.
 | CI scans the whole history for secrets                                         | 4     |
 | Only the adapters in `apps/api/src/ewm` know SAP's names                       | 5     |
 | Facts about SAP have a source, or are marked as not verified                   | 5     |
-| The mock's fields and types are compared with SAP's own samples                | 5     |
+| The mock's fields and types are compared with those that SAP documents         | 5     |
 | An unknown SAP code becomes `unknown`; a missing field is an error             | 5     |
 | An SAP key never leaves its server and never appears in a log or an answer     | 5     |
 

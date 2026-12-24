@@ -19,8 +19,9 @@ API descriptions are only visible after signing in, so some facts can't be check
   and formats. So development and tests go through the real query builder, paging, retries and mapping.
 - **Data generated per day from a seed.** A restarted mock has the same documents with the same numbers, and
   tasks still progress with the clock. The sync can rely on both.
-- **The mock is compared with SAP's samples,** not only with our adapter. Otherwise both could share the same
-  mistake. It rejects every query it doesn't understand.
+- **The mock is compared with the fields that SAP documents,** not only with our adapter. Otherwise both
+  could share the same mistake. The records for this are invented: SAP's sample answers belong to SAP, so
+  only names and types come from them. The mock rejects every query it doesn't understand.
 - **SAP's answers are checked with zod** before they are mapped. An unknown code becomes `unknown`; a missing
   field is an error, because continuing would store wrong data.
 - **Every failure of SAP is `unavailable`** in our API, with a code of its own. A 401 from SAP means that our

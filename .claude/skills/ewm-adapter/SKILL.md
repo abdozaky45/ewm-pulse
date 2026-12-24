@@ -18,7 +18,7 @@ Read `docs/sap/ewm-primer.md`. Then find out, from SAP's own documentation or th
 - the entity set, its key, and the name and type of every field you need
 - what each code means, and what an empty value looks like (`''`, `'0'` or `null`)
 - whether it has a time of last change, and whether that also moves when only an item changes
-- a sample answer
+- which fields a complete answer has
 
 Add it to the tables in the primer, with its source. What you can't prove goes under "Not verified". Don't
 copy SAP's texts or code.
@@ -45,14 +45,14 @@ Add a `list…` method to `ports/sap-ewm.port.ts` that returns `Pages<T>`.
 
 ## 4. Mapper and fixture
 
-1. Save the sample answer in `__tests__/fixtures/` and name its page in the README there. Never use data
-   from a real system.
+1. Write an invented record in `__tests__/fixtures/`, with every field that SAP documents, and name the
+   page in the README there. Never copy SAP's sample values, nor data from a real system.
 2. Write `adapters/mappers/<name>.mapper.ts` with two exports:
    - a zod schema with SAP's names, listing only the fields we use. The adapter asks SAP for exactly these
    - a pure function from that record to the domain type
 3. Use the helpers in `sap-values.ts` for empty values. Put codes in a table in `sap-codes.ts`, and mark
    those that are only assumed.
-4. In `__tests__/mappers.spec.ts`, compare the whole mapped sample with `toEqual`.
+4. In `__tests__/mappers.spec.ts`, compare the whole mapped record with `toEqual`.
 
 ## 5. Adapter
 
@@ -79,11 +79,12 @@ In `apps/sap-mock`, which runs without a build, so imports end in `.ts`:
 
 ## 7. Contract tests
 
-- `__tests__/sap-mock.contract.spec.ts`: add the sample to `SAMPLES`. It proves that the mock has SAP's
+- `__tests__/sap-mock.contract.spec.ts`: add the record to `SAMPLES`. It proves that the mock has SAP's
   fields and types, and not only what our mapper expects.
 - `__tests__/odata-ewm.adapter.contract.spec.ts`: read every record once, read only changes, and add the
   method to the comparison with the in-memory adapter.
-- `__tests__/sap-ewm.sandbox.ts`: add a line for the sandbox.
+- `__tests__/probe-entity-set.ts`: add the entity set, so that the sandbox test tries its query options. Add
+  the method to the list in `__tests__/sap-ewm.sandbox.ts`.
 
 ## Done when
 
