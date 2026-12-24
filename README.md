@@ -6,8 +6,8 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** Phase 2, API skeleton. The API starts, connects to its database and reports its health.
-> It has no warehouse features yet, and there is no web app.
+> **Status:** Phase 3, web skeleton. The API and the web app run and talk to each other, and the web
+> app shows whether the system is healthy. There are no warehouse features yet.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -28,11 +28,11 @@ Read more in [docs/architecture.md](docs/architecture.md) and [docs/decisions](d
 
 ## Tech stack
 
-| Area    | Tools                                                                                      |
-| ------- | ------------------------------------------------------------------------------------------ |
-| API     | NestJS 11, Fastify, Prisma, PostgreSQL, Redis; BullMQ planned                              |
-| Web     | Planned: React, Vite, TanStack Query, Tailwind, shadcn/ui, Recharts, react-hook-form + zod |
-| Tooling | Node 24, pnpm, TypeScript, ESLint, Prettier, Husky, commitlint                             |
+| Area    | Tools                                                                                  |
+| ------- | -------------------------------------------------------------------------------------- |
+| API     | NestJS 11, Fastify, Prisma, PostgreSQL, Redis; BullMQ planned                          |
+| Web     | React 19, Vite, TanStack Query, Tailwind 4, shadcn/ui, Recharts, react-hook-form + zod |
+| Tooling | Node 24, pnpm, TypeScript, ESLint, Prettier, Husky, commitlint                         |
 
 ## Getting started
 
@@ -48,13 +48,17 @@ cp .env.example .env
 
 docker compose up -d --wait       # PostgreSQL and Redis
 pnpm --filter api db:deploy       # create the tables
-pnpm --filter api dev             # start the API, restarting on changes
+pnpm dev                          # start the API and the web app, reloading on changes
 ```
 
 Then open:
 
-- <http://localhost:3000/health/ready> to check that the API reaches PostgreSQL and Redis
+- <http://localhost:5173/sync> for the web app. The System status panel should say "Healthy".
+- <http://localhost:5173/dev/charts> for the chart components with sample data, in development only
 - <http://localhost:3000/docs> for the API documentation
+
+If port 5173 is taken, Vite uses the next free one and prints it. To move the API, set `API_PORT` in
+`.env`; the web app follows. `pnpm --filter api dev` and `pnpm --filter web dev` start one of them.
 
 Business routes are served under `/api/v1`. There are none yet.
 
@@ -70,8 +74,8 @@ PostgreSQL installed on your machine.
 | Phase | Goal                    | Status      |
 | ----- | ----------------------- | ----------- |
 | 1     | Foundation              | Done        |
-| 2     | API skeleton            | In progress |
-| 3     | Web skeleton            | Planned     |
+| 2     | API skeleton            | Done        |
+| 3     | Web skeleton            | In progress |
 | 4     | CI                      | Planned     |
 | 5     | EWM port + mock adapter | Planned     |
 | 6     | Sync                    | Planned     |

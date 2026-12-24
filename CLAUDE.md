@@ -8,14 +8,14 @@ phase you were asked for, then stop for review.
 
 ## Layout
 
-| Path                 | Contents                                                             |
-| -------------------- | -------------------------------------------------------------------- |
-| `apps/api`           | NestJS 11 + Fastify, Prisma, PostgreSQL, Redis; BullMQ later         |
-| `apps/web`           | Planned: React + Vite, TanStack Query, Tailwind, shadcn/ui, Recharts |
-| `packages/config`    | Shared tsconfig, ESLint and Prettier configuration                   |
-| `packages/contracts` | API types generated from OpenAPI; never edited by hand               |
-| `docs/`              | `architecture.md` and decision records in `decisions/`               |
-| `.claude/skills/`    | Step-by-step instructions for common tasks; see below                |
+| Path                 | Contents                                                         |
+| -------------------- | ---------------------------------------------------------------- |
+| `apps/api`           | NestJS 11 + Fastify, Prisma, PostgreSQL, Redis; BullMQ later     |
+| `apps/web`           | React 19 + Vite, TanStack Query, Tailwind 4, shadcn/ui, Recharts |
+| `packages/config`    | Shared tsconfig, ESLint and Prettier configuration               |
+| `packages/contracts` | API types generated from OpenAPI; never edited by hand           |
+| `docs/`              | `architecture.md` and decision records in `decisions/`           |
+| `.claude/skills/`    | Step-by-step instructions for common tasks; see below            |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
 
@@ -24,6 +24,9 @@ Use the matching skill for these tasks:
 - [new-feature](.claude/skills/new-feature/SKILL.md): a new feature folder in the API
 - [new-endpoint](.claude/skills/new-endpoint/SKILL.md): any new or changed route
 - [prisma-model](.claude/skills/prisma-model/SKILL.md): any database schema change
+- [new-page](.claude/skills/new-page/SKILL.md): a page in the web app
+- [new-query-hook](.claude/skills/new-query-hook/SKILL.md): calling an endpoint from the web app
+- [new-chart](.claude/skills/new-chart/SKILL.md): a chart or KPI tile
 
 ## Commands
 
@@ -34,8 +37,8 @@ Requires Node 24. Use pnpm, never npm or yarn.
 | `pnpm install`                | Install dependencies and set up Git hooks                      |
 | `docker compose up -d --wait` | Start PostgreSQL (port 5433) and Redis                         |
 | `pnpm --filter api db:deploy` | Apply migrations                                               |
-| `pnpm --filter api dev`       | Run the API with reload; docs at `/docs`                       |
-| `pnpm --filter api openapi`   | Write `apps/api/openapi.json`                                  |
+| `pnpm dev`                    | Run the API (docs at `/docs`) and the web app, with reload     |
+| `pnpm contracts:generate`     | Regenerate the API types; run after changing a route or DTO    |
 | `pnpm check`                  | Format check, lint, type check and tests; run before finishing |
 | `pnpm build`                  | Build every package                                            |
 | `pnpm lint:fix`               | Lint and fix what can be fixed                                 |
@@ -71,6 +74,21 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 - Settings come from `AppConfig`. Only `shared/config`, `main.ts` and `prisma.config.ts` may read
   `process.env`.
 - Log with Nest's `Logger`. Never log a query string, a request body or a secret.
+
+## Web conventions
+
+`apps/web/src` has `app` (providers, router, layout, error boundaries), `features/<domain>` and
+`shared`. `features/system-status` is the example to copy. ESLint enforces most of these.
+
+- A feature is imported only through its `index.ts`. Features and `shared` never import from `app`,
+  and `shared` never imports a feature.
+- Types of requests and responses come from `@ewm-pulse/contracts`, never written by hand.
+- Requests go through `shared/api/client`, in one TanStack Query hook per endpoint.
+- A failed query is shown inline. A failed mutation is shown as a toast by the mutation cache in
+  `app/providers/query-client.ts`, and nowhere else.
+- Colours come from `app/styles/tokens.css`, and charts from `shared/charts`.
+- Forms use `shared/ui/form`: react-hook-form with a zod schema.
+- No Redux and no global client store. Server state lives in TanStack Query.
 
 ## SAP rule
 

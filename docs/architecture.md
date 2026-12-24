@@ -1,7 +1,7 @@
 # Architecture
 
 ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. This document describes
-the agreed target. The API skeleton exists; sync, KPIs and the web app do not yet. The
+the agreed target. The skeletons of the API and the web app exist; sync and KPIs do not yet. The
 [roadmap](../README.md#roadmap) shows which phase delivers each part.
 
 ## Overview
@@ -31,7 +31,7 @@ A monorepo using pnpm workspaces.
 | `apps/api`           | NestJS 11 on Fastify, Prisma, PostgreSQL, Redis, BullMQ                           |
 | `apps/web`           | React, Vite, TanStack Query, Tailwind, shadcn/ui, Recharts, react-hook-form + zod |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration                                |
-| `packages/contracts` | API types generated from OpenAPI (placeholder for now)                            |
+| `packages/contracts` | API types generated from OpenAPI                                                  |
 
 ## Backend layout
 
@@ -64,7 +64,7 @@ behaviour and OpenAPI. It knows nothing about any feature.
 - A feature imports another feature only from its `index.ts`, never from the files inside it.
 - `shared` never imports from a feature.
 
-ESLint enforces the last two (`apps/api/eslint.config.mjs`). The others are checked in review.
+ESLint enforces the last two (`packages/config/eslint.boundaries.js`). The others are checked in review.
 
 Because a port is an abstract class, it exists at runtime and can be its own injection token:
 
@@ -76,6 +76,46 @@ export abstract class ExampleRepository {
 // example.module.ts
 providers: [{ provide: ExampleRepository, useClass: PrismaExampleRepository }];
 ```
+
+## Frontend layout
+
+```
+apps/web/src/
+├── app/            puts the app together: providers, router, layout, error boundaries, styles
+├── features/       one folder per domain
+│   └── <domain>/
+│       ├── api/          query keys, and one hook per endpoint
+│       ├── components/
+│       ├── pages/
+│       ├── types/
+│       └── index.ts      what the rest of the app may import
+├── shared/         knows no feature
+│   ├── ui/         shadcn/ui components, and ours for errors, empty states and forms
+│   ├── api/        the API client and its error type
+│   ├── charts/     chart cards and the KPI tile
+│   ├── hooks/
+│   └── lib/
+└── test/           helpers for tests
+```
+
+As in the API, a folder exists only when it has a file to hold. `features/system-status` is the
+reference example.
+
+- `app` imports features, features import `shared`, and never the other way round. A feature imports
+  another one only from its `index.ts`. ESLint enforces this.
+- Each page is loaded when it is first opened, and has its own error boundary.
+- Types of requests and responses are generated: `apps/api` → OpenAPI → `packages/contracts` →
+  `apps/web`. The generated file is committed, so the web app builds without the API.
+
+### Data and errors in the web app
+
+- One client (`shared/api/client.ts`) sends every request. It returns what is inside the envelope and
+  throws an `ApiError` for everything that goes wrong, including a network failure.
+- TanStack Query holds all server state. There is no other global store.
+- A failed query is shown where its data would be, with a way to try again. A failed mutation is shown
+  as a toast by the mutation cache, so it can never appear twice. A form also shows the details at its
+  fields.
+- Colours are CSS variables with a value per theme. Components can't use any other colour.
 
 ## Requests and responses
 
@@ -153,13 +193,16 @@ These apply from the phase in which the relevant code first appears.
 | Features import each other only through `index.ts`; ESLint enforces it            | 2     |
 | Validation errors list every invalid field, not only the first                    | 2     |
 | Records that belong together are written in one transaction                       | 2     |
-| Error boundaries around the app and each dashboard section                        | 3     |
+| Error boundaries around the app and around each page                              | 3     |
 | One form approach: react-hook-form with zod                                       | 3     |
+| The web app's API types are generated, never written by hand                      | 3     |
+| A failed query is shown inline; a failed mutation as one toast, from one place    | 3     |
+| Colours come from design tokens; ESLint rejects any other colour                  | 3     |
+| Charts go through shared wrappers with loading, empty and error states            | 3     |
 | CI runs format, lint, type checks, tests and build on every push and pull request | 4     |
 | Repositories are tested against a real PostgreSQL, not a mocked client            | 4     |
-| Charts go through shared wrappers with loading, empty and error states            | 8     |
 
-The rules of phase 2 are in place. Two more apply everywhere: source files stay under 400 lines of
+The rules of phases 2 and 3 are in place. Two more apply everywhere: source files stay under 400 lines of
 code, which ESLint enforces, and a dependency is added only in the change that first uses it.
 
 ## Authentication
