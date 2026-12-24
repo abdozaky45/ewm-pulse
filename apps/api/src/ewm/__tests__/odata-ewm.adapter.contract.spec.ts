@@ -80,6 +80,19 @@ describe('reading everything', () => {
     expect(sap.requests.some((url) => url.includes('$skip=250'))).toBe(true);
   });
 
+  it('gets every task although SAP sends short pages without a link to the next one', async () => {
+    const expected = await collect(adapterWith().listWarehouseTasks(WAREHOUSE));
+    sap.requests.length = 0;
+    // The mock takes the smaller number for our own wish, so it sees no reason for a link.
+    sap.intercept = (request) => {
+      request.url = request.url?.replace('$top=250', '$top=90');
+      return false;
+    };
+
+    expect(await collect(adapterWith().listWarehouseTasks(WAREHOUSE))).toEqual(expected);
+    expect(sap.requests.some((url) => url.includes('$skiptoken='))).toBe(false);
+  });
+
   it('gets the bins, orders, stock and deliveries of one warehouse', async () => {
     const adapter = adapterWith();
     const inWarehouse = "EWMWarehouse eq 'WH01'";

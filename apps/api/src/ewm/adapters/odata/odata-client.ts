@@ -56,6 +56,9 @@ export class ODataClient {
    * Every record that matches, page by page. The query needs an `orderBy` that is unique: without one,
    * SAP could return a record twice and leave out another.
    *
+   * Only an empty answer ends the list. A short one doesn't: SAP may send fewer records than we ask for,
+   * and we can't be sure that it always adds a link to the rest.
+   *
    * @param resource the path of an entity set, below the base URL.
    */
   async *pages<T>(
@@ -63,22 +66,35 @@ export class ODataClient {
     query: ODataQuery & Required<Pick<ODataQuery, 'orderBy'>>,
     schema: z.ZodType<T>,
   ): AsyncGenerator<readonly T[], void, undefined> {
-    const { pageSize } = this.options;
+    // With the key, so that two different records never look the same.
+    const select = query.select && [...new Set([...query.orderBy, ...query.select])];
+    let firstRecord: string | undefined;
+    let skip = 0;
 
-    for (let skip = 0, received = pageSize; received === pageSize; skip += pageSize) {
-      received = 0;
-      const page = { ...query, top: pageSize, ...(skip > 0 && { skip }) };
-      let search: string | undefined = toQueryString(page);
+    for (;;) {
+      const page = { ...query, ...(select && { select }), top: this.options.pageSize };
+      let search: string | undefined = toQueryString(skip > 0 ? { ...page, skip } : page);
+      let received = 0;
 
       while (search !== undefined) {
         const body = await this.getWithRetries(resource, search);
         const records = readRecords(body.value, schema, resource);
-        received += records.length;
         if (records.length > 0) {
+          const first = JSON.stringify(body.value[0]);
+          if (received === 0 && first === firstRecord) {
+            throw invalidResponse({ resource, reason: 'The list starts again from the top' }).error;
+          }
+          firstRecord ??= first;
+          received += records.length;
           yield records;
         }
         search = nextSearch(body['@odata.nextLink'], search, resource);
       }
+
+      if (received === 0) {
+        return;
+      }
+      skip += received;
     }
   }
 

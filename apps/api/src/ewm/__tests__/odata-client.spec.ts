@@ -12,7 +12,8 @@ let delays: number[];
 
 beforeEach(() => {
   Logger.overrideLogger(false);
-  fetchMock = jest.spyOn(globalThis, 'fetch');
+  // Every list ends with an empty answer.
+  fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(() => answer());
   delays = [];
 });
 
@@ -64,7 +65,7 @@ async function errorOf(reading: Promise<unknown>): Promise<AppError> {
 const requestedUrls = () => fetchMock.mock.calls.map(([url]) => url as string);
 
 describe('paging', () => {
-  it('asks for the next page until one is not full', async () => {
+  it('asks for the next page until one is empty', async () => {
     fetchMock
       .mockImplementationOnce(() => answer('1', '2'))
       .mockImplementationOnce(() => answer('3'));
@@ -73,20 +74,23 @@ describe('paging', () => {
     expect(requestedUrls()).toEqual([
       'https://sap.example/base/service/Things?$orderby=Id&$top=2',
       'https://sap.example/base/service/Things?$orderby=Id&$top=2&$skip=2',
+      'https://sap.example/base/service/Things?$orderby=Id&$top=2&$skip=3',
     ]);
   });
 
-  it('leaves out an empty last page', async () => {
-    fetchMock.mockImplementationOnce(() => answer('1', '2')).mockImplementationOnce(() => answer());
+  it('gets the rest when SAP sends less than asked for, without a link', async () => {
+    fetchMock
+      .mockImplementationOnce(() => answer('1'))
+      .mockImplementationOnce(() => answer('2'))
+      .mockImplementationOnce(() => answer('3'));
 
-    expect(await read()).toEqual([['1', '2']]);
+    expect(await read()).toEqual([['1'], ['2'], ['3']]);
   });
 
   it('follows links with its own address, so that the key never goes to another host', async () => {
     fetchMock
       .mockImplementationOnce(() => link('https://evil.example/x?$skiptoken=a%20b', '1'))
-      .mockImplementationOnce(() => link('Things?$skiptoken=c', '2'))
-      .mockImplementation(() => answer());
+      .mockImplementationOnce(() => link('Things?$skiptoken=c', '2'));
 
     expect(await read()).toEqual([['1'], ['2']]);
     expect(requestedUrls().slice(1)).toEqual([
@@ -96,10 +100,11 @@ describe('paging', () => {
     ]);
   });
 
-  it('stops when a server ignores $top and sends everything', async () => {
+  it('gives up on a server that ignores $skip, instead of reading forever', async () => {
     fetchMock.mockImplementation(() => answer('1', '2', '3'));
 
-    expect(await read()).toEqual([['1', '2', '3']]);
+    expect((await errorOf(read())).code).toBe('SAP_RESPONSE_INVALID');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('gives up on a link that leads back to the same page', async () => {

@@ -152,7 +152,8 @@ without an account.
 - **`ge` on the "changed since" fields, `$orderby`, `$skip`, `$top` and `$count`, and any `$filter` on
   bins.** They are standard OData V4, but SAP's pages for these APIs don't show them, and `$metadata`
   could restrict them.
-- **How SAP splits large answers.** We expect `@odata.nextLink`, as in other SAP V4 services.
+- **How SAP splits large answers.** We expect `@odata.nextLink`, as in other SAP V4 services. If SAP sends
+  a short answer without one, we still ask for the rest, until an answer is empty.
 - **Whether the change time of a bin moves when only its stock changes.** Don't rely on it for
   occupancy; read all bins, or use the stock.
 
