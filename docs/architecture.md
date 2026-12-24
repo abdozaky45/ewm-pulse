@@ -120,8 +120,8 @@ is added only in the change that first uses it.
 Authentication comes later. It will be a global guard, so every route is protected unless marked
 `@Public()`. Tokens will not be kept in `localStorage` or `sessionStorage`.
 
-## Out of scope for now
+## Out of scope
 
-- Internationalisation
-- Turborepo or another build orchestrator
-- Writing data back to SAP
+- Internationalisation: the interface is English only
+- Turborepo or another build orchestrator, for now
+- Writing data back to SAP, for now

@@ -59,7 +59,7 @@ names or SAP credentials.
 - Files stay under 400 lines of code. Split a file rather than disabling the rule.
 - Fix type and lint errors. Don't hide them with `any`, casts or disable comments.
 - Add a dependency only in the change that first uses it.
-- Don't add i18n or authentication until their phase.
+- No i18n. Authentication comes later as a global guard; don't add it until asked.
 
 ## Secrets and data
 
