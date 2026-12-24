@@ -1,0 +1,37 @@
+import { type Env, envSchema } from './env.schema';
+import { InvalidEnvironmentError } from './invalid-environment.error';
+
+/** The validated configuration. Inject this class wherever a setting is needed. */
+export class AppConfig {
+  readonly isProduction: boolean;
+  readonly http: { readonly host: string; readonly port: number };
+  readonly logLevel: Env['LOG_LEVEL'];
+  readonly databaseUrl: string;
+  readonly redisUrl: string;
+
+  constructor(env: Env) {
+    this.isProduction = env.NODE_ENV === 'production';
+    this.http = { host: env.API_HOST, port: env.API_PORT };
+    this.logLevel = env.LOG_LEVEL;
+    this.databaseUrl = env.DATABASE_URL;
+    this.redisUrl = env.REDIS_URL;
+  }
+
+  /** @throws {InvalidEnvironmentError} listing every variable that is missing or invalid. */
+  static fromEnv(source: Readonly<Record<string, string | undefined>>): AppConfig {
+    // An empty value in `.env` means "not set", so defaults apply to it.
+    const present = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
+    const result = envSchema.safeParse(present);
+
+    if (!result.success) {
+      throw new InvalidEnvironmentError(
+        result.error.issues.map((issue) => ({
+          variable: issue.path.join('.'),
+          problem: issue.message,
+        })),
+      );
+    }
+
+    return new AppConfig(result.data);
+  }
+}

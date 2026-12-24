@@ -4,3 +4,8 @@ packages:
 
 # Fail the install, instead of only warning, when Node does not match "engines".
 engineStrict: true
+
+# Dependencies may run install scripts only when allowed here.
+allowBuilds:
+  # Ships prebuilt binaries, so it has nothing to build.
+  '@parcel/watcher': false

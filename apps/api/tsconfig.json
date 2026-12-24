@@ -4,12 +4,13 @@
   "compilerOptions": {
     "module": "node20",
     "lib": ["ES2024"],
-    "types": ["node"],
+    "types": ["node", "jest"],
     "rootDir": ".",
     "outDir": "dist",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "esModuleInterop": true
   },
   "include": ["src"]
 }
