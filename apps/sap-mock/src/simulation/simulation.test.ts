@@ -66,6 +66,22 @@ it('has a month of history and something to do during the day', () => {
   expect(openTasksAt(new Simulation(1, 'medium'), WEDNESDAY)).toBeGreaterThan(10);
 });
 
+it('makes progress at every hour of the week, but most of it during the day', () => {
+  const times = new Simulation(1, 'medium')
+    .at(WEDNESDAY + 9 * DAY)
+    .flatMap(({ orders }) => orders)
+    .flatMap(({ createdAt, tasks }) => [createdAt, ...tasks.map((task) => task.confirmedAt)]);
+  const between = (from: number, until: number) =>
+    times.filter((time) => time >= from && time < until).length;
+
+  for (let hour = 0; hour < 7 * 24; hour += 2) {
+    const start = WEDNESDAY + hour * HOUR;
+    expect(between(start, start + 2 * HOUR)).toBeGreaterThan(0);
+  }
+  const [day, night] = [between(WEDNESDAY, WEDNESDAY + 6 * HOUR), WEDNESDAY + 11 * HOUR];
+  expect(day).toBeGreaterThan(3 * between(night, night + 6 * HOUR));
+});
+
 it('finishes the open tasks as time passes', () => {
   const simulation = new Simulation(1, 'medium');
   const open = simulation

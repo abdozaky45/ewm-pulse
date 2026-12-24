@@ -2,11 +2,11 @@ import { BIN_GROUPS, type Catalog, GOODS_RECEIPT, type Place, type Warehouse } f
 import { Numbering } from './numbering.ts';
 import { planOrders } from './plan-orders.ts';
 import { randomFor } from './random.ts';
-import { HOUR, MINUTE, startOf, weekdayOf, wholeSecond } from './time.ts';
+import { HOUR, MINUTE, startOf, timeOfDay, weekdayOf, wholeSecond } from './time.ts';
 import type { Inbound, Order, Pallet, Task } from './work.ts';
 
 /** Share of a normal day's work, from Sunday to Saturday. */
-const WORKLOAD = [0, 1.15, 1, 1, 1, 0.9, 0.4];
+const WORKLOAD = [0.4, 1.15, 1, 1, 1, 0.9, 0.4];
 const DAYS_UNTIL_MOVE = 2;
 
 /** What arrives on a day, where it is put away, and which pallets move to another bin later. */
@@ -30,7 +30,7 @@ export function planInbound(
   const orders: Order[] = [];
 
   while (remaining > 0) {
-    const plannedAt = startOf(day) + 6 * HOUR + random.integer(0, 36) * 15 * MINUTE;
+    const plannedAt = startOf(day) + timeOfDay(random, 6, 15);
     const receivedAt = wholeSecond(plannedAt + random.between(-20, 90) * MINUTE);
     const number = numbering.delivery();
     const itemCount = random.integer(1, 4);

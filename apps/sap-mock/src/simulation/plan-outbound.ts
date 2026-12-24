@@ -2,7 +2,7 @@ import { type Catalog, GOODS_ISSUE, type Warehouse } from './catalog.ts';
 import { Numbering } from './numbering.ts';
 import { planOrders } from './plan-orders.ts';
 import { randomFor } from './random.ts';
-import { HOUR, MINUTE, startOf, wholeSecond } from './time.ts';
+import { HOUR, MINUTE, startOf, timeOfDay, wholeSecond } from './time.ts';
 import type { Order, Outbound, Pallet, Pick } from './work.ts';
 
 /** What leaves on a day: all goods on the given pallets, spread over several deliveries. */
@@ -32,7 +32,7 @@ export function planOutbound(
 
   while (portions.length > 0) {
     const number = numbering.delivery();
-    const departureAt = startOf(day) + 10 * HOUR + random.integer(0, 40) * 15 * MINUTE;
+    const departureAt = startOf(day) + timeOfDay(random, 10, 20);
     const content = portions.splice(0, random.integer(1, 6));
 
     const picking = planOrders(
