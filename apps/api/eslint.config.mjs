@@ -5,11 +5,14 @@ import { createEslintConfig } from '@ewm-pulse/config/eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import { createNodeResolver, importX } from 'eslint-plugin-import-x';
 
+const entries = readdirSync(join(import.meta.dirname, 'src'), { withFileTypes: true });
+
 /** Every folder in `src` is a feature, apart from `shared`. New ones are picked up by themselves. */
-const features = readdirSync(join(import.meta.dirname, 'src'), { withFileTypes: true })
+const features = entries
   .filter((entry) => entry.isDirectory() && entry.name !== 'shared')
   .map((entry) => entry.name);
 
+// Plain paths, not globs: on Windows the rule silently ignores some glob patterns.
 const boundaries = [
   {
     target: './src/shared',
@@ -18,7 +21,10 @@ const boundaries = [
     message: 'shared must not depend on features or on the application.',
   },
   ...features.map((feature) => ({
-    target: ['./test/**/*', './src/*', `./src/!(${feature})/**/*`],
+    target: [
+      './test',
+      ...entries.filter(({ name }) => name !== feature).map(({ name }) => `./src/${name}`),
+    ],
     from: `./src/${feature}`,
     except: ['./index.ts'],
     message: `Import from '${feature}' (its index.ts), not from the files inside it.`,
