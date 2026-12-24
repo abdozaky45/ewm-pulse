@@ -8,4 +8,6 @@ export default {
   transform: { '^.+\\.ts$': 'ts-jest' },
   setupFiles: ['reflect-metadata'],
   clearMocks: true,
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/__tests__/**', '!src/shared/database/generated/**'],
+  coverageReporters: ['text-summary', 'lcov'],
 };

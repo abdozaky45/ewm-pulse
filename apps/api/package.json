@@ -12,6 +12,7 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
+    "test:coverage": "pnpm run test --coverage",
     "test:integration": "pnpm run test --config jest.integration.config.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

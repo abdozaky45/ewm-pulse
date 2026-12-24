@@ -19,5 +19,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
     restoreMocks: true,
+    coverage: {
+      include: ['src/**'],
+      exclude: ['src/test/**'],
+      reporter: ['text-summary', 'lcov'],
+    },
   },
 });
