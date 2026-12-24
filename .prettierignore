@@ -2,3 +2,4 @@ pnpm-lock.yaml
 dist/
 build/
 coverage/
+apps/api/src/shared/database/generated/

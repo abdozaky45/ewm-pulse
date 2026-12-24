@@ -9,3 +9,6 @@ engineStrict: true
 allowBuilds:
   # Ships prebuilt binaries, so it has nothing to build.
   '@parcel/watcher': false
+  # Downloads its engine when a command first needs it.
+  '@prisma/engines': false
+  prisma: false

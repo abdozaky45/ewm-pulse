@@ -1,0 +1,28 @@
+/// One execution of a background sync from the warehouse system.
+model SyncRun {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  /// The adapter the data came from, as named by SAP_ADAPTER.
+  adapter      String        @db.VarChar(50)
+  status       SyncRunStatus @default(running)
+  startedAt    DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  /// Null while the run is in progress.
+  finishedAt   DateTime?     @map("finished_at") @db.Timestamptz(3)
+  /// Why the run failed. Null unless status is failed.
+  error        String?       @db.Text
+  /// Records received from the adapter.
+  fetchedCount Int           @default(0) @map("fetched_count")
+  /// Records written because they were new or had changed.
+  storedCount  Int           @default(0) @map("stored_count")
+  /// Records ignored because an identical one was already stored.
+  skippedCount Int           @default(0) @map("skipped_count")
+
+  @@map("sync_runs")
+}
+
+enum SyncRunStatus {
+  running
+  succeeded
+  failed
+
+  @@map("sync_run_status")
+}

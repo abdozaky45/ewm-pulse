@@ -1,0 +1,12 @@
+// One model per file in this folder, named after the model in kebab-case.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/shared/database/generated"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
