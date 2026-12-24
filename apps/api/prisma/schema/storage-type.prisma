@@ -1,0 +1,12 @@
+model StorageType {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  warehouseCode   String    @map("warehouse_code") @db.VarChar(4)
+  storageTypeCode String    @map("storage_type_code") @db.VarChar(4)
+  contentHash     String    @map("content_hash") @db.Char(64)
+  firstSeenAt     DateTime  @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt      DateTime  @map("last_seen_at") @db.Timestamptz(3)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([warehouseCode, storageTypeCode])
+  @@map("storage_types")
+}

@@ -1,0 +1,14 @@
+/// The columns from contentHash on are the same in every table that is synced from SAP.
+model Warehouse {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  warehouseCode String    @unique @map("warehouse_code") @db.VarChar(4)
+  /// SHA-256 of the record as SAP sent it. When it is the same, there is nothing to write.
+  contentHash   String    @map("content_hash") @db.Char(64)
+  firstSeenAt   DateTime  @map("first_seen_at") @db.Timestamptz(3)
+  /// The start of the last run that received the record.
+  lastSeenAt    DateTime  @map("last_seen_at") @db.Timestamptz(3)
+  /// When a full sync first did not receive the record any more. SAP may have deleted or archived it.
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@map("warehouses")
+}

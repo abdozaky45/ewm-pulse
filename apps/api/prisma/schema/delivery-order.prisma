@@ -1,0 +1,45 @@
+/// An inbound delivery or an outbound delivery order. Its contentHash covers the items, too.
+model DeliveryOrder {
+  id               String              @id @default(uuid(7)) @db.Uuid
+  warehouseCode    String              @map("warehouse_code") @db.VarChar(4)
+  direction        DeliveryDirection
+  deliveryNumber   String              @map("delivery_number") @db.VarChar(35)
+  documentTypeCode String              @map("document_type_code") @db.VarChar(4)
+  /// The supplier of an inbound delivery, the customer of an outbound one.
+  partnerCode      String?             @map("partner_code") @db.VarChar(10)
+  partnerName      String?             @map("partner_name") @db.VarChar(40)
+  plannedAt        DateTime?           @map("planned_at") @db.Timestamptz(3)
+  /// Combined from the items.
+  completionStatus ProgressStatus      @map("completion_status")
+  /// The latest change of the header or of any item.
+  changedAt        DateTime            @map("changed_at") @db.Timestamptz(3)
+  contentHash      String              @map("content_hash") @db.Char(64)
+  firstSeenAt      DateTime            @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt       DateTime            @map("last_seen_at") @db.Timestamptz(3)
+  deletedAt        DateTime?           @map("deleted_at") @db.Timestamptz(3)
+  items            DeliveryOrderItem[]
+
+  @@unique([warehouseCode, direction, deliveryNumber])
+  @@index([warehouseCode, direction, completionStatus])
+  @@index([warehouseCode, direction, plannedAt])
+  @@index([warehouseCode, changedAt])
+  @@map("delivery_orders")
+}
+
+enum DeliveryDirection {
+  inbound
+  outbound
+
+  @@map("delivery_direction")
+}
+
+enum ProgressStatus {
+  notRelevant @map("not_relevant")
+  notStarted  @map("not_started")
+  partial
+  completed
+  /// SAP sent a code that we don't know.
+  unknown
+
+  @@map("progress_status")
+}

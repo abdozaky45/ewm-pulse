@@ -22,7 +22,9 @@ describe('TransactionRunner', () => {
   afterAll(() => app.close());
 
   const startRun = (id?: string) =>
-    database.client.syncRun.create({ data: { adapter: 'mock', ...(id && { id }) } });
+    database.client.syncRun.create({
+      data: { adapter: 'mock', entity: 'storageBins', mode: 'full', ...(id && { id }) },
+    });
   const countRuns = () => database.client.syncRun.count();
 
   /** Two writes that belong together. PostgreSQL rejects the second, because the ID is taken. */

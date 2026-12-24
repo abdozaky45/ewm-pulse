@@ -1,0 +1,28 @@
+/// What is in the warehouse now. The history is in stock_snapshots.
+model PhysicalStock {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  warehouseCode         String    @map("warehouse_code") @db.VarChar(4)
+  /// SAP's own two keys, joined by a colon.
+  stockKey              String    @map("stock_key") @db.VarChar(73)
+  productCode           String    @map("product_code") @db.VarChar(40)
+  batchCode             String?   @map("batch_code") @db.VarChar(10)
+  stockTypeCode         String    @map("stock_type_code") @db.VarChar(2)
+  quantity              Decimal   @db.Decimal(31, 14)
+  unit                  String    @db.VarChar(3)
+  storageTypeCode       String?   @map("storage_type_code") @db.VarChar(4)
+  storageSectionCode    String?   @map("storage_section_code") @db.VarChar(4)
+  binCode               String?   @map("bin_code") @db.VarChar(18)
+  handlingUnitCode      String?   @map("handling_unit_code") @db.VarChar(20)
+  isBlockedForInventory Boolean   @map("is_blocked_for_inventory")
+  receivedAt            DateTime? @map("received_at") @db.Timestamptz(3)
+  expiresOn             DateTime? @map("expires_on") @db.Date
+  contentHash           String    @map("content_hash") @db.Char(64)
+  firstSeenAt           DateTime  @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt            DateTime  @map("last_seen_at") @db.Timestamptz(3)
+  deletedAt             DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([warehouseCode, stockKey])
+  @@index([warehouseCode, storageTypeCode])
+  @@index([warehouseCode, productCode])
+  @@map("physical_stock")
+}

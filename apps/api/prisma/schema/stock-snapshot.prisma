@@ -1,0 +1,19 @@
+/// How much of a product was in a bin when a sync of the stock succeeded. Rows are only added, and removed
+/// when they are older than SYNC_STOCK_RETENTION_DAYS. There can be millions, so the key is a number and
+/// there is only one index.
+model StockSnapshot {
+  id              BigInt   @id @default(autoincrement())
+  warehouseCode   String   @map("warehouse_code") @db.VarChar(4)
+  /// The same for all rows of one snapshot.
+  takenAt         DateTime @map("taken_at") @db.Timestamptz(3)
+  productCode     String   @map("product_code") @db.VarChar(40)
+  batchCode       String?  @map("batch_code") @db.VarChar(10)
+  stockTypeCode   String   @map("stock_type_code") @db.VarChar(2)
+  quantity        Decimal  @db.Decimal(31, 14)
+  unit            String   @db.VarChar(3)
+  storageTypeCode String?  @map("storage_type_code") @db.VarChar(4)
+  binCode         String?  @map("bin_code") @db.VarChar(18)
+
+  @@index([warehouseCode, takenAt])
+  @@map("stock_snapshots")
+}

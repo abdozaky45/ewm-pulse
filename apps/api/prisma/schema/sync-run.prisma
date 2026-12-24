@@ -1,22 +1,51 @@
-/// One execution of a background sync from the warehouse system.
+/// One attempt to bring one entity of one warehouse up to date.
 model SyncRun {
-  id           String        @id @default(uuid(7)) @db.Uuid
+  id            String        @id @default(uuid(7)) @db.Uuid
   /// The adapter the data came from, as named by SAP_ADAPTER.
-  adapter      String        @db.VarChar(50)
-  status       SyncRunStatus @default(running)
-  startedAt    DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  adapter       String        @db.VarChar(50)
+  entity        SyncEntity
+  mode          SyncMode
+  /// Null for the list of warehouses, and when it was not known yet which warehouses there are.
+  warehouseCode String?       @map("warehouse_code") @db.VarChar(4)
+  status        SyncRunStatus @default(running)
+  startedAt     DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
   /// Null while the run is in progress.
-  finishedAt   DateTime?     @map("finished_at") @db.Timestamptz(3)
-  /// Why the run failed. Null unless status is failed.
-  error        String?       @db.Text
+  finishedAt    DateTime?     @map("finished_at") @db.Timestamptz(3)
+  durationMs    Int?          @map("duration_ms")
+  /// Why the run failed, in words that may be shown to users. Null unless status is failed.
+  error         String?       @db.Text
   /// Records received from the adapter.
-  fetchedCount Int           @default(0) @map("fetched_count")
+  fetchedCount  Int           @default(0) @map("fetched_count")
   /// Records written because they were new or had changed.
-  storedCount  Int           @default(0) @map("stored_count")
-  /// Records ignored because an identical one was already stored.
-  skippedCount Int           @default(0) @map("skipped_count")
+  storedCount   Int           @default(0) @map("stored_count")
+  /// Records left as they are because an identical one was already stored.
+  skippedCount  Int           @default(0) @map("skipped_count")
+  /// Records marked as deleted because a full sync did not see them any more.
+  deletedCount  Int           @default(0) @map("deleted_count")
 
+  @@index([entity, warehouseCode, startedAt(sort: Desc)])
+  @@index([startedAt(sort: Desc)])
   @@map("sync_runs")
+}
+
+enum SyncEntity {
+  warehouses
+  storageTypes    @map("storage_types")
+  storageBins     @map("storage_bins")
+  warehouseOrders @map("warehouse_orders")
+  warehouseTasks  @map("warehouse_tasks")
+  physicalStock   @map("physical_stock")
+  deliveryOrders  @map("delivery_orders")
+
+  @@map("sync_entity")
+}
+
+/// Everything, or only what has changed since the watermark.
+enum SyncMode {
+  full
+  delta
+
+  @@map("sync_mode")
 }
 
 enum SyncRunStatus {

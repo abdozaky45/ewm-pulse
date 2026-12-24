@@ -1,0 +1,14 @@
+/// How far one entity of one warehouse is synced. Written only when a run has succeeded.
+model SyncWatermark {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  /// The adapter the data came from. A watermark means nothing to another system.
+  adapter        String     @db.VarChar(50)
+  entity         SyncEntity
+  warehouseCode  String     @map("warehouse_code") @db.VarChar(4)
+  /// Every change up to this time is stored. In the time of the SAP system.
+  highWaterMark  DateTime   @map("high_water_mark") @db.Timestamptz(3)
+  lastFullSyncAt DateTime   @map("last_full_sync_at") @db.Timestamptz(3)
+
+  @@unique([entity, warehouseCode])
+  @@map("sync_watermarks")
+}

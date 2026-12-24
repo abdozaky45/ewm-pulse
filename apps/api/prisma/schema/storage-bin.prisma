@@ -1,0 +1,27 @@
+model StorageBin {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  warehouseCode         String    @map("warehouse_code") @db.VarChar(4)
+  binCode               String    @map("bin_code") @db.VarChar(18)
+  storageTypeCode       String    @map("storage_type_code") @db.VarChar(4)
+  storageSectionCode    String?   @map("storage_section_code") @db.VarChar(4)
+  isEmpty               Boolean   @map("is_empty")
+  isFull                Boolean   @map("is_full")
+  isBlockedForPutaway   Boolean   @map("is_blocked_for_putaway")
+  isBlockedForRemoval   Boolean   @map("is_blocked_for_removal")
+  isBlockedForInventory Boolean   @map("is_blocked_for_inventory")
+  weightUnit            String?   @map("weight_unit") @db.VarChar(3)
+  usedWeight            Decimal   @map("used_weight") @db.Decimal(15, 3)
+  /// Null when nobody maintained a limit.
+  maxWeight             Decimal?  @map("max_weight") @db.Decimal(15, 3)
+  lastMovementAt        DateTime? @map("last_movement_at") @db.Timestamptz(3)
+  /// Does not move when only the stock in the bin changes.
+  changedAt             DateTime? @map("changed_at") @db.Timestamptz(3)
+  contentHash           String    @map("content_hash") @db.Char(64)
+  firstSeenAt           DateTime  @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt            DateTime  @map("last_seen_at") @db.Timestamptz(3)
+  deletedAt             DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([warehouseCode, binCode])
+  @@index([warehouseCode, storageTypeCode])
+  @@map("storage_bins")
+}

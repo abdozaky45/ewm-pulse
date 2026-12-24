@@ -1,0 +1,22 @@
+/// Part of its delivery: written with it, in the same transaction, whenever the delivery has changed.
+model DeliveryOrderItem {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  deliveryOrderId  String         @map("delivery_order_id") @db.Uuid
+  deliveryOrder    DeliveryOrder  @relation(fields: [deliveryOrderId], references: [id], onDelete: Cascade)
+  itemNumber       String         @map("item_number") @db.VarChar(10)
+  productCode      String         @map("product_code") @db.VarChar(40)
+  batchCode        String?        @map("batch_code") @db.VarChar(10)
+  quantity         Decimal        @db.Decimal(31, 14)
+  unit             String         @db.VarChar(3)
+  /// Putaway of an inbound delivery, picking of an outbound one.
+  handlingStatus   ProgressStatus @map("handling_status")
+  /// Goods receipt or goods issue.
+  postingStatus    ProgressStatus @map("posting_status")
+  completionStatus ProgressStatus @map("completion_status")
+  /// When the goods issue was posted. SAP does not report this for a goods receipt.
+  postedAt         DateTime?      @map("posted_at") @db.Timestamptz(3)
+
+  // Also the index for the foreign key.
+  @@unique([deliveryOrderId, itemNumber])
+  @@map("delivery_order_items")
+}
