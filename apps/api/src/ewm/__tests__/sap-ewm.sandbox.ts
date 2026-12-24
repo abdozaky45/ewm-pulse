@@ -36,11 +36,10 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
     }).sap;
     sap = new ODataEwmAdapter({ name: 'sandbox', baseUrl, auth, pageSize: 5 });
 
-    await Promise.all(
-      NAMES.map(async (name) => {
-        probes.set(name, await probeEntitySet(baseUrl, name, authHeaders(auth)));
-      }),
-    );
+    // One after the other, because the sandbox refuses more than a few requests at once.
+    for (const name of NAMES) {
+      probes.set(name, await probeEntitySet(baseUrl, name, authHeaders(auth)));
+    }
     // Any record will do: the sandbox may offer orders, but not the list of warehouses.
     const [known] = [...probes.values()].flatMap(({ records }) => records.map(warehouseOf));
     warehouseCode = known ?? 'none';
@@ -57,8 +56,8 @@ const WRONG_EXPECTATIONS = ['SAP_REQUEST_REJECTED', 'SAP_RESPONSE_INVALID'];
   it.each(NAMES)('%s: accepts the query options we use, if it is offered', (name) => {
     const { refusal, orderBy, paging, changedSince } = probes.get(name) ?? {};
 
-    // 401 means that the key is wrong.
-    expect(refusal ?? '').not.toMatch(/^rejected: 40[01]/);
+    // Only these two say that SAP doesn't offer it. After any other failure we don't know.
+    expect(refusal ?? 'rejected: 404').toMatch(/^rejected: 40[34]/);
     for (const verdict of [orderBy, paging, changedSince]) {
       expect(verdict).not.toMatch(/^(wrong|rejected)/);
     }
