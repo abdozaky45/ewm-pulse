@@ -94,7 +94,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm --filter e2e browser --with-deps
+      - run: pnpm --filter e2e browser --with-deps --only-shell
       - run: cp .env.example .env
       - run: docker compose up --detach --wait
       - run: pnpm --filter api db:deploy
