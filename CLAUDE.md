@@ -99,4 +99,4 @@ names or SAP credentials.
 - Make small commits, one logical change each, using Conventional Commits.
 - Don't push or add a remote unless asked.
 - Never skip the Git hooks with `--no-verify`.
-- No Co-authored-by or AI attribution trailers in commit messages.
+- No Co-authored-by trailers or other AI attribution in commit messages or pull requests.
