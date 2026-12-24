@@ -49,4 +49,50 @@ describe('AppConfig.fromEnv', () => {
     expect(error.message).toContain('DATABASE_URL: must be set to a postgresql:// URL');
     expect(error.message).not.toContain('hunter2');
   });
+
+  describe('SAP', () => {
+    it('reads the local mock by default', () => {
+      expect(AppConfig.fromEnv(VALID).sap).toEqual({
+        adapter: 'mock',
+        baseUrl: 'http://localhost:3110',
+      });
+    });
+
+    it('needs nothing but a key for the sandbox', () => {
+      const env = { ...VALID, SAP_ADAPTER: 'sandbox', SAP_SANDBOX_API_KEY: 'test-key' };
+
+      expect(AppConfig.fromEnv(env).sap).toEqual({
+        adapter: 'sandbox',
+        baseUrl: 'https://sandbox.api.sap.com/s4hanacloud',
+        apiKey: 'test-key',
+      });
+    });
+
+    it('takes another address', () => {
+      const env = { ...VALID, SAP_BASE_URL: 'http://localhost:9999' };
+
+      expect(AppConfig.fromEnv(env).sap.baseUrl).toBe('http://localhost:9999');
+    });
+
+    it.each([
+      ['an unknown adapter', { SAP_ADAPTER: 'other' }, 'SAP_ADAPTER'],
+      ['the sandbox without a key', { SAP_ADAPTER: 'sandbox' }, 'SAP_SANDBOX_API_KEY'],
+      [
+        'a key that would be sent unencrypted',
+        {
+          SAP_ADAPTER: 'sandbox',
+          SAP_SANDBOX_API_KEY: 'test-key',
+          SAP_BASE_URL: 'http://localhost:3110',
+        },
+        'SAP_BASE_URL',
+      ],
+      ['an address that is not one', { SAP_BASE_URL: 'localhost' }, 'SAP_BASE_URL'],
+      ['a password in the address', { SAP_BASE_URL: 'https://me:hunter2@sap' }, 'SAP_BASE_URL'],
+    ])('rejects %s', (_, env, variable) => {
+      const error = problemsOf({ ...VALID, ...env });
+
+      expect(error.problems.map((problem) => problem.variable)).toEqual([variable]);
+      expect(error.message).not.toMatch(/test-key|hunter2/);
+    });
+  });
 });

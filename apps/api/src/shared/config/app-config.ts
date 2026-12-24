@@ -1,5 +1,6 @@
 import { type Env, envSchema } from './env.schema';
 import { InvalidEnvironmentError } from './invalid-environment.error';
+import { type SapConfig, toSapConfig } from './sap-env';
 
 /** The validated configuration. Inject this class wherever a setting is needed. */
 export class AppConfig {
@@ -8,6 +9,7 @@ export class AppConfig {
   readonly logLevel: Env['LOG_LEVEL'];
   readonly databaseUrl: string;
   readonly redisUrl: string;
+  readonly sap: SapConfig;
 
   constructor(env: Env) {
     this.isProduction = env.NODE_ENV === 'production';
@@ -15,6 +17,7 @@ export class AppConfig {
     this.logLevel = env.LOG_LEVEL;
     this.databaseUrl = env.DATABASE_URL;
     this.redisUrl = env.REDIS_URL;
+    this.sap = toSapConfig(env);
   }
 
   /** @throws {InvalidEnvironmentError} listing every variable that is missing or invalid. */
