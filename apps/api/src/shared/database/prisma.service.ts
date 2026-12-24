@@ -1,3 +1,5 @@
+import { AsyncResource } from 'node:async_hooks';
+
 import { Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 
@@ -24,9 +26,10 @@ export class PrismaService extends PrismaClient implements OnApplicationShutdown
           connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
         },
         {
-          onPoolError: (error) => {
+          // Bound here, or the log line would carry the ID of whichever request opened the connection.
+          onPoolError: AsyncResource.bind((error: Error) => {
             logger.warn(`Lost an idle connection: ${error.message}`);
-          },
+          }),
         },
       ),
       // The other formats quote the query's arguments in error messages, and so in the logs.

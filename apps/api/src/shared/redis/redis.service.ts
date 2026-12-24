@@ -4,6 +4,7 @@ import { Redis } from 'ioredis';
 import { AppConfig } from '../config/app-config';
 
 const CONNECT_TIMEOUT_MS = 5_000;
+const COMMAND_TIMEOUT_MS = 5_000;
 
 const logger = new Logger('Redis');
 
@@ -14,7 +15,11 @@ const logger = new Logger('Redis');
 @Injectable()
 export class RedisService extends Redis implements OnModuleInit, OnApplicationShutdown {
   constructor(config: AppConfig) {
-    super(config.redisUrl, { lazyConnect: true, connectTimeout: CONNECT_TIMEOUT_MS });
+    super(config.redisUrl, {
+      lazyConnect: true,
+      connectTimeout: CONNECT_TIMEOUT_MS,
+      commandTimeout: COMMAND_TIMEOUT_MS,
+    });
 
     // Every reconnect attempt emits an error, so report only the first one of an outage.
     let outageReported = false;
@@ -39,9 +44,15 @@ export class RedisService extends Redis implements OnModuleInit, OnApplicationSh
 
   /** Runs after the HTTP server has closed, so requests in progress can finish their commands. */
   async onApplicationShutdown(): Promise<void> {
-    if (this.status === 'ready') {
-      await this.quit();
-    } else {
+    try {
+      if (this.status === 'ready') {
+        await this.quit();
+      }
+    } catch (error) {
+      logger.warn(
+        `Did not close cleanly: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    } finally {
       this.disconnect();
     }
   }
