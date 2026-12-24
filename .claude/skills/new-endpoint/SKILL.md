@@ -6,12 +6,12 @@ description: Checklist for adding or changing a REST endpoint in apps/api, cover
 # New endpoint
 
 The feature folder must exist; if not, start with the `new-feature` skill. The example to follow is
-`apps/api/src/health/controller/health.controller.ts`.
+`apps/api/src/sync/controller/sync.controller.ts`, with a read, a list and an action.
 
 ## 1. Path
 
-Write `@Controller('sync-runs')`: plural, kebab-case, without a prefix. The route is then served at
-`/api/v1/sync-runs`, because `apps/api/src/create-app.ts` makes version 1 the default. Don't use
+Write `@Controller('sync')`: the subject in kebab-case, without a prefix. `@Get('runs')` is then served at
+`/api/v1/sync/runs`, because `apps/api/src/create-app.ts` makes version 1 the default. Don't use
 `VERSION_NEUTRAL`; it is only for infrastructure routes such as health.
 
 To change a route that clients already use in a way that breaks them, add the new behaviour beside it
@@ -24,16 +24,18 @@ Validate bodies and queries with class-validator in `dto/`. The global pipe in
 path, and rejects properties the DTO does not declare.
 
 ```ts
-export class StartSyncRunDto {
-  @ApiProperty({ maxLength: 50 })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
-  adapter!: string;
+export class SyncRunQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: SYNC_ENTITIES, enumName: 'SyncEntity' })
+  @IsOptional()
+  @IsIn(SYNC_ENTITIES)
+  entity?: SyncEntity;
 }
 ```
 
+- **Lists** extend `PaginationQueryDto` from `apps/api/src/shared/http/pagination.query.ts`, which has `page` and
+  `pageSize` with their limits.
 - Query values arrive as strings. Convert numbers with `@Type(() => Number)`.
+- Give an enum an `enumName`, so that it gets one type with a name in the contracts.
 - Nested objects need `@ValidateNested()` and `@Type(() => ItemDto)`, or they are not checked.
 - **Route parameters:** name ours `id` or `<something>Id`. The pipe then requires a UUID and answers
   400 by itself, so `@Param('id') id: string` is enough. Name an identifier from another system
@@ -65,9 +67,8 @@ Give the response a DTO in `dto/` that implements the use case's result type, as
 Throw `Errors.*` from `apps/api/src/shared/errors/errors.ts`, never a Nest `HttpException`.
 
 ```ts
-throw Errors.notFound('Sync run not found.', {
-  code: 'SYNC_RUN_NOT_FOUND',
-  diagnostics: { id },
+throw Errors.forbidden('A sync cannot be started by hand here.', {
+  code: 'SYNC_TRIGGER_DISABLED',
 });
 ```
 
@@ -78,12 +79,13 @@ throw Errors.notFound('Sync run not found.', {
 ## 6. OpenAPI
 
 ```ts
-@Get(':id')
-@ApiOperation({ summary: 'Get one sync run' })
-@ApiEnvelope(SyncRunDto)
-@ApiErrors(400, 404)
-async find(@Param('id') id: string): Promise<Envelope<SyncRunDto>> {
-  return ok(await this.findSyncRun.execute(id));
+@Get('runs')
+@ApiOperation({ summary: 'List the runs of the last 30 days, the latest first' })
+@ApiEnvelope(SyncRunDto, { paginated: true })
+@ApiErrors(400)
+async runs(@Query() query: SyncRunQueryDto): Promise<Envelope<readonly SyncRun[]>> {
+  const { runs, totalItems } = await this.listRuns.execute(query);
+  return paginated(runs, { page: query.page, pageSize: query.pageSize, totalItems });
 }
 ```
 
@@ -99,7 +101,8 @@ async find(@Param('id') id: string): Promise<Envelope<SyncRunDto>> {
 - **Use case:** a unit test per outcome, including each error it throws.
 - **Route:** a test in `apps/api/test/` with the full `/api/v1` path, using `startTestApp` and
   `app.inject` as `test/health.spec.ts` does. PostgreSQL and Redis are not available there.
-- **Queries:** an integration test against a real database; see the `prisma-model` skill.
+- **Queries:** an integration test against a real database, as `test/integration/sync-api.spec.ts` does; see the
+  `prisma-model` skill.
 - Don't repeat what `test/http.spec.ts` already proves for every route: the envelope, validation
   format, bad IDs, unknown routes and request IDs.
 

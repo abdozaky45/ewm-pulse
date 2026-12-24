@@ -6,12 +6,13 @@ description: Scaffold a new backend feature folder in apps/api/src with the agre
 # New feature
 
 A feature is one folder in `apps/api/src/` that owns everything about itself. Copy the shape of
-`apps/api/src/health/`, the reference example.
+`apps/api/src/health/`, the reference example. It has no data of its own; for that, look at
+`apps/api/src/sync/`.
 
 ## Before you start
 
 - Check that it is a feature, not part of an existing one. Name it after the subject in kebab-case,
-  such as `sync-run`, not after a role or a screen.
+  such as `sync`, not after a role or a screen.
 - If it stores data, add the model first with the `prisma-model` skill.
 - For its routes, use the `new-endpoint` skill.
 
@@ -24,9 +25,9 @@ One level deep. Create a folder only when it has a file to hold.
 | `controller/<name>.controller.ts` | `controller/health.controller.ts`            | HTTP only: receive, delegate, return          |
 | `dto/<name>.dto.ts`               | `dto/readiness.dto.ts`                       | Request and response shapes                   |
 | `application/<verb>.use-case.ts`  | `application/check-readiness.use-case.ts`    | One use case, with one `execute` method       |
-| `domain/<name>.ts`                |                                              | Business rules in plain TypeScript            |
+| `domain/<name>.ts`                | none; see `sync/domain/watermark.ts`         | Business rules in plain TypeScript            |
 | `ports/<name>.port.ts`            | `ports/database-probe.port.ts`               | An abstract class, which is also its DI token |
-| `persistence/prisma-<name>.ts`    |                                              | Implementations of ports that store our data  |
+| `persistence/prisma-<name>.ts`    | none; see `sync/persistence/`                | Implementations of ports that store our data  |
 | `adapters/<technology>-<name>.ts` | `adapters/ioredis-redis.probe.ts`            | Implementations of other ports                |
 | `__tests__/<file>.spec.ts`        | `__tests__/check-readiness.use-case.spec.ts` | Unit tests                                    |
 | `<name>.module.ts`                | `health.module.ts`                           | The only place that connects ports to classes |
@@ -34,12 +35,14 @@ One level deep. Create a folder only when it has a file to hold.
 
 ## Steps
 
+The code below is from `sync`, shortened.
+
 1. **Port.** Describe what the use case needs in its own words. No Prisma, HTTP or vendor types.
 
    ```ts
    // ports/sync-run.repository.port.ts
    export abstract class SyncRunRepository {
-     abstract start(adapter: string): Promise<{ id: string }>;
+     abstract start(run: NewSyncRun): Promise<{ id: string }>;
    }
    ```
 
@@ -54,8 +57,8 @@ One level deep. Create a folder only when it has a file to hold.
        super();
      }
 
-     start(adapter: string): Promise<{ id: string }> {
-       return this.database.client.syncRun.create({ data: { adapter }, select: { id: true } });
+     start(run: NewSyncRun): Promise<{ id: string }> {
+       return this.database.client.syncRun.create({ data: run, select: { id: true } });
      }
    }
    ```
@@ -68,13 +71,11 @@ One level deep. Create a folder only when it has a file to hold.
 
    ```ts
    @Module({
-     controllers: [SyncRunController],
-     providers: [
-       StartSyncRunUseCase,
-       { provide: SyncRunRepository, useClass: PrismaSyncRunRepository },
-     ],
+     imports: [EwmModule],
+     controllers: [SyncController],
+     providers: [RunSyncUseCase, { provide: SyncRunRepository, useClass: PrismaSyncRunRepository }],
    })
-   export class SyncRunModule {}
+   export class SyncModule {}
    ```
 
 5. **Public surface.** Export the module from `index.ts`. Add a port or type there only when another

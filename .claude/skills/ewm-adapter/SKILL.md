@@ -10,6 +10,8 @@ The example to follow is warehouse tasks. Paths start at `apps/api/src/ewm/`, un
 
 For a new field on an existing entity, do steps 1, 2, 4, 5 and 6.
 
+This skill ends at the port. To keep what it returns in the database, go on with the `sync-entity` skill.
+
 ## 1. Research, without guessing
 
 Read `docs/sap/ewm-primer.md`. Then find out, from SAP's own documentation or the API's `$metadata`:
@@ -17,7 +19,8 @@ Read `docs/sap/ewm-primer.md`. Then find out, from SAP's own documentation or th
 - the name of the API, its service path and OData version. The client speaks only V4
 - the entity set, its key, and the name and type of every field you need
 - what each code means, and what an empty value looks like (`''`, `'0'` or `null`)
-- whether it has a time of last change, and whether that also moves when only an item changes
+- whether it has a time of last change, and which changes that misses: of an item, of the stock, or a
+  confirmation
 - which fields a complete answer has
 
 Add it to the tables in the primer, with its source. What you can't prove goes under "Not verified". Don't
@@ -59,11 +62,12 @@ Add a `list…` method to `ports/sap-ewm.port.ts` that returns `Pages<T>`.
 1. Add the entity set to `adapters/sap-resources.ts`.
 2. Implement the port method in `adapters/odata-ewm.adapter.ts` with `this.read(...)`. `orderBy` must be the
    full key, or pages can overlap.
-3. If changes are found in more than one place, write a reader of its own, as `delivery-order.reader.ts`
-   does.
+3. If changes are found in more than one place, combine the queries in a reader of its own.
+   `changed-work.reader.ts` also asks for finished work, and `delivery-order.reader.ts` for changed items.
 
 Build filters only with `eq`, `since`, `and` and `or` from `adapters/odata/odata-query.ts`; they quote
-values. Paging, retries, timeouts and errors are the job of `odata-client.ts`, so don't handle them again.
+values. Paging, retries, timeouts, errors and the limit of two requests at a time are the job of
+`odata-client.ts`, so don't handle them again.
 
 Implement the method in `apps/api/test/support/in-memory-ewm.adapter.ts` too.
 

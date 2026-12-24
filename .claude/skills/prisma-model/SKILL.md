@@ -5,7 +5,8 @@ description: Add or change a Prisma model in apps/api, covering file and naming 
 
 # Prisma model
 
-The example to follow is `apps/api/prisma/schema/sync-run.prisma`.
+The example to follow is `apps/api/prisma/schema/sync-run.prisma`. A copy of something from SAP needs more than
+a table: start with the `sync-entity` skill, whose example is `storage-bin.prisma`.
 
 ## Conventions
 
@@ -20,6 +21,7 @@ The example to follow is `apps/api/prisma/schema/sync-run.prisma`.
 - **Foreign keys:** `@db.Uuid`, an explicit `onDelete`, and an index. PostgreSQL does not add one.
 - **Business keys** get `@@unique`. A rule that only the code enforces fails under concurrency.
 - **Other indexes** only for a query that exists.
+- **Quantities** are `Decimal` with the digits of the source, never `Float`.
 - Write a `///` comment where the name does not say everything, such as when a field is null.
 
 ## Migration
@@ -53,25 +55,22 @@ ask before running it.
 - Only `persistence/` and `adapters/` may use Prisma, and only through `DatabaseContext` in
   `apps/api/src/shared/database/database-context.ts`. `PrismaService` is private to its module.
 - Records that belong together are written in one transaction. The use case decides, through the
-  `TransactionRunner` port, and every repository it calls takes part:
+  `TransactionRunner` port, and every repository it calls takes part. From
+  `apps/api/src/sync/application/run-sync.use-case.ts`, shortened:
 
   ```ts
-  constructor(
-    private readonly transactions: TransactionRunner,
-    private readonly runs: SyncRunRepository,
-  ) {}
-
-  execute(adapters: readonly string[]): Promise<void> {
-    return this.transactions.run(async () => {
-      for (const adapter of adapters) {
-        await this.runs.start(adapter);
-      }
-    });
-  }
+  // All of it or nothing: a watermark must never be ahead of what is stored.
+  await this.transactions.run(async () => {
+    const deleted = await sync.removeUnseen(warehouseCode, startedAt);
+    await this.watermarks.save(key, advanceWatermark(watermark, read));
+    await this.runs.finish(run.id, { ...outcome(), counts: { ...counts, deleted } });
+  });
   ```
 
 - Don't call SAP, Redis or a queue inside `run`. The transaction stays open while they answer, and
   their effects are not rolled back.
+- Thousands of rows are written with `createMany`, in statements of a few hundred. PostgreSQL accepts at most
+  65,535 values in one, and `apps/api/src/sync/persistence/prisma-record-store.ts` shows how.
 - Let the database enforce uniqueness, and turn its error into ours in the repository. `P2002` is a
   unique violation, and `Prisma` comes from `apps/api/src/shared/database/generated/client`:
 

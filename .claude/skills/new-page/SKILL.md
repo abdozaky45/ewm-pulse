@@ -14,13 +14,13 @@ A page belongs to a feature, a folder in `src/features/` named after its subject
 the folders you have a file for: `api/`, `components/`, `pages/`, `types/`.
 
 ```tsx
-// src/features/sync-runs/pages/sync-runs-page.tsx
+// src/features/resources/pages/resources-page.tsx
 import { PageHeader } from '@/shared/ui/page-header';
 
-export function SyncRunsPage() {
+export function ResourcesPage() {
   return (
     <>
-      <PageHeader title="Sync Runs" />
+      <PageHeader title="Resources" />
       {/* components of this feature */}
     </>
   );
@@ -33,8 +33,8 @@ export function SyncRunsPage() {
 ## 2. Public index
 
 ```ts
-// src/features/sync-runs/index.ts
-export { SyncRunsPage } from './pages/sync-runs-page';
+// src/features/resources/index.ts
+export { ResourcesPage } from './pages/resources-page';
 ```
 
 Everything outside the feature imports from this file. ESLint rejects anything deeper, and it rejects a
@@ -47,10 +47,10 @@ in the sidebar.
 
 ```ts
 {
-  path: '/sync-runs',
-  label: 'Sync Runs',
-  icon: HistoryIcon, // from lucide-react
-  Component: lazyPage(async () => (await import('@/features/sync-runs')).SyncRunsPage),
+  path: '/resources',
+  label: 'Resources',
+  icon: ForkliftIcon, // from lucide-react
+  Component: lazyPage(async () => (await import('@/features/resources')).ResourcesPage),
 },
 ```
 
@@ -60,11 +60,11 @@ in the sidebar.
   for a heading with that text.
 
 **A page without a sidebar entry**, such as a detail page: export
-`const SyncRunPage = lazyPage(…)` from `pages.ts`, and add a route above the `*` route in
+`const ResourcePage = lazyPage(…)` from `pages.ts`, and add a route above the `*` route in
 `src/app/router/app-routes.tsx`:
 
 ```tsx
-<Route path="/sync-runs/:syncRunId" element={page(SyncRunPage)} />
+<Route path="/resources/:resourceCode" element={page(ResourcePage)} />
 ```
 
 ## 4. Error boundary

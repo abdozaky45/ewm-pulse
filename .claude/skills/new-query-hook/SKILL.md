@@ -5,7 +5,7 @@ description: Call an API endpoint from the web app - generated contract types, q
 
 # New query hook
 
-The example to follow is `apps/web/src/features/system-status/api/`. All paths below start at
+The example to follow is `apps/web/src/features/sync/api/`. All paths below start at
 `apps/web/`, unless they start with `apps/api` or `packages`.
 
 ## 1. Types
@@ -32,11 +32,13 @@ If a route is missing there, its controller lacks `@ApiEnvelope`; see the `new-e
 One factory per feature. Everything the request depends on is in the key.
 
 ```ts
-// src/features/sync-runs/api/sync-runs.keys.ts
-export const syncRunKeys = {
-  all: ['sync-runs'] as const,
-  list: (page: number) => [...syncRunKeys.all, 'list', page] as const,
-  detail: (id: string) => [...syncRunKeys.all, 'detail', id] as const,
+// src/features/sync/api/sync.keys.ts
+export const syncKeys = {
+  all: ['sync'] as const,
+  status: () => [...syncKeys.all, 'status'] as const,
+  /** For all lists of runs, whatever their filters. */
+  runs: () => [...syncKeys.all, 'runs'] as const,
+  runsPage: (query: SyncRunsQuery) => [...syncKeys.runs(), query] as const,
 };
 ```
 
@@ -45,31 +47,35 @@ export const syncRunKeys = {
 One hook per endpoint, in its own file. Pass `signal` on, so an outdated request is cancelled.
 
 ```ts
-// src/features/sync-runs/api/use-sync-runs.ts
-export function useSyncRuns(page: number) {
+// src/features/sync/api/use-sync-runs.ts, shortened
+export function useSyncRuns(query: SyncRunsQuery) {
   return useQuery({
-    queryKey: syncRunKeys.list(page),
-    queryFn: ({ signal }) => api.get('/api/v1/sync-runs', { query: { page }, signal }),
+    queryKey: syncKeys.runsPage(query),
+    queryFn: ({ signal }) =>
+      api.get('/api/v1/sync/runs', { query: { ...query, pageSize: PAGE_SIZE }, signal }),
+    // Shows the old page until the new one is there, so that the table doesn't jump.
+    placeholderData: keepPreviousData,
   });
 }
 ```
 
 `api` is in `src/shared/api/client.ts`. It returns what is inside the envelope: the data, or
 `{ items, pagination }` for a paginated route. Path parameters go in `path: { id }`.
+`src/shared/ui/table.tsx` and `pager.tsx` show such a list.
 
 Retries and caching are set in `src/app/providers/query-client.ts`: network and server errors are
 retried twice, a rejected request never. Override them only for a reason, and write the reason down as
-`use-readiness.ts` does.
+`src/features/system-status/api/use-readiness.ts` does.
 
 ## 4. Mutation
 
 ```ts
-// src/features/sync-runs/api/use-start-sync-run.ts
-export function useStartSyncRun() {
+// src/features/sync/api/use-trigger-sync.ts, shortened
+export function useTriggerSync() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: StartSyncRun) => api.post('/api/v1/sync-runs', { body }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: syncRunKeys.all }),
+    mutationFn: (body: Schemas['TriggerSyncDto']) => api.post('/api/v1/sync/trigger', { body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: syncKeys.runs() }),
   });
 }
 ```
@@ -90,7 +96,7 @@ Every failed call is an `ApiError` (`src/shared/api/api-error.ts`) with `code`, 
   the `name` it gets from react-hook-form.
 - `sonner` can't be imported in a feature, and `fetch` can't be called there. ESLint checks both.
 - When an error code is really an answer, turn it into data in the query function, as
-  `use-readiness.ts` does with `NOT_READY`.
+  `src/features/system-status/api/use-readiness.ts` does with `NOT_READY`.
 
 ```tsx
 if (error) {
