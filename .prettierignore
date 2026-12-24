@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 dist/
+dist-dev/
 build/
 coverage/
 apps/api/src/shared/database/generated/

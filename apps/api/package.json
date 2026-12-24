@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "commonjs",
   "scripts": {
-    "dev": "nest start --watch | pino-pretty --singleLine --ignore pid,hostname",
+    "dev": "nest start --watch --path tsconfig.dev.json | pino-pretty --singleLine --ignore pid,hostname",
     "build": "nest build",
     "start": "node --enable-source-maps dist/main.js",
     "lint": "eslint . --max-warnings=0",
