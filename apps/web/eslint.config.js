@@ -1,5 +1,6 @@
 import { createEslintConfig } from '@ewm-pulse/config/eslint';
 import { createBoundaryConfig } from '@ewm-pulse/config/eslint-boundaries';
+import query from '@tanstack/eslint-plugin-query';
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import { reactRefresh } from 'eslint-plugin-react-refresh';
@@ -14,6 +15,11 @@ const RAW_COLOR = [
   // Tailwind's own palette, which the app removes.
   String.raw`\b(bg|text|border|ring|outline|fill|stroke|shadow|from|via|to|decoration)-(${NAMED_COLORS})\b`,
 ].join('|');
+const toastImport = {
+  name: 'sonner',
+  message:
+    'Failed mutations are shown by src/app/providers/query-client.ts, failed queries inline.',
+};
 const rawColorMessage = 'Use a colour token (src/app/styles/tokens.css), so that both themes work.';
 
 export default defineConfig(
@@ -39,18 +45,27 @@ export default defineConfig(
   }),
   {
     files: ['src/**/*.{ts,tsx}'],
-    extends: [reactHooks.configs.flat['recommended-latest'], reactRefresh.configs.vite()],
+    extends: [
+      reactHooks.configs.flat['recommended-latest'],
+      reactRefresh.configs.vite(),
+      query.configs['flat/recommended'],
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',
         { selector: `Literal[value=/${RAW_COLOR}/i]`, message: rawColorMessage },
         { selector: `TemplateElement[value.raw=/${RAW_COLOR}/i]`, message: rawColorMessage },
       ],
+      'no-restricted-imports': ['error', { paths: [toastImport] }],
       'no-restricted-globals': [
         'error',
         { name: 'fetch', message: 'Call the API through src/shared/api/client.ts.' },
       ],
     },
+  },
+  {
+    files: ['src/app/providers/query-client.ts', 'src/shared/ui/toaster.tsx', '**/*.test.tsx'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   {
     files: ['src/shared/api/client.ts'],

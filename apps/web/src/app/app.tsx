@@ -1,14 +1,17 @@
 import { BrowserRouter } from 'react-router';
 
 import { RootBoundary } from './errors/root-boundary';
+import { AppProviders } from './providers/app-providers';
 import { AppRoutes } from './router/app-routes';
 
 export function App() {
   return (
     <RootBoundary>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <AppProviders>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AppProviders>
     </RootBoundary>
   );
 }
