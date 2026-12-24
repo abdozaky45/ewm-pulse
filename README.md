@@ -98,7 +98,16 @@ read SAP's own test data instead:
 
 1. Sign in to the [SAP Business Accelerator Hub](https://api.sap.com) with an SAP account.
 2. Open any API of SAP S/4HANA Cloud Public Edition, choose **Show API Key** and copy the key.
-3. Set these in `.env`, and start `pnpm dev` again:
+3. Stop `pnpm dev`, and start with an empty database. The data of two systems must not mix: the sync would take
+   everything from the first one for deleted. **This deletes all data in the database:**
+
+   ```bash
+   docker compose down --volumes
+   docker compose up -d --wait
+   pnpm --filter api db:deploy
+   ```
+
+4. Set these in `.env`, and start `pnpm dev` again:
 
    ```bash
    SAP_ADAPTER=sandbox
@@ -106,11 +115,9 @@ read SAP's own test data instead:
    SAP_SANDBOX_API_KEY=<your key>
    ```
 
-4. The Sync page now says "SAP sandbox". Records of the mock stay in the database, but are no longer updated.
-   For a clean start, run `docker compose down --volumes` first, which deletes all data, and then create the
-   tables again.
+5. The Sync page now says "SAP sandbox", and all data is there after less than a minute.
 
-Set `SAP_ADAPTER=mock` to go back. The key belongs to you: never commit it.
+To go back, empty the database in the same way and set `SAP_ADAPTER=mock`. The key belongs to you: never commit it.
 
 `pnpm test:sandbox` lists which of the APIs return data and which query options they accept, and then syncs
 everything into a database of its own. It doesn't need the steps above, only the key.

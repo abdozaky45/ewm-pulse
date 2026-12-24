@@ -63,5 +63,6 @@ requests at once, not every record says when it has changed, and some say it wro
   That suits the KPIs, which look back anyway.
 - A new column stays empty in old records until a full sync. The `sync-entity` skill says how to start one.
 - The time in `sync_runs` includes waiting for the other entities, because all of them share the two requests.
-- The mock and the sandbox shouldn't share a database. Records of the other system stay, although nothing updates
-  them.
+- Two systems must not share a database. After a change of `SAP_ADAPTER`, the sync would ask the new system for the
+  warehouses of the old one until the list of warehouses is synced again, receive nothing, and mark their records
+  as deleted. So the README starts with an empty database.

@@ -55,7 +55,9 @@ that is empty.
 - **The overlap** is five minutes by default. We don't know how long SAP takes from the time it writes into a
   record until we can read it, so some records are read twice. That costs little, because an unchanged record is
   not written.
-- **It belongs to one system.** After a change of `SAP_ADAPTER`, everything is read in full.
+- **It belongs to one system.** After a change of `SAP_ADAPTER`, no watermark counts any more. The
+  records and the list of warehouses are still those of the old system, though, so
+  [start with an empty database](../../README.md#use-the-sap-sandbox).
 
 Records come in pages, sorted by their key. A list is not a snapshot: when the stock moves while it is read, a
 record can be missed. It is then marked as deleted, and the next run brings it back.
