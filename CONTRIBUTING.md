@@ -8,7 +8,8 @@ before starting anything large.
 Follow [Getting started](README.md#getting-started) in the README, then run `pnpm check`.
 
 `pnpm install` also sets up the Git hooks. They lint and format staged files and check the commit
-message.
+message. If [gitleaks](https://github.com/gitleaks/gitleaks#installing) is installed, they also look for
+secrets in what you are about to commit. That is optional, because CI looks for them in every commit.
 
 ## Workflow
 

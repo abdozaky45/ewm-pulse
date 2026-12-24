@@ -1,1 +1,8 @@
 pnpm exec lint-staged
+
+# Only an early warning. CI scans the whole history in any case.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --verbose --no-banner
+else
+  echo 'Skipped the check for secrets, because gitleaks is not installed. See CONTRIBUTING.md.'
+fi
