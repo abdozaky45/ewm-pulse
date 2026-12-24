@@ -14,3 +14,7 @@ allowBuilds:
   prisma: false
   # Only sends install telemetry.
   '@scarf/scarf': false
+
+overrides:
+  # Declares only TypeScript 5 as its peer. Its output is type-checked here with 6.
+  openapi-typescript>typescript:peer: ^5.0.0 || ^6.0.0

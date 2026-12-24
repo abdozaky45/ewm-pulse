@@ -1,6 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 
+import { ErrorBodyDto, PaginatedMetaDto } from './response.dto';
+
 const DOCS_PATH = 'docs';
 
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
@@ -10,7 +12,10 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
     .setVersion('0.0.0')
     .build();
 
-  return SwaggerModule.createDocument(app, info);
+  // Clients need these shapes even before a route documents them.
+  return SwaggerModule.createDocument(app, info, {
+    extraModels: [ErrorBodyDto, PaginatedMetaDto],
+  });
 }
 
 /** Serves Swagger UI at `/docs` and the document itself at `/docs-json`. */

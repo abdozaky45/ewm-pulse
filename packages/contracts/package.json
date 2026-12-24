@@ -1,0 +1,22 @@
+{
+  "name": "@ewm-pulse/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API types generated from the OpenAPI document of apps/api.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript ../../apps/api/openapi.json --output src/openapi.generated.ts --alphabetize --immutable",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@ewm-pulse/config": "workspace:*",
+    "eslint": "^10.17.0",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3"
+  }
+}
