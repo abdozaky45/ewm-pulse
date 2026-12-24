@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { defineConfig, devices } from '@playwright/test';
 
 // Not the ports of `pnpm dev`, so that both can run at the same time.
@@ -7,7 +10,23 @@ const WEB_PORT = 4190;
 
 const isCi = Boolean(process.env.CI);
 
-/** Tests the built apps. PostgreSQL and Redis must be running, and are found through `.env`. */
+const envFile = resolve(import.meta.dirname, '../.env');
+if (existsSync(envFile)) {
+  process.loadEnvFile(envFile);
+}
+
+/** The same server as in `.env`, but another database on it. */
+function besides(variable: 'DATABASE_URL' | 'REDIS_URL', database: string): string {
+  const url = new URL(process.env[variable] ?? '');
+  url.pathname = database;
+  return url.href;
+}
+
+/**
+ * Tests the built apps. PostgreSQL and Redis must be running, and are found through `.env`. The tests have
+ * databases of their own there: this mock is smaller than the one of `pnpm dev`, so a sync would mark most of
+ * the data of `pnpm dev` as deleted.
+ */
 export default defineConfig({
   testDir: 'tests',
   forbidOnly: isCi,
@@ -28,11 +47,16 @@ export default defineConfig({
     },
     {
       name: 'api',
-      command: 'pnpm start',
+      // The first command creates the database, if it isn't there yet.
+      command: 'pnpm db:deploy && pnpm start',
       cwd: '../apps/api',
       env: {
         API_PORT: String(API_PORT),
         LOG_LEVEL: 'warn',
+        DATABASE_URL: besides('DATABASE_URL', 'ewm_pulse_e2e'),
+        REDIS_URL: besides('REDIS_URL', '1'),
+        SYNC_ENABLED: 'true',
+        SYNC_MANUAL_TRIGGER_ENABLED: 'true',
         // Whatever .env says, these tests never call SAP.
         SAP_ADAPTER: 'mock',
         SAP_BASE_URL: `http://localhost:${String(SAP_MOCK_PORT)}`,

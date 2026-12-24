@@ -10,7 +10,9 @@ pnpm test:e2e                 # from the root of the repository; builds both app
 ```
 
 The tests start the SAP mock on port 3191, the API on port 3190 and the web app on port 4190, so `pnpm dev`
-can keep running. They read `.env` like the apps do, but never call SAP, whatever it says.
+can keep running. They find PostgreSQL and Redis through `.env`, but use the database `ewm_pulse_e2e` and
+the Redis database 1, so they never change the data of `pnpm dev`. They never call SAP either, whatever
+`.env` says.
 
 After a failure, `pnpm --filter e2e exec playwright show-report` opens the report with a trace of every
 step.
