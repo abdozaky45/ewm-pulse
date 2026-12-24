@@ -1,6 +1,7 @@
 import { STATUS_CODES } from 'node:http';
 
 import { HttpException, HttpStatus } from '@nestjs/common';
+import type { FastifyError } from 'fastify';
 
 import { AppError, type ErrorDetail, type ErrorKind } from '../errors/app-error';
 import type { ResponseMeta } from './envelope';
@@ -57,13 +58,22 @@ export function toClientError(exception: unknown): ClientError {
   };
 }
 
-/** Nest throws `HttpException`; Fastify's errors, such as malformed JSON, have a `statusCode`. */
+/**
+ * Trusts only Nest's `HttpException` and Fastify's own errors, such as malformed JSON. Other libraries
+ * also set `statusCode`, for instance when a system we call answers 401, and that is not the client's.
+ */
 function frameworkStatus(exception: unknown): number | undefined {
   if (exception instanceof HttpException) {
     return exception.getStatus();
   }
-  if (exception instanceof Error && 'statusCode' in exception) {
-    return typeof exception.statusCode === 'number' ? exception.statusCode : undefined;
-  }
-  return undefined;
+  return isFastifyError(exception) ? exception.statusCode : undefined;
+}
+
+function isFastifyError(exception: unknown): exception is FastifyError {
+  return (
+    exception instanceof Error &&
+    'code' in exception &&
+    typeof exception.code === 'string' &&
+    exception.code.startsWith('FST_')
+  );
 }

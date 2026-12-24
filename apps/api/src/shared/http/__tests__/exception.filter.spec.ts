@@ -65,6 +65,16 @@ describe('GlobalExceptionFilter', () => {
     });
   });
 
+  it.each([{ statusCode: 401 }, { statusCode: 401, code: 'UPSTREAM_AUTH' }, { status: 404 }])(
+    'does not trust a status set by a library: %j',
+    (properties) => {
+      const { status, body } = handle(Object.assign(new Error('hunter2'), properties));
+
+      expect(status).toHaveBeenCalledWith(500);
+      expect(JSON.stringify(body)).not.toContain('hunter2');
+    },
+  );
+
   it('keeps the status of client errors raised by the framework', () => {
     const { status, body } = handle(new PayloadTooLargeException('Too big'));
 
