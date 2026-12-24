@@ -2,7 +2,8 @@ import { Logger, NotFoundException, PayloadTooLargeException } from '@nestjs/com
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 
 import { Errors } from '../../errors/errors';
-import { type ErrorBody, GlobalExceptionFilter } from '../exception.filter';
+import type { ErrorBody } from '../client-error';
+import { GlobalExceptionFilter } from '../exception.filter';
 
 function handle(exception: unknown) {
   const send = jest.fn<undefined, [ErrorBody]>();

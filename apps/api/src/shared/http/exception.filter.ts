@@ -1,18 +1,9 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, Logger } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
-import { AppError, type ErrorDetail } from '../errors/app-error';
-import { toClientError } from './client-error';
-import { createMeta, type ResponseMeta } from './envelope';
-
-export interface ErrorBody {
-  readonly error: {
-    readonly code: string;
-    readonly message: string;
-    readonly details?: readonly ErrorDetail[];
-  };
-  readonly meta: ResponseMeta;
-}
+import { AppError } from '../errors/app-error';
+import { type ErrorBody, toClientError } from './client-error';
+import { createMeta } from './envelope';
 
 /** Every error leaves the API here: a safe summary for the client, the full story for the log. */
 @Catch()

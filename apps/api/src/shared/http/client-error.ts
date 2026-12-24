@@ -3,6 +3,7 @@ import { STATUS_CODES } from 'node:http';
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 import { AppError, type ErrorDetail, type ErrorKind } from '../errors/app-error';
+import type { ResponseMeta } from './envelope';
 
 /** Everything a client may learn about a failure. */
 export interface ClientError {
@@ -10,6 +11,11 @@ export interface ClientError {
   readonly code: string;
   readonly message: string;
   readonly details?: readonly ErrorDetail[];
+}
+
+export interface ErrorBody {
+  readonly error: Omit<ClientError, 'status'>;
+  readonly meta: ResponseMeta;
 }
 
 const STATUS_BY_KIND: Readonly<Record<ErrorKind, HttpStatus>> = {
