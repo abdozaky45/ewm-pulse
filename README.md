@@ -55,9 +55,10 @@ Then open:
 
 - <http://localhost:5173/sync> for the web app. The System status panel should say "Healthy".
 - <http://localhost:5173/dev/charts> for the chart components with sample data, in development only
-- <http://localhost:3000/docs> for the API documentation
+- <http://localhost:3100/docs> for the API documentation
 
-If port 5173 is taken, Vite uses the next free one and prints it. To move the API, set `API_PORT` in
+The API uses port 3100 rather than the usual 3000, so that it doesn't clash with other projects. If port
+5173 is taken, Vite uses the next free one and prints it. To move the API, set `API_PORT` in
 `.env`; the web app follows. `pnpm --filter api dev` and `pnpm --filter web dev` start one of them.
 
 Business routes are served under `/api/v1`. There are none yet.

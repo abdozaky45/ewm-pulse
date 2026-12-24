@@ -13,7 +13,7 @@ const envSchema = z.object({
     .or(z.url({ protocol: /^https?$/, error: 'must be "/" or an http(s):// URL' }))
     .default('/'),
   API_HOST: z.string().default('localhost'),
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  API_PORT: z.coerce.number().int().min(1).max(65535).default(3100),
 });
 
 /**

@@ -22,13 +22,13 @@ describe('AppConfig.fromEnv', () => {
   it('applies defaults when only the required variables are set', () => {
     const config = AppConfig.fromEnv(VALID);
 
-    expect(config.http).toEqual({ host: 'localhost', port: 3000 });
+    expect(config.http).toEqual({ host: 'localhost', port: 3100 });
     expect(config.logLevel).toBe('info');
     expect(config.isProduction).toBe(false);
   });
 
   it('treats an empty value as not set', () => {
-    expect(AppConfig.fromEnv({ ...VALID, API_PORT: '' }).http.port).toBe(3000);
+    expect(AppConfig.fromEnv({ ...VALID, API_PORT: '' }).http.port).toBe(3100);
     expect(problemsOf({ ...VALID, REDIS_URL: '' }).problems).toHaveLength(1);
   });
 

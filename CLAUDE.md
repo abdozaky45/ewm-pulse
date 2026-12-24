@@ -37,7 +37,7 @@ Requires Node 24. Use pnpm, never npm or yarn.
 | `pnpm install`                | Install dependencies and set up Git hooks                      |
 | `docker compose up -d --wait` | Start PostgreSQL (port 5433) and Redis                         |
 | `pnpm --filter api db:deploy` | Apply migrations                                               |
-| `pnpm dev`                    | Run the API (docs at `/docs`) and the web app, with reload     |
+| `pnpm dev`                    | Run the API (port 3100, docs at `/docs`) and the web app       |
 | `pnpm contracts:generate`     | Regenerate the API types; run after changing a route or DTO    |
 | `pnpm check`                  | Format check, lint, type check and tests; run before finishing |
 | `pnpm build`                  | Build every package                                            |
