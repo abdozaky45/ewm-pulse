@@ -88,7 +88,7 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 - No Redux and no global client store. Server state lives in TanStack Query, and what the user looks at in the
   address: `useFilters` for the warehouse and the range, `useSearchParam` for a choice on one page.
 - Every card is a `DataCard`, a chart card or a `KpiTile`, which handle all of its states, from loading to stale.
-- Write numbers and dates only with `shared/lib/format`, in the `timeZone` of the answer.
+- Write numbers and dates only with `shared/lib/format`, in the `timeZone` of the answer, which every time names.
 
 ## SAP rules
 

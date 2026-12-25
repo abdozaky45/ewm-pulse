@@ -50,7 +50,8 @@ Pass the result of the hook as `query`, as it is. The card then handles loading,
 - **Description.** One sentence that says what is counted and for when. Whoever reads only this card must
   understand it.
 - **Unknown values.** Don't hide them. A category such as "Unknown type" appears when it has something.
-- **Numbers.** Format them with `@/shared/lib/format` only, and dates in the `timeZone` of the answer.
+- **Numbers.** Format them with `@/shared/lib/format` only, and dates in the `timeZone` of the answer. A time must name
+  its zone: `formatDateTime` does, and for a column with `formatDateTimeCell`, the title does with `withZone`.
   `null` is shown as "–", never as 0.
 - **A choice inside the card**, such as hourly or daily, is kept in the address with `useSearchParam`.
   Anybody can write an address, so treat an unknown value like none.

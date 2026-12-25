@@ -51,7 +51,7 @@ it('counts open tasks by age and type, and names the oldest', async () => {
 
   expect(useTaskAging).toHaveBeenCalledWith({ warehouseCode: 'WH01' });
   expect(
-    cardNamed('Open tasks by age').getByText(/The oldest is from Mar 17, 00:30\.$/),
+    cardNamed('Open tasks by age').getByText(/The oldest is from Mar 17, 00:30 Europe\/Berlin\.$/),
   ).toBeInTheDocument();
   expect(await readTable('Open tasks by age')).toEqual([
     ['Age', 'Putaway', 'Picking', 'Total'],

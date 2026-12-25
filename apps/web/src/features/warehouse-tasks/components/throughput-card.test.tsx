@@ -69,7 +69,7 @@ it('counts tasks per day, only for types that have some', async () => {
 
   expect(useThroughput).toHaveBeenCalledWith({ warehouseCode: 'WH01', range: WEEK, bucket: 'day' });
   expect(await readTable('Throughput')).toEqual([
-    ['Day', 'Picking', 'Unknown type', 'Total'],
+    ['Day (Europe/Berlin)', 'Picking', 'Unknown type', 'Total'],
     ['Tue, Mar 17', '1,240', '10', '1,250'],
     ['Wed, Mar 18', '0', '0', '0'],
   ]);
@@ -80,7 +80,7 @@ it('counts tasks per hour, on the clocks of the warehouses', async () => {
   renderAt(<ThroughputCard warehouseCode={undefined} range={WEEK} bucket="hour" />);
 
   const [header, first] = await readTable('Throughput');
-  expect(header?.[0]).toBe('Hour');
+  expect(header?.[0]).toBe('Hour (Europe/Berlin)');
   expect(first?.[0]).toBe('Mar 17, 00:00');
 });
 

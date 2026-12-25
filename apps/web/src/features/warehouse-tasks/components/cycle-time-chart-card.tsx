@@ -36,6 +36,7 @@ export function CycleTimeChartCard({ figure, ...filters }: CycleTimeChartCardPro
       rows={(data) => rowsOf(data, figure)}
       xKey="startsAt"
       xLabel="Day"
+      hasTimeAxis
       formatX={formatDay}
       formatXLong={formatWeekday}
       series={taskTypesWith((type) => types.has(type))}

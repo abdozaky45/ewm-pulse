@@ -23,7 +23,7 @@ export function Freshness({ asOf, stale, timeZone }: FreshData) {
       {asOf === null ? (
         <span>Not synced yet</span>
       ) : (
-        <time dateTime={asOf} title={`${formatDateTimeWithSeconds(asOf, timeZone)} in ${timeZone}`}>
+        <time dateTime={asOf} title={formatDateTimeWithSeconds(asOf, timeZone)}>
           As of {formatDateTime(asOf, timeZone)}
         </time>
       )}

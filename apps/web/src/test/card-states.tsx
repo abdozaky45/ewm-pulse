@@ -59,7 +59,9 @@ export function describeCardStates<T extends FreshData>({
     });
 
     it('says how recent its data is, and whether that is too old', () => {
-      expect(show(loaded(data)).getByText(/^As of Mar 18, 12:58$/)).toBeInTheDocument();
+      expect(
+        show(loaded(data)).getByText(/^As of Mar 18, 12:58 Europe\/Berlin$/),
+      ).toBeInTheDocument();
       expect(cardNamed(title).queryByText('Stale')).not.toBeInTheDocument();
 
       expect(show(loaded({ ...data, stale: true })).getByText('Stale')).toBeInTheDocument();

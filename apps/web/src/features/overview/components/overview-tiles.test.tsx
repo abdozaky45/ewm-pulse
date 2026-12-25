@@ -49,7 +49,7 @@ describeCardStates({
 describe('the tiles', () => {
   it.each([
     ['Open tasks', '15', 'Right now', '/warehouse-tasks'],
-    ['Tasks confirmed today', '9', 'Since midnight', '/warehouse-tasks'],
+    ['Tasks confirmed today', '9', 'Since midnight Europe/Berlin', '/warehouse-tasks'],
     ['Confirmed in 24 hours', '302', '+3.8%', '/warehouse-tasks'],
     ['Canceled tasks', '5.4%', '83 of 1,549 · Last 7 days', '/warehouse-tasks'],
     ['Open warehouse orders', '6', '1 in process', '/warehouse-tasks'],

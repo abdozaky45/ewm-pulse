@@ -20,6 +20,7 @@ const daily = {
   rows: ({ days }: Sample) => days,
   xKey: 'day',
   xLabel: 'Day',
+  hasTimeAxis: true,
   formatX: (day: string) => formatDay(day, CALENDAR),
   formatXLong: (day: string) => formatWeekday(day, CALENDAR),
   series: [

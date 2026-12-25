@@ -2,7 +2,7 @@
  * How the app writes numbers, percentages, durations and times, so that they look the same on every page.
  *
  * Times take the time zone to show them in, which comes with the data: warehouses are looked at from elsewhere, and
- * everybody should see the same time.
+ * everybody should see the same time. So a time always says which zone it is in, itself or in the title above it.
  */
 
 /** Fixed, because the interface is in English and numbers in another locale would not match it. */
@@ -138,24 +138,44 @@ function formatMoment(moment: Moment, style: keyof typeof STYLES, timeZone: stri
   return formatterFor(style, timeZone).format(new Date(moment));
 }
 
-/** `20:41` */
-export function formatTime(moment: Moment, timeZone: string): string {
+/** How to name a time zone: `UTC`, or the place whose clocks it means, such as `Europe/Berlin`. */
+export function zoneName(timeZone: string): string {
+  return timeZone === 'Etc/UTC' ? 'UTC' : timeZone;
+}
+
+/** `Day (UTC)`: the title of an axis or a column whose times don't repeat the zone, or one of these times alone. */
+export function withZone(text: string, timeZone: string): string {
+  return `${text} (${zoneName(timeZone)})`;
+}
+
+/** `20:41:05 UTC` */
+export function formatTimeWithSeconds(moment: Moment, timeZone: string): string {
+  return `${formatMoment(moment, 'timeWithSeconds', timeZone)} ${zoneName(timeZone)}`;
+}
+
+/** `Jan 5, 20:41 UTC` */
+export function formatDateTime(moment: Moment, timeZone: string): string {
+  return `${formatMoment(moment, 'dateTime', timeZone)} ${zoneName(timeZone)}`;
+}
+
+/** `Jan 5, 20:41:05 UTC` */
+export function formatDateTimeWithSeconds(moment: Moment, timeZone: string): string {
+  return `${formatDateTimeCell(moment, timeZone)} ${zoneName(timeZone)}`;
+}
+
+/** `Jan 5, 20:41:05`, for a column. Its title must name the zone; see `withZone`. */
+export function formatDateTimeCell(moment: Moment, timeZone: string): string {
+  return formatMoment(moment, 'dateTimeWithSeconds', timeZone);
+}
+
+/** `20:41`, for an axis. Its title must name the zone. */
+export function formatTimeTick(moment: Moment, timeZone: string): string {
   return formatMoment(moment, 'time', timeZone);
 }
 
-/** `20:41:05` */
-export function formatTimeWithSeconds(moment: Moment, timeZone: string): string {
-  return formatMoment(moment, 'timeWithSeconds', timeZone);
-}
-
-/** `Jan 5, 20:41` */
-export function formatDateTime(moment: Moment, timeZone: string): string {
+/** `Jan 5, 20:41`, for an axis. Its title must name the zone. */
+export function formatDateTimeTick(moment: Moment, timeZone: string): string {
   return formatMoment(moment, 'dateTime', timeZone);
-}
-
-/** `Jan 5, 20:41:05` */
-export function formatDateTimeWithSeconds(moment: Moment, timeZone: string): string {
-  return formatMoment(moment, 'dateTimeWithSeconds', timeZone);
 }
 
 /** `Jan 5` */

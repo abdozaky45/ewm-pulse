@@ -3,7 +3,7 @@ import { CircleCheckIcon, CircleXIcon, LoaderCircleIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { useId, useState } from 'react';
 
-import { formatDateTimeWithSeconds, formatDuration, formatNumber } from '@/shared/lib/format';
+import { formatDateTimeCell, formatDuration, formatNumber, withZone } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Label } from '@/shared/ui/label';
@@ -128,7 +128,7 @@ function Runs({ query, timeZone, onPageChange }: RunsProps) {
       >
         <TableHeader>
           <TableRow>
-            <TableHead>Started</TableHead>
+            <TableHead>{withZone('Started', timeZone)}</TableHead>
             <TableHead>Data</TableHead>
             <TableHead>Warehouse</TableHead>
             <TableHead>Mode</TableHead>
@@ -157,9 +157,7 @@ function RunRow({ run, timeZone }: { run: SyncRun; timeZone: string }) {
 
   return (
     <TableRow>
-      <TableCell className="tabular-nums">
-        {formatDateTimeWithSeconds(startedAt, timeZone)}
-      </TableCell>
+      <TableCell className="tabular-nums">{formatDateTimeCell(startedAt, timeZone)}</TableCell>
       <TableCell>{ENTITY_LABELS[entity]}</TableCell>
       <TableCell>{warehouseCode ?? '–'}</TableCell>
       <TableCell>{MODE_LABELS[mode]}</TableCell>

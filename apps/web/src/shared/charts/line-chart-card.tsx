@@ -10,6 +10,7 @@ import {
 
 import type { FreshData } from '@/shared/ui/freshness';
 
+import { AxisTitle } from './axis-title';
 import { ChartCard } from './chart-card';
 import {
   type CartesianChartProps,
@@ -20,6 +21,7 @@ import {
   gridProps,
   maxOf,
   xAxisProps,
+  xTextsOf,
   yAxisFor,
 } from './chart-frame';
 import { ChartLegend } from './chart-legend';
@@ -43,20 +45,24 @@ export function LineChartCard<T extends FreshData, Row extends object>({
   xKey,
   xLabel,
   series,
-  formatX = String,
-  formatXLong = formatX,
+  formatX,
+  formatXLong,
+  hasTimeAxis,
   measure = AMOUNT,
   isZoomed = false,
   ...card
 }: LineChartCardProps<T, Row>) {
+  const xTexts = (timeZone: string) =>
+    xTextsOf({ xLabel, formatX, formatXLong, hasTimeAxis }, timeZone);
+
   return (
     <ChartCard
       {...card}
       columns={({ timeZone }) =>
         columnsOf({
           xKey,
-          xLabel,
-          formatX: (value) => formatXLong(value, timeZone),
+          xLabel: xTexts(timeZone).title,
+          formatX: xTexts(timeZone).long,
           series,
           measure,
         })
@@ -71,7 +77,7 @@ export function LineChartCard<T extends FreshData, Row extends object>({
             margin={CHART_MARGIN}
             data={rows}
             aria-label={describeChart({ title: card.title, kind: 'line chart' }, rows, (row) =>
-              formatXLong(String(row[xKey]), timeZone),
+              xTexts(timeZone).alone(String(row[xKey])),
             )}
           >
             <CartesianGrid {...gridProps} />
@@ -79,7 +85,7 @@ export function LineChartCard<T extends FreshData, Row extends object>({
               {...xAxisProps}
               dataKey={xKey}
               padding={X_PADDING}
-              tickFormatter={(value: string) => formatX(value, timeZone)}
+              tickFormatter={xTexts(timeZone).short}
             />
             <YAxis
               {...yAxisFor(measure, maxOf(rows, series))}
@@ -91,7 +97,7 @@ export function LineChartCard<T extends FreshData, Row extends object>({
               content={({ active, payload, label }) => (
                 <ChartTooltip
                   {...{ active, payload, label }}
-                  formatLabel={(value) => formatXLong(value, timeZone)}
+                  formatLabel={xTexts(timeZone).alone}
                   formatValue={measure.format}
                 />
               )}
@@ -109,6 +115,7 @@ export function LineChartCard<T extends FreshData, Row extends object>({
               />
             ))}
           </LineChart>
+          {hasTimeAxis && <AxisTitle>{xTexts(timeZone).title}</AxisTitle>}
         </>
       )}
     </ChartCard>

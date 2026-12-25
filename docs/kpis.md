@@ -49,6 +49,9 @@ and the [primer](sap/ewm-primer.md) explains the terms.
 
 - The times of tasks, orders and deliveries are SAP's, which it reports in UTC. Now is the time of our server.
 - A range includes its first moment and excludes its last, so nothing counts twice.
+- **Everything is in UTC, unless `TIME_ZONE` says otherwise.** So "today" begins at midnight UTC, a day of any chart goes
+  from midnight to midnight UTC, and the dashboard names the zone with every time: "All times in UTC" in the header,
+  "As of Dec 25, 11:15 UTC" on a card, and "Day (UTC)" below a chart. With `TIME_ZONE=Europe/Berlin`, all of them say so.
 - **Days follow the clocks of `timeZone`.** When these change, a day has 23 or 25 hours, and so many hourly numbers.
   Each number says from when until when it counts. The first and the last one can be shorter than the others,
   because the range cuts them.

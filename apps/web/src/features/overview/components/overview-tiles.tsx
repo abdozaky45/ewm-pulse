@@ -2,7 +2,7 @@ import type { Schemas } from '@ewm-pulse/contracts';
 
 import { type Filters, labelOf, useFilterSearch } from '@/features/filters';
 import { type KpiNote, KpiTile } from '@/shared/charts/kpi-tile';
-import { formatNumber, formatPercent } from '@/shared/lib/format';
+import { formatNumber, formatPercent, zoneName } from '@/shared/lib/format';
 
 import { useOverview } from '../api/use-overview';
 
@@ -25,7 +25,7 @@ export function OverviewTiles(filters: Filters) {
         {...tasks}
         label="Tasks confirmed today"
         value={({ tasksConfirmedToday }) => tasksConfirmedToday}
-        note={() => ({ text: 'Since midnight' })}
+        note={({ timeZone }) => ({ text: `Since midnight ${zoneName(timeZone)}` })}
       />
       <KpiTile
         {...tasks}

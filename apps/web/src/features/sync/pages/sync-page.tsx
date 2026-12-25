@@ -11,7 +11,10 @@ export function SyncPage() {
 
   return (
     <>
-      <PageHeader title="Sync" description={`Times in ${timeZone}.`} />
+      <PageHeader
+        title="Sync"
+        description="How recent the data is, and whether everything behind it works."
+      />
       <div className="grid max-w-6xl items-start gap-6 lg:grid-cols-2">
         <div className="min-w-0 lg:col-span-2">
           <SyncStatusPanel />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeChart, maxOf, yAxisFor } from './chart-frame';
+import { describeChart, maxOf, xTextsOf, yAxisFor } from './chart-frame';
 import { AMOUNT, DURATION } from './chart-measure';
 
 describe('an axis of durations', () => {
@@ -23,6 +23,27 @@ describe('an axis of durations', () => {
     const { ticks: values = [] } = yAxisFor(DURATION, 900 * 86_400);
 
     expect(values.at(-1)).toBe(900 * 86_400);
+  });
+});
+
+describe('the x-axis', () => {
+  const formatX = (day: string) => `Day ${day}`;
+
+  it('names the time zone in its title, and with a time that stands alone', () => {
+    const texts = xTextsOf({ xLabel: 'Day', formatX, hasTimeAxis: true }, 'UTC');
+
+    expect(texts.title).toBe('Day (UTC)');
+    expect([texts.short('1'), texts.long('1'), texts.alone('1')]).toEqual([
+      'Day 1',
+      'Day 1',
+      'Day 1 (UTC)',
+    ]);
+  });
+
+  it('has no time zone when it is not about time', () => {
+    const texts = xTextsOf({ xLabel: 'Status' }, 'UTC');
+
+    expect([texts.title, texts.alone('Partly done')]).toEqual(['Status', 'Partly done']);
   });
 });
 

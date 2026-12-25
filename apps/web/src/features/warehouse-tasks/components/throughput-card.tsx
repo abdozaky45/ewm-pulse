@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { describeRange, lengthOf } from '@/features/filters';
 import { BarChartCard } from '@/shared/charts/bar-chart-card';
 import type { FormatX } from '@/shared/charts/chart-frame';
-import { formatDateTime, formatDay, formatTime, formatWeekday } from '@/shared/lib/format';
+import { formatDateTimeTick, formatDay, formatTimeTick, formatWeekday } from '@/shared/lib/format';
 
 import { type ThroughputQuery, useThroughput } from '../api/use-throughput';
 import { taskTypesWith } from '../lib/task-types';
@@ -31,9 +31,10 @@ export function ThroughputCard({ hint, action, ...query }: ThroughputCardProps) 
       rows={rowsOf}
       xKey="startsAt"
       xLabel={bucket === 'day' ? 'Day' : 'Hour'}
+      hasTimeAxis
       {...(bucket === 'day'
         ? DAILY
-        : { ...HOURLY, formatX: isOneDay ? formatTime : HOURLY.formatX })}
+        : { ...HOURLY, formatX: isOneDay ? formatTimeTick : HOURLY.formatX })}
       series={taskTypesWith((type) => (byType?.[type] ?? 0) > 0)}
       stacked
       action={action}
@@ -46,8 +47,8 @@ const DAILY: { formatX: FormatX; formatXLong: FormatX } = {
   formatXLong: formatWeekday,
 };
 const HOURLY: { formatX: FormatX; formatXLong: FormatX } = {
-  formatX: formatDateTime,
-  formatXLong: formatDateTime,
+  formatX: formatDateTimeTick,
+  formatXLong: formatDateTimeTick,
 };
 
 function rowsOf({ total, buckets }: Schemas['ThroughputDto']) {

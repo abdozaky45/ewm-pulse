@@ -92,7 +92,7 @@ it('shows the stock in the most used unit', async () => {
   expect(cardNamed('Total stock').getByText('159,878')).toBeInTheDocument();
   expect(cardNamed('Total stock').getByText('In PC, right now')).toBeInTheDocument();
   expect(await readTable('Total stock over time')).toEqual([
-    ['Day', 'Stock'],
+    ['Day (Europe/Berlin)', 'Stock'],
     ['Tue, Mar 17', '–'],
     ['Wed, Mar 18', '159,878'],
   ]);

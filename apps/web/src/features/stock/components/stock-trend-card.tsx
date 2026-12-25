@@ -26,6 +26,7 @@ export function StockTrendCard({ unit, ...filters }: StockTrendCardProps) {
       rows={(data) => rowsOf(data, unit)}
       xKey="date"
       xLabel="Day"
+      hasTimeAxis
       // Days without a time, which must not move with the time zone.
       formatX={(date) => formatDay(date, CALENDAR)}
       formatXLong={(date) => formatWeekday(date, CALENDAR)}

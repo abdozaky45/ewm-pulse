@@ -42,7 +42,8 @@ Never draw two scales in one chart. Use two charts.
 - `null` leaves a gap in a line. Don't replace a missing value with 0.
 - `xKey` must name a text column and the `key` of a series a number column. The compiler checks both.
 - For times, `xKey` is the moment itself, and `formatX` writes it. The function gets the time zone.
-  `formatXLong` is for the tooltip and the table, which have more space.
+  `formatXLong` is for the tooltip and the table, which have more space. Add `hasTimeAxis`: the chart then says in
+  which time zone its days or hours are.
 - `measure` says how to write the values: `AMOUNT` by default, `DURATION` for milliseconds.
 - "View as table" and the label for screen readers are there without your help. Both come from `rows`,
   `xLabel` and `series`.

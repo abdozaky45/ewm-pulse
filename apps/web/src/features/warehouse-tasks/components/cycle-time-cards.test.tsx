@@ -69,7 +69,7 @@ it('shows the median and the 90th percentile per day, with a gap for a day witho
   );
 
   expect(await readTable('Median cycle time')).toEqual([
-    ['Day', 'Putaway', 'Picking'],
+    ['Day (Europe/Berlin)', 'Putaway', 'Picking'],
     ['Tue, Mar 17', '1 h 57 min', '45 s'],
     ['Wed, Mar 18', '–', '–'],
   ]);

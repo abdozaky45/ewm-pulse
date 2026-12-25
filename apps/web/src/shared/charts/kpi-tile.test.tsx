@@ -29,7 +29,7 @@ it('shows the label, the value in short form, and how recent it is', () => {
 
   expect(screen.getByRole('heading', { name: 'Open tasks' })).toBeInTheDocument();
   expect(screen.getByText('12.9K')).toBeInTheDocument();
-  expect(screen.getByText('As of Mar 18, 12:58')).toBeInTheDocument();
+  expect(screen.getByText('As of Mar 18, 12:58 Europe/Berlin')).toBeInTheDocument();
 });
 
 it('shows zero as a value, and nothing as a dash', () => {

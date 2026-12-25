@@ -11,6 +11,7 @@ import {
 
 import type { FreshData } from '@/shared/ui/freshness';
 
+import { AxisTitle } from './axis-title';
 import { ChartCard } from './chart-card';
 import {
   type CartesianChartProps,
@@ -21,6 +22,7 @@ import {
   gridProps,
   maxOf,
   xAxisProps,
+  xTextsOf,
   yAxisFor,
 } from './chart-frame';
 import { ChartLegend } from './chart-legend';
@@ -43,20 +45,24 @@ export function BarChartCard<T extends FreshData, Row extends object>({
   xKey,
   xLabel,
   series,
-  formatX = String,
-  formatXLong = formatX,
+  formatX,
+  formatXLong,
+  hasTimeAxis,
   measure = AMOUNT,
   stacked = false,
   ...card
 }: BarChartCardProps<T, Row>) {
+  const xTexts = (timeZone: string) =>
+    xTextsOf({ xLabel, formatX, formatXLong, hasTimeAxis }, timeZone);
+
   return (
     <ChartCard
       {...card}
       columns={({ timeZone }) =>
         columnsOf({
           xKey,
-          xLabel,
-          formatX: (value) => formatXLong(value, timeZone),
+          xLabel: xTexts(timeZone).title,
+          formatX: xTexts(timeZone).long,
           series,
           measure,
           stacked,
@@ -75,15 +81,11 @@ export function BarChartCard<T extends FreshData, Row extends object>({
             aria-label={describeChart(
               { title: card.title, kind: stacked ? 'stacked bar chart' : 'bar chart' },
               rows,
-              (row) => formatXLong(String(row[xKey]), timeZone),
+              (row) => xTexts(timeZone).alone(String(row[xKey])),
             )}
           >
             <CartesianGrid {...gridProps} />
-            <XAxis
-              {...xAxisProps}
-              dataKey={xKey}
-              tickFormatter={(value: string) => formatX(value, timeZone)}
-            />
+            <XAxis {...xAxisProps} dataKey={xKey} tickFormatter={xTexts(timeZone).short} />
             <YAxis {...yAxisFor(measure, maxOf(rows, series, { stacked }))} />
             <Tooltip
               isAnimationActive={false}
@@ -91,7 +93,7 @@ export function BarChartCard<T extends FreshData, Row extends object>({
               content={({ active, payload, label }) => (
                 <ChartTooltip
                   {...{ active, payload, label }}
-                  formatLabel={(value) => formatXLong(value, timeZone)}
+                  formatLabel={xTexts(timeZone).alone}
                   formatValue={measure.format}
                   hasTotal={stacked}
                 />
@@ -111,6 +113,7 @@ export function BarChartCard<T extends FreshData, Row extends object>({
               />
             ))}
           </BarChart>
+          {hasTimeAxis && <AxisTitle>{xTexts(timeZone).title}</AxisTitle>}
         </>
       )}
     </ChartCard>

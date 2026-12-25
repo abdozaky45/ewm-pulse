@@ -11,9 +11,11 @@ import { cn } from 'cn';
 
 import {
   formatAgo,
+  formatDateTimeCell,
   formatDateTimeWithSeconds,
   formatDuration,
   formatNumber,
+  withZone,
 } from '@/shared/lib/format';
 import {
   Card,
@@ -99,7 +101,7 @@ function PanelContent() {
           <TableHead>Data</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Last success</TableHead>
-          <TableHead>Last attempt</TableHead>
+          <TableHead>{withZone('Last attempt', data.timeZone)}</TableHead>
           <TableHead className="text-right">Interval</TableHead>
           <TableHead className="text-right">Records</TableHead>
         </TableRow>
@@ -128,7 +130,7 @@ function EntityRow({ status, timeZone }: { status: EntityStatus; timeZone: strin
         {lagSeconds === null ? '–' : formatAgo(lagSeconds * 1_000)}
       </TableCell>
       <TableCell className="tabular-nums">
-        {lastAttemptAt ? formatDateTimeWithSeconds(lastAttemptAt, timeZone) : '–'}
+        {lastAttemptAt ? formatDateTimeCell(lastAttemptAt, timeZone) : '–'}
       </TableCell>
       <TableCell className="text-right">{formatDuration(intervalSeconds * 1_000)}</TableCell>
       <TableCell className="text-right tabular-nums">{formatNumber(recordCount)}</TableCell>

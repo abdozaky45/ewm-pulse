@@ -144,7 +144,8 @@ address ──► useFilters() ──► page ──► card ──► hook ─�
 - **Every card is a `DataCard`,** a chart card or a `KpiTile`. They take the result of a query as it is, and handle all
   of its states. Each answer brings `asOf`, `stale` and `timeZone`, which they show or use.
 - **`LIVE_DATA`** (`shared/api/live-data.ts`) makes a query ask again every minute and on focus, but not in a hidden tab.
-- **Numbers, durations and dates** are written only by `shared/lib/format.ts`, in the time zone of the answer.
+- **Numbers, durations and dates** are written only by `shared/lib/format.ts`, in the time zone of the answer. A time
+  always names its zone, itself or in the title of its axis or column. The header says it once for the whole page.
 - **Charts share their colours and their table.** The colours of task types and of delivery directions are fixed in one
   place per feature. "View as table" shows the rows that the chart draws.
 

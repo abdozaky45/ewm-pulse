@@ -2,6 +2,7 @@ import { type SubmitEvent, useId, useState } from 'react';
 
 import { useTimeZone } from '@/features/sync';
 import { addDays, todayIn } from '@/shared/lib/days';
+import { zoneName } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -61,7 +62,7 @@ export function CustomRangeForm({ range, onApply }: CustomRangeFormProps) {
         </p>
       )}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-muted-foreground text-xs">Days in {timeZone}</p>
+        <p className="text-muted-foreground text-xs">Days in {zoneName(timeZone)}</p>
         <Button type="submit" size="sm">
           Apply
         </Button>

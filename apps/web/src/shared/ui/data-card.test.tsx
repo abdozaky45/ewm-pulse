@@ -39,9 +39,9 @@ it('shows its content, and how recent it is on the clocks of the warehouses', ()
   renderCard(loaded({ ...FRESH, count: 3 }));
 
   expect(screen.getByText('3 tasks')).toBeInTheDocument();
-  expect(screen.getByText('As of Mar 18, 12:58')).toHaveAttribute(
+  expect(screen.getByText('As of Mar 18, 12:58 Europe/Berlin')).toHaveAttribute(
     'title',
-    'Mar 18, 12:58:00 in Europe/Berlin',
+    'Mar 18, 12:58:00 Europe/Berlin',
   );
   expect(screen.queryByText('Stale')).not.toBeInTheDocument();
   expect(screen.queryByRole('status')).not.toBeInTheDocument();

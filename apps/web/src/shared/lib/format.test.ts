@@ -6,6 +6,8 @@ import {
   formatChange,
   formatCompact,
   formatDateTime,
+  formatDateTimeCell,
+  formatDateTimeTick,
   formatDateTimeWithSeconds,
   formatDay,
   formatDays,
@@ -15,9 +17,10 @@ import {
   formatPercent,
   formatPreciseDuration,
   formatTick,
-  formatTime,
+  formatTimeTick,
   formatTimeWithSeconds,
   formatWeekday,
+  withZone,
 } from './format';
 
 const SECOND = 1_000;
@@ -91,12 +94,22 @@ describe('durations', () => {
 describe('times', () => {
   const lateOnSunday = '2026-01-04T23:05:09.000Z';
 
-  it('are shown on the 24-hour clock of the time zone', () => {
-    expect(formatTime(lateOnSunday, 'UTC')).toBe('23:05');
-    expect(formatTime(lateOnSunday, 'Europe/Berlin')).toBe('00:05');
-    expect(formatTimeWithSeconds(new Date(lateOnSunday), 'Asia/Kolkata')).toBe('04:35:09');
-    expect(formatDateTime(lateOnSunday, 'Europe/Berlin')).toBe('Jan 5, 00:05');
-    expect(formatDateTimeWithSeconds(lateOnSunday, 'UTC')).toBe('Jan 4, 23:05:09');
+  it('are shown on the 24-hour clock of the time zone, which they name', () => {
+    expect(formatDateTime(lateOnSunday, 'UTC')).toBe('Jan 4, 23:05 UTC');
+    expect(formatDateTime(lateOnSunday, 'Europe/Berlin')).toBe('Jan 5, 00:05 Europe/Berlin');
+    expect(formatDateTimeWithSeconds(lateOnSunday, 'Etc/UTC')).toBe('Jan 4, 23:05:09 UTC');
+    expect(formatTimeWithSeconds(new Date(lateOnSunday), 'Asia/Kolkata')).toBe(
+      '04:35:09 Asia/Kolkata',
+    );
+  });
+
+  it('leave the zone to the title of their axis or column', () => {
+    expect(withZone('Hour', 'UTC')).toBe('Hour (UTC)');
+    expect(withZone('Day', 'Europe/Berlin')).toBe('Day (Europe/Berlin)');
+
+    expect(formatTimeTick(lateOnSunday, 'UTC')).toBe('23:05');
+    expect(formatDateTimeTick(lateOnSunday, 'Europe/Berlin')).toBe('Jan 5, 00:05');
+    expect(formatDateTimeCell(lateOnSunday, 'UTC')).toBe('Jan 4, 23:05:09');
   });
 
   it('belong to the day that it was there', () => {

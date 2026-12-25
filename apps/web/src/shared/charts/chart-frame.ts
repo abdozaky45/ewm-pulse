@@ -1,5 +1,6 @@
 import type { FreshData } from '@/shared/ui/freshness';
 
+import { withZone } from '../lib/format';
 import type { ChartCardProps } from './chart-card';
 import type { Measure } from './chart-measure';
 import { type ChartSeries, sumOf, type TextKey, valueOf } from './chart-series';
@@ -8,16 +9,22 @@ import type { ChartColumn } from './chart-table';
 /** Turns a value of the x-axis into text. The time zone is that of the answer. */
 export type FormatX = (value: string, timeZone: string) => string;
 
-/** What a chart with an x-axis takes, whatever it draws. */
-export interface CartesianChartProps<T extends FreshData, Row> extends ChartCardProps<T, Row> {
-  /** The column with the categories or times. For a time, the moment itself: a label can happen twice. */
-  xKey: TextKey<Row>;
-  /** What is on the x-axis, for the table, such as "Day". */
+interface XAxisTexts {
+  /** What is on the x-axis, such as "Day". */
   xLabel: string;
-  series: readonly ChartSeries<Row>[];
   formatX?: FormatX;
   /** For the tooltip and the table, which have more space than the axis. */
   formatXLong?: FormatX;
+  /** Whether there are days or hours on it, so that the chart has to say whose. */
+  hasTimeAxis?: boolean;
+}
+
+/** What a chart with an x-axis takes, whatever it draws. */
+export interface CartesianChartProps<T extends FreshData, Row>
+  extends ChartCardProps<T, Row>, XAxisTexts {
+  /** The column with the categories or times. For a time, the moment itself: a label can happen twice. */
+  xKey: TextKey<Row>;
+  series: readonly ChartSeries<Row>[];
   measure?: Measure;
 }
 
@@ -44,6 +51,23 @@ const yAxisProps = {
   width: 'auto',
   allowDecimals: false,
 } as const;
+
+/** Everything that a chart writes about its x-axis. A time zone is named once in the title, or with a lonely time. */
+export function xTextsOf(
+  { xLabel, formatX = String, formatXLong = formatX, hasTimeAxis = false }: XAxisTexts,
+  timeZone: string,
+) {
+  const alone = (text: string) => (hasTimeAxis ? withZone(text, timeZone) : text);
+  return {
+    title: alone(xLabel),
+    /** For the axis. */
+    short: (value: string) => formatX(value, timeZone),
+    /** For the table, under the title. */
+    long: (value: string) => formatXLong(value, timeZone),
+    /** For the tooltip, and for whoever only hears the chart. */
+    alone: (value: string) => alone(formatXLong(value, timeZone)),
+  };
+}
 
 /** The y-axis for numbers up to `max`. */
 export function yAxisFor({ formatTick, ticks }: Measure, max: number) {
