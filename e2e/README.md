@@ -27,6 +27,8 @@ pnpm demo                       # in another terminal; wait until it says that t
 pnpm --filter e2e screenshots   # writes docs/screenshots/
 ```
 
+They show every page in English, and the overview in Arabic as well, each in both themes.
+
 Shortly after midnight, a day has not much to show. Then start the demo in another time zone, such as
 `TIME_ZONE=America/New_York`. Look at every picture before you commit it.
 

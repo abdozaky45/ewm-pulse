@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A warehouse operations dashboard built on SAP EWM OData APIs. It syncs warehouse data in the
-background, turns it into KPIs and shows them on a fast web dashboard.
+background, turns it into KPIs and shows them on a fast web dashboard, in English and in Arabic.
 
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
@@ -53,7 +53,11 @@ demo says so, most numbers look odd. After that, new work appears every few minu
 | **Sync**            | How recent each kind of data is, what the sync has done, and a button to sync now           |
 
 Choose a warehouse and a date range at the top. Both are in the address, so you can send somebody exactly what you see.
-Every card says how recent its data is, warns when that is too old, and every chart can be read as a table.
+Every card says how recent its data is, warns when that is too old, and every chart can be read as a table. All times are
+in UTC, unless you [set another time zone](#settings-of-the-sync-and-the-kpis), and always say so.
+
+The button next to the theme switches between **English and Arabic** (العربية), with the whole layout from right to left.
+A browser set to Arabic begins in Arabic. Codes, units and digits stay as they are in SAP.
 
 | Page            | Light                                                                            | Dark                                                                           |
 | --------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -62,6 +66,7 @@ Every card says how recent its data is, warns when that is too old, and every ch
 | Stock & Bins    | ![Stock & Bins page, light theme](docs/screenshots/stock-and-bins-light.png)     | ![Stock & Bins page, dark theme](docs/screenshots/stock-and-bins-dark.png)     |
 | Deliveries      | ![Deliveries page, light theme](docs/screenshots/deliveries-light.png)           | ![Deliveries page, dark theme](docs/screenshots/deliveries-dark.png)           |
 | Sync            | ![Sync page, light theme](docs/screenshots/sync-light.png)                       | ![Sync page, dark theme](docs/screenshots/sync-dark.png)                       |
+| In Arabic       | ![Overview page in Arabic, light theme](docs/screenshots/overview-ar-light.png)  | ![Overview page in Arabic, dark theme](docs/screenshots/overview-ar-dark.png)  |
 
 ## Architecture
 
@@ -231,3 +236,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow
 ## License
 
 [MIT](LICENSE) © 2026 Abdulrahman Zaki
+
+The Arabic pages use [IBM Plex Sans Arabic](https://github.com/IBM/plex), under the
+[SIL Open Font License 1.1](https://openfontlicense.org). It comes as a package and is not part of this repository.
