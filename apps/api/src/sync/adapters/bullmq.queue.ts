@@ -94,7 +94,7 @@ export class BullMqQueue
 
   /** Runs before the database closes. */
   async beforeApplicationShutdown(): Promise<void> {
-    this.stopping.abort(Errors.unavailable('The API is stopping.'));
+    this.stopping.abort(Errors.unavailable('The API is stopping.', { code: 'SYNC_INTERRUPTED' }));
     const isConnected = this.connection?.status === 'ready';
     await Promise.race([
       Promise.all(this.workers.map((worker) => worker.close(!isConnected))),

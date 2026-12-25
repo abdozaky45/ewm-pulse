@@ -27,6 +27,7 @@ it('GET /api/v1/sap/status reports a system that answers', async () => {
       reachable: true,
       latencyMs: expect.any(Number) as number,
       problem: null,
+      problemCode: null,
     },
   });
 });
@@ -41,6 +42,7 @@ it('GET /api/v1/sap/status answers 200 when SAP is down', async () => {
       reachable: false,
       latencyMs: null,
       problem: 'SAP cannot be reached.',
+      problemCode: 'SAP_UNREACHABLE',
     },
   });
 });

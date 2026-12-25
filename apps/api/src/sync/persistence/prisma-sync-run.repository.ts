@@ -23,6 +23,7 @@ export class PrismaSyncRunRepository extends SyncRunRepository {
         status: 'failed',
         finishedAt: run.startedAt,
         error: 'The API stopped before the run had finished.',
+        errorCode: 'SYNC_INTERRUPTED',
       },
     });
     return this.database.client.syncRun.create({ data: run, select: { id: true } });
@@ -30,13 +31,14 @@ export class PrismaSyncRunRepository extends SyncRunRepository {
 
   async finish(
     id: string,
-    { finishedAt, durationMs, counts, error }: SyncRunOutcome,
+    { finishedAt, durationMs, counts, error, errorCode }: SyncRunOutcome,
   ): Promise<void> {
     await this.database.client.syncRun.update({
       where: { id },
       data: {
         status: error === undefined ? 'succeeded' : 'failed',
         error: error ?? null,
+        errorCode: errorCode ?? null,
         finishedAt,
         durationMs,
         fetchedCount: counts.fetched,

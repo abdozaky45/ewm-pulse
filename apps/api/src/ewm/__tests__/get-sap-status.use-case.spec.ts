@@ -32,6 +32,7 @@ it('names the system and how long it took to answer', async () => {
     reachable: true,
     latencyMs: 40,
     problem: null,
+    problemCode: null,
     checkedAt: expect.any(String) as string,
   });
 });
@@ -46,6 +47,7 @@ it('reports an unusable system as a result, without internal details', async () 
     reachable: false,
     latencyMs: null,
     problem: 'SAP refused the credentials.',
+    problemCode: DENIED.code,
   });
   expect(JSON.stringify(status)).not.toContain('Invalid ApiKey');
 });

@@ -82,7 +82,12 @@ describe('reading', () => {
         run('WH01', 5),
         run('WH01', 3),
         run('WH02', 2),
-        { ...run('WH02', 1), status: 'failed', error: 'SAP cannot be reached.' },
+        {
+          ...run('WH02', 1),
+          status: 'failed',
+          error: 'SAP cannot be reached.',
+          errorCode: 'SAP_UNREACHABLE',
+        },
         { ...run('WH02', 9), status: 'failed', error: 'An older one.' },
         { ...run('GONE', 1), status: 'failed', error: 'Nobody cares.' },
         { ...run(null, 8), status: 'failed', error: 'Long over.' },
@@ -101,7 +106,13 @@ describe('reading', () => {
       lagSeconds: 180,
       intervalSeconds: 120,
       recordCount: 0,
-      failures: [{ warehouseCode: 'WH02', error: 'SAP cannot be reached.' }],
+      failures: [
+        {
+          warehouseCode: 'WH02',
+          error: 'SAP cannot be reached.',
+          errorCode: 'SAP_UNREACHABLE',
+        },
+      ],
     });
   });
 
@@ -144,6 +155,7 @@ describe('reading', () => {
         finishedAt: null,
         durationMs: null,
         error: null,
+        errorCode: null,
         counts: { fetched: 5, stored: 1, skipped: 0, deleted: 0 },
       },
     ]);

@@ -114,7 +114,7 @@ export class RunSyncUseCase {
 
   private async recordFailure(id: string, outcome: SyncRunOutcome, error: unknown): Promise<void> {
     try {
-      await this.runs.finish(id, { ...outcome, error: explainFailure(error) });
+      await this.runs.finish(id, { ...outcome, ...explainFailure(error) });
     } catch (cause) {
       // The first error is the interesting one. The next run of this entity tidies up.
       this.logger.warn({

@@ -18,6 +18,7 @@ function run(status: SyncRunStatus, minutesAgo: number, warehouseCode: string | 
     finishedAt: status === 'running' ? null : ago(minutesAgo - 1),
     durationMs: status === 'running' ? null : MINUTE,
     error: status === 'failed' ? `Failed ${String(minutesAgo)} minutes ago.` : null,
+    errorCode: status === 'failed' ? 'SAP_TIMEOUT' : null,
     counts: { fetched: 0, stored: 0, skipped: 0, deleted: 0 },
   };
 }
@@ -69,7 +70,7 @@ it('has failed when one warehouse has, although the other one is fine', () => {
   ).toMatchObject({
     health: 'failed',
     lastSuccessAt: ago(14),
-    failures: [{ warehouseCode: 'WH01', error: 'Failed 5 minutes ago.' }],
+    failures: [{ warehouseCode: 'WH01', error: 'Failed 5 minutes ago.', errorCode: 'SAP_TIMEOUT' }],
   });
 });
 

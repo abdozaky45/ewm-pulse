@@ -14,6 +14,8 @@ export interface SapStatus {
   readonly latencyMs: number | null;
   /** Why SAP can't be used, or `null` when it can. */
   readonly problem: string | null;
+  /** The same for a program, such as `SAP_TIMEOUT`. */
+  readonly problemCode: string | null;
   readonly checkedAt: string;
 }
 
@@ -48,6 +50,7 @@ export class GetSapStatusUseCase {
       reachable: !failure,
       latencyMs: answer instanceof AppError ? null : Math.round(answer),
       problem: failure?.message ?? null,
+      problemCode: failure?.code ?? null,
       checkedAt,
     };
   }

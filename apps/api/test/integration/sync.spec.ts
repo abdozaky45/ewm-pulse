@@ -286,6 +286,7 @@ describe('a run that fails', () => {
     for (const run of runs) {
       expect(run).toMatchObject({ status: 'failed', mode: 'delta', deletedCount: 0 });
       expect(run.error).not.toBe('');
+      expect(run.errorCode).toMatch(/^SAP_/);
     }
     expect(runs.some(({ storedCount }) => storedCount > 0)).toBe(true);
 
@@ -321,6 +322,7 @@ describe('a run that fails', () => {
     expect(run).toMatchObject({
       status: 'failed',
       error: 'Something went wrong on our side. The log says more.',
+      errorCode: 'INTERNAL_ERROR',
     });
   });
 });
@@ -343,5 +345,5 @@ it('closes a run that was interrupted when the next one of the entity begins', a
     ['storageTypes', 'running'],
     ['warehouses', 'succeeded'],
   ]);
-  expect(runs[0]).toMatchObject({ finishedAt: sap.now, error: expect.any(String) as unknown });
+  expect(runs[0]).toMatchObject({ finishedAt: sap.now, errorCode: 'SYNC_INTERRUPTED' });
 });

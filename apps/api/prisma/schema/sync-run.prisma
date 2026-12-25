@@ -14,6 +14,8 @@ model SyncRun {
   durationMs    Int?          @map("duration_ms")
   /// Why the run failed, in words that may be shown to users. Null unless status is failed.
   error         String?       @db.Text
+  /// The same as a code, for translations. Null as well for runs from before there were codes.
+  errorCode     String?       @map("error_code") @db.VarChar(50)
   /// Records received from the adapter.
   fetchedCount  Int           @default(0) @map("fetched_count")
   /// Records written because they were new or had changed.

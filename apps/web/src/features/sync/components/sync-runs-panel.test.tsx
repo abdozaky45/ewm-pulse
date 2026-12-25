@@ -19,6 +19,7 @@ const RUN: Schemas['SyncRunDto'] = {
   finishedAt: '2026-03-18T12:00:01.240Z',
   durationMs: 1_240,
   error: null,
+  errorCode: null,
   counts: { fetched: 1_290, stored: 17, skipped: 1_273, deleted: 0 },
 };
 const FAILED: Schemas['SyncRunDto'] = {
@@ -29,6 +30,7 @@ const FAILED: Schemas['SyncRunDto'] = {
   warehouseCode: null,
   status: 'failed',
   error: 'SAP cannot be reached.',
+  errorCode: 'SAP_UNREACHABLE',
 };
 
 let fetchMock: MockInstance<typeof fetch>;

@@ -11,6 +11,7 @@ export interface SyncRunOutcome {
   readonly counts: SyncCounts;
   /** Why it failed. A run without an error has succeeded. */
   readonly error?: string;
+  readonly errorCode?: string;
 }
 
 export interface SyncRunFilter {

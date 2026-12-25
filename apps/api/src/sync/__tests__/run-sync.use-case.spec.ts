@@ -191,7 +191,10 @@ describe('a run that fails', () => {
     sap.failure = DOWN;
     await expect(run.execute(BINS)).rejects.toBe(DOWN);
 
-    expect(lastRun()?.outcome?.error).toBe('SAP cannot be reached.');
+    expect(lastRun()?.outcome).toMatchObject({
+      error: 'SAP cannot be reached.',
+      errorCode: DOWN.code,
+    });
     expect(await watermarks.find(KEY)).toEqual(before);
   });
 
@@ -201,7 +204,10 @@ describe('a run that fails', () => {
 
     await expect(run.execute(BINS)).rejects.toThrow('column "x"');
 
-    expect(lastRun()?.outcome?.error).toBe('Something went wrong on our side. The log says more.');
+    expect(lastRun()?.outcome).toMatchObject({
+      error: 'Something went wrong on our side. The log says more.',
+      errorCode: 'INTERNAL_ERROR',
+    });
     expect(await watermarks.find(KEY)).toBeUndefined();
   });
 

@@ -42,5 +42,7 @@ export interface SyncRun {
   readonly durationMs: number | null;
   /** Can be shown to users. */
   readonly error: string | null;
+  /** The same for a program. `null` as well for a run from before there were codes. */
+  readonly errorCode: string | null;
   readonly counts: SyncCounts;
 }

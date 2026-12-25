@@ -15,6 +15,14 @@ export class SyncFailureDto implements SyncFailure {
 
   @ApiProperty({ example: 'SAP cannot be reached.' })
   error!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'SAP_UNREACHABLE',
+    description: 'The same as a code. Null for a run from before there were codes.',
+  })
+  errorCode!: string | null;
 }
 
 export class EntitySyncStatusDto implements EntitySyncStatus {

@@ -26,7 +26,9 @@ const BINS: EntityStatus = {
   entity: 'storageBins',
   health: 'failed',
   isRunning: true,
-  failures: [{ warehouseCode: 'WH02', error: 'SAP cannot be reached.' }],
+  failures: [
+    { warehouseCode: 'WH02', error: 'SAP cannot be reached.', errorCode: 'SAP_UNREACHABLE' },
+  ],
 };
 const STOCK: EntityStatus = {
   ...TASKS,

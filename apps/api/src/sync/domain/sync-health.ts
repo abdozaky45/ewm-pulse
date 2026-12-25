@@ -9,6 +9,8 @@ export interface SyncFailure {
   /** `null` when it has to do with all warehouses. */
   readonly warehouseCode: string | null;
   readonly error: string;
+  /** The same for a program. `null` for a run from before there were codes. */
+  readonly errorCode: string | null;
 }
 
 export interface HealthReport {
@@ -61,7 +63,11 @@ export function reportHealth({
     lastSuccessAt,
     lastAttemptAt: latestOf(latestRuns.map(({ startedAt }) => startedAt)),
     lagMs,
-    failures: failures.map(({ warehouseCode, error }) => ({ warehouseCode, error: error ?? '' })),
+    failures: failures.map(({ warehouseCode, error, errorCode }) => ({
+      warehouseCode,
+      error: error ?? '',
+      errorCode,
+    })),
   };
 }
 

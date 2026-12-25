@@ -75,6 +75,14 @@ export class SyncRunDto implements SyncRun {
   @ApiProperty({ type: String, nullable: true, description: 'Why it failed.' })
   error!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'SAP_UNREACHABLE',
+    description: 'The same as a code. Also null for a run from before there were codes.',
+  })
+  errorCode!: string | null;
+
   @ApiProperty()
   counts!: SyncCountsDto;
 }

@@ -513,6 +513,11 @@ export interface components {
              * @example null
              */
             readonly problem: string | null;
+            /**
+             * @description The same as a code, such as SAP_TIMEOUT.
+             * @example null
+             */
+            readonly problemCode: string | null;
             readonly reachable: boolean;
         };
         readonly StockDto: {
@@ -598,6 +603,11 @@ export interface components {
             /** @example SAP cannot be reached. */
             readonly error: string;
             /**
+             * @description The same as a code. Null for a run from before there were codes.
+             * @example SAP_UNREACHABLE
+             */
+            readonly errorCode: string | null;
+            /**
              * @description Null when it has to do with all warehouses.
              * @example WH01
              */
@@ -621,6 +631,11 @@ export interface components {
             readonly entity: components["schemas"]["SyncEntity"];
             /** @description Why it failed. */
             readonly error: string | null;
+            /**
+             * @description The same as a code. Also null for a run from before there were codes.
+             * @example SAP_UNREACHABLE
+             */
+            readonly errorCode: string | null;
             /** Format: date-time */
             readonly finishedAt: string | null;
             /** Format: uuid */

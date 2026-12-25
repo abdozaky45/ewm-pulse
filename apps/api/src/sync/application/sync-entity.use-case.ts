@@ -82,7 +82,7 @@ export class SyncEntityUseCase {
       finishedAt,
       durationMs: finishedAt.getTime() - startedAt.getTime(),
       counts: { fetched: 0, stored: 0, skipped: 0, deleted: 0 },
-      error: explainFailure(error),
+      ...explainFailure(error),
     });
   }
 }

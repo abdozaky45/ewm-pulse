@@ -2,11 +2,19 @@ import type { Logger } from '@nestjs/common';
 
 import { AppError } from '../../shared/errors/app-error';
 
-/** Why a run failed, in words that anybody may read. Only our own errors have such a message. */
-export function explainFailure(error: unknown): string {
+interface Explanation {
+  readonly error: string;
+  readonly errorCode: string;
+}
+
+/** Why a run failed, in words that anybody may read, and as a code. Only our own errors have such a message. */
+export function explainFailure(error: unknown): Explanation {
   return error instanceof AppError
-    ? error.message
-    : 'Something went wrong on our side. The log says more.';
+    ? { error: error.message, errorCode: error.code }
+    : {
+        error: 'Something went wrong on our side. The log says more.',
+        errorCode: 'INTERNAL_ERROR',
+      };
 }
 
 /** @param what for example `storageBins of WH01`. */

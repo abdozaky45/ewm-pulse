@@ -14,6 +14,7 @@ const REACHABLE: Schemas['SapStatusDto'] = {
   reachable: true,
   latencyMs: 12,
   problem: null,
+  problemCode: null,
   checkedAt: '2026-03-18T12:00:00.000Z',
 };
 const REFUSED: Schemas['SapStatusDto'] = {
@@ -23,6 +24,7 @@ const REFUSED: Schemas['SapStatusDto'] = {
   reachable: false,
   latencyMs: null,
   problem: 'SAP refused the credentials.',
+  problemCode: 'SAP_ACCESS_DENIED',
 };
 
 let fetchMock: MockInstance<typeof fetch>;

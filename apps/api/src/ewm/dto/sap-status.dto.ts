@@ -23,6 +23,14 @@ export class SapStatusDto implements SapStatus {
   })
   problem!: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: null,
+    description: 'The same as a code, such as SAP_TIMEOUT.',
+  })
+  problemCode!: string | null;
+
   @ApiProperty({ format: 'date-time', description: 'The result can be a few seconds old.' })
   checkedAt!: string;
 }
