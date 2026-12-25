@@ -83,6 +83,10 @@ export function inMemoryStores() {
         return Promise.resolve();
       },
       removeSnapshotsBefore: () => Promise.resolve(),
+      // The history is tested with a real database, which adds it up.
+      findOldestSnapshot: () => Promise.resolve(null),
+      addDailyTotals: () => Promise.resolve(),
+      removeDailyTotalsBefore: () => Promise.resolve(),
     },
   );
   const stores = {

@@ -7,6 +7,7 @@ import type {
   WarehouseOrder,
   WarehouseTask,
 } from '../../ewm';
+import type { LocalDay } from '../../shared/time/local-time';
 
 /** Our copy of one kind of record. */
 export interface RecordStore<T> {
@@ -39,6 +40,15 @@ export interface PhysicalStockStore extends RecordStore<PhysicalStock> {
   /** Adds the current stock to the history. */
   takeSnapshot(warehouseCode: string, takenAt: Date): Promise<void>;
   removeSnapshotsBefore(warehouseCode: string, time: Date): Promise<void>;
+  /** When the oldest snapshot was taken, or `null` when there is none. */
+  findOldestSnapshot(warehouseCode: string): Promise<Date | null>;
+  /**
+   * Adds up the last snapshot of each of these days. Leaves out a day that has its totals already, or that has no
+   * snapshot, so doing it twice changes nothing.
+   */
+  addDailyTotals(warehouseCode: string, days: readonly LocalDay[]): Promise<void>;
+  /** @param date such as `2026-03-18`. */
+  removeDailyTotalsBefore(warehouseCode: string, date: string): Promise<void>;
 }
 
 export abstract class RecordStores {

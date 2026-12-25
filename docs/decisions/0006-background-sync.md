@@ -26,6 +26,9 @@ requests at once, not every record says when it has changed, and some say it wro
 - **A history only for the stock.** Orders, tasks and deliveries have the times that a KPI needs in
   themselves. The stock doesn't, so each run adds its sum per product and bin to a history. It is kept for 30 days
   by default: with 30 minutes between two runs, 10,000 products in bins already make 14 million rows.
+- **One total per day and storage type for a longer look back,** kept for 365 days by default. It is the stock at the
+  end of the day, not an average, because that is what people compare. It is made by the stock sync itself, for every
+  finished day that has none yet. So there is no job of its own that could be missed. Added on 2026-12-25.
 - **BullMQ behind a `QueuePort`.** The use cases only know "run these jobs at these intervals" and "run this one
   now".
   - One queue per entity with a global concurrency of 1. The limit is in Redis, so a second API doesn't start a
@@ -51,6 +54,8 @@ requests at once, not every record says when it has changed, and some say it wro
   a pause. Instead, every run looks at when the last full sync was.
 - **A full sync every seven days,** counted from the last one. Rejected: it would come at the hour of the first sync,
   probably in the middle of a working day.
+- **Updating today's total with each sync.** Rejected: a number that is still changing would look like a final one. For
+  today there is the stock itself.
 - **Events of SAP.** Not possible here: they need a system and an event broker of our own. They would also not
   replace the sync, because an event can get lost.
 - **Storing SAP's answers as they are,** and mapping them later. Rejected: we would keep fields we don't need, among

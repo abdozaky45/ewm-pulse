@@ -32,6 +32,7 @@ export const syncEnv = {
   SYNC_FULL_HOUR: wholeNumber(0, 23).default(2),
   SYNC_OVERLAP_MINUTES: wholeNumber(0, 24 * 60).default(5),
   SYNC_STOCK_RETENTION_DAYS: wholeNumber(1, 3650).default(30),
+  SYNC_STOCK_DAILY_RETENTION_DAYS: wholeNumber(1, 3650).default(365),
 };
 
 type SyncEnv = z.infer<z.ZodObject<typeof syncEnv>>;
@@ -58,7 +59,10 @@ export function toSyncConfig(
     /** For orders, tasks and deliveries. */
     fullSyncSchedule: { weekdays: env.SYNC_FULL_WEEKDAYS, hour: env.SYNC_FULL_HOUR, timeZone },
     overlapMs: env.SYNC_OVERLAP_MINUTES * MINUTE,
+    /** Of every single snapshot. */
     stockRetentionMs: env.SYNC_STOCK_RETENTION_DAYS * DAY,
+    /** Of one total per day. */
+    stockDailyRetentionDays: env.SYNC_STOCK_DAILY_RETENTION_DAYS,
   } as const;
 }
 

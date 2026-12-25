@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { PhysicalStock, Warehouse } from '../../ewm';
 import { DatabaseContext } from '../../shared/database/database-context';
+import type { LocalDay } from '../../shared/time/local-time';
 import {
   type PhysicalStockStore,
   RecordStores,
@@ -80,6 +81,52 @@ class PrismaPhysicalStockStore
   async removeSnapshotsBefore(warehouseCode: string, time: Date): Promise<void> {
     await this.database.client.stockSnapshot.deleteMany({
       where: { warehouseCode, takenAt: { lt: time } },
+    });
+  }
+
+  async findOldestSnapshot(warehouseCode: string): Promise<Date | null> {
+    const { _min: min } = await this.database.client.stockSnapshot.aggregate({
+      where: { warehouseCode },
+      _min: { takenAt: true },
+    });
+    return min.takenAt;
+  }
+
+  /** One statement, so a day has all of its totals or none. */
+  async addDailyTotals(warehouseCode: string, days: readonly LocalDay[]): Promise<void> {
+    const dates = days.map(({ date }) => date);
+    const starts = days.map(({ startsAt }) => startsAt);
+    const ends = days.map(({ endsAt }) => endsAt);
+
+    await this.database.client.$executeRaw`
+      INSERT INTO stock_daily_totals (
+        warehouse_code, day, storage_type_code, product_code, unit, quantity, bin_count
+      )
+      SELECT
+        stock.warehouse_code, days.day, coalesce(stock.storage_type_code, ''), stock.product_code,
+        stock.unit, sum(stock.quantity), count(DISTINCT stock.bin_code)
+      FROM unnest(${dates}::date[], ${starts}::timestamptz[], ${ends}::timestamptz[])
+        AS days (day, starts_at, ends_at)
+      CROSS JOIN LATERAL (
+        SELECT max(taken_at) AS taken_at
+        FROM stock_snapshots
+        WHERE warehouse_code = ${warehouseCode}
+          AND taken_at >= days.starts_at
+          AND taken_at < days.ends_at
+      ) AS last
+      JOIN stock_snapshots AS stock
+        ON stock.warehouse_code = ${warehouseCode} AND stock.taken_at = last.taken_at
+      WHERE NOT EXISTS (
+        SELECT FROM stock_daily_totals AS done
+        WHERE done.warehouse_code = ${warehouseCode} AND done.day = days.day
+      )
+      GROUP BY 1, 2, 3, 4, 5
+      ON CONFLICT DO NOTHING`;
+  }
+
+  async removeDailyTotalsBefore(warehouseCode: string, date: string): Promise<void> {
+    await this.database.client.stockDailyTotal.deleteMany({
+      where: { warehouseCode, day: { lt: new Date(date) } },
     });
   }
 }

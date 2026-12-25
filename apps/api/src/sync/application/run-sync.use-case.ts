@@ -118,7 +118,7 @@ export class RunSyncUseCase {
       const oldest = new Date(now.getTime() - KEEP_RUNS_FOR_MS);
       await this.runs.removeStartedBefore({ entity, warehouseCode }, oldest);
     } catch (cause) {
-      this.logger.warn({ msg: `Could not remove old data of ${entity}`, err: cause });
+      this.logger.warn({ msg: `Could not tidy up the old data of ${entity}`, err: cause });
     }
   }
 }

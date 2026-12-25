@@ -6,6 +6,7 @@ import { afterAtMost, onSchedule } from '../domain/full-sync-rule';
 import type { SyncEntity } from '../domain/sync-run';
 import { RecordStores } from '../ports/record-stores.port';
 import { type EntitySync, perWarehouse, transferPages } from './entity-sync';
+import { condenseStockHistory } from './stock-history';
 
 /**
  * How each entity is synced. `docs/sap/sync-strategy.md` explains the choices. To sync something new, add it
@@ -15,7 +16,8 @@ import { type EntitySync, perWarehouse, transferPages } from './entity-sync';
 export class EntitySyncs {
   private readonly byEntity: Readonly<Record<SyncEntity, EntitySync>>;
 
-  constructor(sap: SapEwmPort, stores: RecordStores, { sync }: AppConfig) {
+  constructor(sap: SapEwmPort, stores: RecordStores, config: AppConfig) {
+    const { sync } = config;
     // SAP doesn't list what it has deleted. Only reading everything shows that.
     const toNoticeDeletions = onSchedule(sync.fullSyncSchedule);
 
@@ -52,11 +54,8 @@ export class EntitySyncs {
         store: stores.physicalStock,
         read: (query) => sap.listPhysicalStock(query),
         complete: (code, seenAt) => stores.physicalStock.takeSnapshot(code, seenAt),
-        cleanUp: (code, now) =>
-          stores.physicalStock.removeSnapshotsBefore(
-            code,
-            new Date(now.getTime() - sync.stockRetentionMs),
-          ),
+        cleanUp: (warehouseCode, now) =>
+          condenseStockHistory(stores.physicalStock, { warehouseCode, now }, config),
       }),
       deliveryOrders: perWarehouse({
         store: stores.deliveryOrders,

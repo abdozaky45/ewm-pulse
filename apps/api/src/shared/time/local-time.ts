@@ -19,6 +19,13 @@ export interface LocalTime {
   readonly hour: number;
 }
 
+export interface LocalDay {
+  readonly date: string;
+  readonly startsAt: Date;
+  /** The start of the next day. The clocks can make a day an hour shorter or longer. */
+  readonly endsAt: Date;
+}
+
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -57,6 +64,23 @@ export function startOfDay(date: string, timeZone: string): Date {
   // The earlier one comes first where midnight happens twice.
   const start = [before, after].toSorted((a, b) => a - b).find(showsMidnight);
   return new Date(start ?? before);
+}
+
+/** All days that have a part in the time from `from` until just before `until`. */
+export function daysBetween(from: Date, until: Date, timeZone: string): LocalDay[] {
+  const days: LocalDay[] = [];
+  if (from >= until) {
+    return days;
+  }
+  let { date } = localTimeOf(from, timeZone);
+  let startsAt = startOfDay(date, timeZone);
+  while (startsAt < until) {
+    const next = addDays(date, 1);
+    const endsAt = startOfDay(next, timeZone);
+    days.push({ date, startsAt, endsAt });
+    [date, startsAt] = [next, endsAt];
+  }
+  return days;
 }
 
 /** The last full hour on the clock, which in some places is at half past in UTC. */

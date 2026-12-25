@@ -89,6 +89,9 @@ PostgreSQL installed on your machine.
 The sync starts with the API. How often it runs, how much it reads again and how long the history of the stock is
 kept can be set in `.env`; [`.env.example`](.env.example) explains each setting. `SYNC_ENABLED=false` turns it off.
 
+Set `TIME_ZONE` to the one of your warehouses. It says when a day begins, for everything that is counted per day, and
+when it is night. On Sunday at 2:00, orders, tasks and deliveries are read in full, to notice what SAP has deleted.
+
 There is no sign-in yet, so in production nobody can start a sync over the API unless
 `SYNC_MANUAL_TRIGGER_ENABLED=true`.
 

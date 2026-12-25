@@ -121,6 +121,7 @@ describe('AppConfig.fromEnv', () => {
       ['SYNC_FULL_WEEKDAYS', 'sunday,someday'],
       ['SYNC_FULL_WEEKDAYS', ','],
       ['SYNC_FULL_HOUR', '24'],
+      ['SYNC_STOCK_DAILY_RETENTION_DAYS', '0'],
     ])('rejects a wrong %s', (variable, value) => {
       const { problems } = problemsOf({ ...VALID, [variable]: value });
 

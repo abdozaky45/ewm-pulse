@@ -1,0 +1,18 @@
+/// How much of a product was in a storage type at the end of a day. Built once from the last snapshot of that day,
+/// and removed after SYNC_STOCK_DAILY_RETENTION_DAYS.
+model StockDailyTotal {
+  warehouseCode   String   @map("warehouse_code") @db.VarChar(4)
+  /// In the time zone of the warehouses, TIME_ZONE.
+  day             DateTime @db.Date
+  /// Empty for stock that is in no storage type, such as on a forklift. It is part of the key, so it can't be null.
+  storageTypeCode String   @map("storage_type_code") @db.VarChar(4)
+  productCode     String   @map("product_code") @db.VarChar(40)
+  /// Quantities with different units can't be added up.
+  unit            String   @db.VarChar(3)
+  quantity        Decimal  @db.Decimal(31, 14)
+  /// The bins that have the product. A bin with two products counts for both, so these can't be added up.
+  binCount        Int      @map("bin_count")
+
+  @@id([warehouseCode, day, storageTypeCode, productCode, unit])
+  @@map("stock_daily_totals")
+}

@@ -203,6 +203,7 @@ POST /trigger  BullMQ       each warehouse        │         ▲
    the same job twice changes nothing.
 4. **Finish** in one transaction: mark what a full sync no longer saw as deleted, add the stock to its
    history, move the watermark, and write the result of the run.
+5. **Tidy up:** add up the stock of each finished day, and remove what is too old.
 
 A run that fails writes why, and leaves the watermark where it was. [sync-strategy.md](sap/sync-strategy.md) says
 what is read how and when, and [decision 6](decisions/0006-background-sync.md) gives the reasons.

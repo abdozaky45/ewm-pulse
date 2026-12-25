@@ -105,7 +105,30 @@ a quirk of SAP, and the sync only wants to know what is new.
   again, it comes back.
 - **`stock_snapshots`** gets the stock of each successful run, added up per product, batch, stock type and bin. It
   is kept for 30 days by default.
+- **`stock_daily_totals`** has the stock at the end of each day, per storage type, product and unit: the quantity,
+  and in how many bins it was. It is kept for 365 days by default; see [below](#the-history-of-the-stock).
 - **`sync_runs`** has one row per warehouse and attempt, also kept for 30 days.
+
+### The history of the stock
+
+SAP only knows the stock of this moment, so the past is what we have written down:
+
+```
+each run, every 30 min     stock_snapshots      one row per product, batch, stock type and bin     30 days
+                                │
+                                │  the last snapshot of each finished day
+                                ▼
+once a day                 stock_daily_totals   one row per storage type, product and unit         365 days
+```
+
+- **When:** the first successful run after midnight in `TIME_ZONE` adds up the day before. It looks for every finished
+  day that has snapshots but no totals. So the first one after an update also does all earlier days, and a
+  day that was missed is made up for.
+- **Once:** a day that has its totals is never touched again. Running it twice changes nothing.
+- **Before snapshots are removed:** if adding up fails, they stay, and the next run tries again.
+- **A day without a snapshot has no totals.** This is "not known", not "no stock". A warehouse without any stock looks the
+  same, because an empty snapshot has no rows.
+- **Another `TIME_ZONE`** only counts for the days after the change.
 
 ### For whoever reads these tables
 
@@ -113,6 +136,8 @@ a quirk of SAP, and the sync only wants to know what is new.
   tasks, and a KPI about last month still needs them. For the present, ask for `deletedAt: null`.
 - Orders, tasks and deliveries that SAP removes stay without a `deletedAt` until the next full sync, so for up to a
   week.
+- Quantities with different units can't be added up, and neither can the numbers of bins of different products: a bin
+  with two products counts for both.
 - When a warehouse disappears, nothing is synced for it any more, and its other records keep their last
   state. Start from the warehouses that are not deleted.
 
@@ -129,7 +154,9 @@ All of them are in [`.env.example`](../../.env.example).
 | `SYNC_FULL_WEEKDAYS`                 | `sunday`                 | When orders, tasks and deliveries are read in full   |
 | `SYNC_FULL_HOUR`                     | `2`                      | The same: the hour, in `TIME_ZONE`                   |
 | `SYNC_OVERLAP_MINUTES`               | `5`                      | How far a delta goes back behind the high-water mark |
-| `SYNC_STOCK_RETENTION_DAYS`          | `30`                     | How long the history of the stock is kept            |
+| `SYNC_STOCK_RETENTION_DAYS`          | `30`                     | How long the stock of every sync is kept             |
+| `SYNC_STOCK_DAILY_RETENTION_DAYS`    | `365`                    | How long the daily totals of the stock are kept      |
+| `TIME_ZONE`                          | `UTC`                    | When a day begins and when it is night               |
 
 ## What the sandbox showed
 

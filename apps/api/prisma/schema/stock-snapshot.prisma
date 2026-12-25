@@ -1,6 +1,6 @@
 /// How much of a product was in a bin when a sync of the stock succeeded. Rows are only added, and removed
 /// when they are older than SYNC_STOCK_RETENTION_DAYS. There can be millions, so the key is a number and
-/// there is only one index.
+/// there is only one index. For whole days, use stock_daily_totals.
 model StockSnapshot {
   id              BigInt   @id @default(autoincrement())
   warehouseCode   String   @map("warehouse_code") @db.VarChar(4)

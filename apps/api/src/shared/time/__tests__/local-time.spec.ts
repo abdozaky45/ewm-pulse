@@ -1,5 +1,6 @@
 import {
   addDays,
+  daysBetween,
   findTimeZone,
   localTimeOf,
   startOfDay,
@@ -78,6 +79,41 @@ describe('startOfDay', () => {
       startOfDay(addDays(date, 1), timeZone).getTime() - startOfDay(date, timeZone).getTime();
 
     expect(length / HOUR).toBe(hours);
+  });
+});
+
+describe('daysBetween', () => {
+  it('has every day with a part in the range, whole, and without a gap', () => {
+    const from = new Date('2026-03-28T15:00:00Z');
+    const until = new Date('2026-03-30T08:00:00Z');
+
+    expect(daysBetween(from, until, 'Europe/Berlin')).toEqual([
+      {
+        date: '2026-03-28',
+        startsAt: new Date('2026-03-27T23:00:00Z'),
+        endsAt: new Date('2026-03-28T23:00:00Z'),
+      },
+      {
+        date: '2026-03-29',
+        startsAt: new Date('2026-03-28T23:00:00Z'),
+        endsAt: new Date('2026-03-29T22:00:00Z'),
+      },
+      {
+        date: '2026-03-30',
+        startsAt: new Date('2026-03-29T22:00:00Z'),
+        endsAt: new Date('2026-03-30T22:00:00Z'),
+      },
+    ]);
+  });
+
+  it('leaves out the day that begins at the end of the range', () => {
+    const day = (date: string) => new Date(`${date}T00:00:00Z`);
+    const dates = (from: Date, until: Date) =>
+      daysBetween(from, until, 'UTC').map(({ date }) => date);
+
+    expect(dates(day('2026-03-18'), day('2026-03-20'))).toEqual(['2026-03-18', '2026-03-19']);
+    expect(dates(day('2026-03-18'), day('2026-03-18'))).toEqual([]);
+    expect(dates(day('2026-03-19'), day('2026-03-18'))).toEqual([]);
   });
 });
 
