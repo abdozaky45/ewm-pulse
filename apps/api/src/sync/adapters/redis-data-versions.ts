@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { RedisService } from '../../shared/redis/redis.service';
 import type { SyncEntity } from '../domain/sync-run';
@@ -11,6 +11,8 @@ const keyOf = (entity: SyncEntity) => `data-version:${entity}`;
 /** In Redis, so that every API notices what one of them has synced. */
 @Injectable()
 export class RedisDataVersions extends DataVersions {
+  private readonly logger = new Logger(RedisDataVersions.name);
+
   constructor(private readonly redis: RedisService) {
     super();
   }
@@ -28,7 +30,12 @@ export class RedisDataVersions extends DataVersions {
     if (this.redis.status !== 'ready') {
       return undefined;
     }
-    const versions = await this.redis.mget(entities.map(keyOf));
-    return versions.map((version) => version ?? '-').join();
+    try {
+      const versions = await this.redis.mget(entities.map(keyOf));
+      return versions.map((version) => version ?? '-').join();
+    } catch (error) {
+      this.logger.warn({ msg: 'Could not read the versions of the data', err: error });
+      return undefined;
+    }
   }
 }

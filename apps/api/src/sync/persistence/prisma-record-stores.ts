@@ -104,7 +104,8 @@ class PrismaPhysicalStockStore
       )
       SELECT
         stock.warehouse_code, days.day, coalesce(stock.storage_type_code, ''), stock.product_code,
-        stock.unit, sum(stock.quantity), count(DISTINCT stock.bin_code)
+        stock.unit, sum(stock.quantity),
+        count(DISTINCT stock.bin_code) FILTER (WHERE stock.quantity > 0)
       FROM unnest(${dates}::date[], ${starts}::timestamptz[], ${ends}::timestamptz[])
         AS days (day, starts_at, ends_at)
       CROSS JOIN LATERAL (
