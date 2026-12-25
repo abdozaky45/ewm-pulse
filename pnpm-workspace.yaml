@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - demo
   - e2e
 
 # Fail the install, instead of only warning, when Node does not match "engines".

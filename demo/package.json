@@ -1,0 +1,23 @@
+{
+  "name": "@ewm-pulse/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Starts the whole application with invented data, in a database of its own.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ewm-pulse/sap-mock": "workspace:*",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@ewm-pulse/config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "typescript": "~6.0.3"
+  }
+}
