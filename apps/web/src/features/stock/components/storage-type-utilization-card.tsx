@@ -47,5 +47,9 @@ function rowsOf(
         detail: t('utilization.binsOf', { occupied: occupiedBins, total: totalBins }),
       };
     })
-    .toSorted((a, b) => (b.percent ?? -1) - (a.percent ?? -1) || a.key.localeCompare(b.key));
+    .toSorted(
+      // Not by percentage: a goods receipt area has a single bin, so it is always full or empty, and says little.
+      (a, b) =>
+        b.occupiedBins - a.occupiedBins || b.totalBins - a.totalBins || a.key.localeCompare(b.key),
+    );
 }

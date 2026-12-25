@@ -79,19 +79,23 @@ it('has no percentage without bins', () => {
   expect(cardNamed('Bins in use').getByText('–')).toBeInTheDocument();
 });
 
-it('puts the fullest storage type first, and names the warehouse of each', async () => {
-  answer(loaded(DATA));
+it('puts the areas with the most stock first, however full, and names the warehouse of each', async () => {
+  const receiving = { storageTypeCode: '9010', totalBins: 1, occupiedBins: 1, percent: 100 };
+  const byStorageType = [{ warehouseCode: 'WH01', ...receiving }, ...DATA.byStorageType];
+  answer(loaded({ ...DATA, byStorageType }));
   renderAt(<StorageTypeUtilizationCard warehouseCode={undefined} />);
 
   expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
     'WH02 · BULK98.8%405 of 410',
     'WH01 · BULK25%200 of 800',
+    'WH01 · 9010100%1 of 1',
     'WH01 · DOCK–0 of 0',
   ]);
   expect(await readTable('Bin utilization by storage type')).toEqual([
     ['Storage type', 'Occupied', 'Bins', 'Utilization'],
     ['WH02 · BULK', '405', '410', '98.8%'],
     ['WH01 · BULK', '200', '800', '25%'],
+    ['WH01 · 9010', '1', '1', '100%'],
     ['WH01 · DOCK', '0', '0', '–'],
   ]);
 });

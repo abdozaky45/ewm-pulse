@@ -19,7 +19,8 @@ export const stock = {
   'stockTrend.stock': 'Stock',
 
   'utilization.title': 'Bin utilization by storage type',
-  'utilization.description': 'Right now, the fullest first. It counts bins, not the space in them.',
+  'utilization.description':
+    'Right now, the areas with the most occupied bins first. It counts bins, not the space in them.',
   'utilization.empty': 'No storage bins have been synced yet.',
   'utilization.storageType': 'Storage type',
   'utilization.occupied': 'Occupied',
