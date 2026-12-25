@@ -27,3 +27,18 @@ allowBuilds:
 overrides:
   # Declares only TypeScript 5 as its peer. Its output is type-checked here with 6.
   openapi-typescript>typescript:peer: ^5.0.0 || ^6.0.0
+
+  # The overrides below replace versions with known vulnerabilities, all used only by development tools.
+  # To see whether one can go, remove it, then run `pnpm install` and `pnpm audit`.
+
+  # Prisma 7 pins an old version of both. Remove these two with Prisma 8, which no longer uses effect and
+  # brings a fixed mysql2.
+  '@prisma/config>effect': ^3.22.1
+  prisma>mysql2: ^3.25.0
+  # Used by Jest 30 (10 and 13) and the CLI of NestJS 11 (13). Neither line has a fixed version. Each
+  # override stops matching once nothing asks for that major version. Remove it then.
+  glob@10: ^14.0.6
+  glob@13: ^14.0.6
+  # Used by the coverage of Jest 30. Remove it when test-exclude asks for minimatch 11 itself. Version 8
+  # does not yet.
+  test-exclude>minimatch: ^11.0.8
