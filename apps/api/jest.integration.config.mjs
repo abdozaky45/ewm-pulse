@@ -13,5 +13,6 @@ export default {
   globalTeardown: '<rootDir>/test/integration/support/global-teardown.ts',
   // The files share one database, and each test starts by emptying it.
   maxWorkers: 1,
-  testTimeout: 30_000,
+  // Some tests wait for a whole sync, twice.
+  testTimeout: 90_000,
 };

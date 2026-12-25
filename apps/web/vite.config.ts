@@ -34,6 +34,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
     restoreMocks: true,
+    // A whole page with coverage takes a second alone, and several on a busy computer such as that of the CI.
+    testTimeout: 30_000,
     coverage: {
       include: ['src/**'],
       exclude: ['src/test/**'],
