@@ -23,8 +23,8 @@ step.
 The pictures in the README come from a script, so that they can be taken again after a change:
 
 ```sh
-pnpm demo                         # in another terminal; wait two minutes, until the mock has caught up
-pnpm --filter e2e screenshots     # writes docs/screenshots/
+pnpm demo                       # in another terminal; wait until it says that the warehouses have caught up
+pnpm --filter e2e screenshots   # writes docs/screenshots/
 ```
 
 Shortly after midnight, a day has not much to show. Then start the demo in another time zone, such as
