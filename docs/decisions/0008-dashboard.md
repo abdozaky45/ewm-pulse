@@ -25,6 +25,8 @@ they see. The project also needs a way to show itself to people who have neither
 - **One card for everything.** `DataCard` handles loading, empty, error and stale, and says how recent the data is.
   Charts, tables and tiles are built on the same rules, so no page can forget one of them. A card without data
   explains why, because "no open tasks" is good news and not a fault.
+- **Before the first sync is complete, a card shows no numbers** and says why. Everything is zero then, and "no open
+  tasks: everything is done" would be good news that nobody has checked.
 - **An error replaces the numbers** of its card, also when there are older ones. A number that may be wrong looks just
   like a right one. The other cards go on.
 - **Every chart is also a table,** made from the same rows. Its drawing has a label with its kind, its size and its

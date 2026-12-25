@@ -320,7 +320,7 @@ These apply from the phase in which the relevant code first appears.
 | Every KPI says how recent its data is                                          | 7     |
 | Every KPI has a test with exact numbers that were calculated by hand           | 7     |
 | What a page shows can be shared as a link                                      | 8     |
-| Every card handles loading, empty, error and stale, and tests prove it         | 8     |
+| Every card handles loading, empty, error, stale and "not synced yet"           | 8     |
 | Every chart can be read as a table                                             | 8     |
 | Numbers and dates are formatted in one place, in the time zone of the data     | 8     |
 

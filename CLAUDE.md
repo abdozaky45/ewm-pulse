@@ -82,11 +82,12 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
   and `shared` never imports a feature.
 - Requests go through `shared/api/client`, in one TanStack Query hook per endpoint. Their types come from
   `@ewm-pulse/contracts`, never written by hand.
-- A failed query is shown inline, a failed mutation as a toast by `app/providers/query-client.ts` only.
+- A failed query is shown inline, a failed mutation as a toast by `app/providers/query-client.ts` only,
+  unless a form shows the whole error at its fields.
 - Colours come from `app/styles/tokens.css`, charts from `shared/charts`, and forms from `shared/ui/form` (zod).
 - No Redux and no global client store. Server state lives in TanStack Query, and what the user looks at in the
   address: `useFilters` for the warehouse and the range, `useSearchParam` for a choice on one page.
-- Every card is a `DataCard`, a chart card or a `KpiTile`, which handle loading, empty, error and stale.
+- Every card is a `DataCard`, a chart card or a `KpiTile`, which handle all of its states, from loading to stale.
 - Write numbers and dates only with `shared/lib/format`, in the `timeZone` of the answer.
 
 ## SAP rules

@@ -43,7 +43,7 @@ A card takes the filters as props and calls the hook itself. The page reads the 
 | A table, or anything else | `DataCard` from `@/shared/ui/data-card`, as `CycleTimeTableCard` |
 
 Pass the result of the hook as `query`, as it is. The card then handles loading, errors with "Try again",
-"As of …" and the "Stale" badge. What is left for you:
+"As of …", the "Stale" badge, and data that has not been synced yet. What is left for you:
 
 - **Empty.** Say in `emptyMessage` why there is nothing, in plain words: "No open tasks right now:
   everything is done." For a period, use `describeRange(range)`: "No task was confirmed today."
