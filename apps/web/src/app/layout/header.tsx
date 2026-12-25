@@ -28,7 +28,8 @@ export function Header() {
         className="focus-visible:ring-ring flex min-w-0 shrink-0 items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-2 lg:w-56"
       >
         <ActivityIcon aria-hidden className="text-primary size-5 shrink-0" />
-        <span className="truncate">ewm-pulse</span>
+        {/* A phone has no room for it. The menu has the name, too. */}
+        <span className="sr-only sm:not-sr-only sm:truncate">ewm-pulse</span>
       </Link>
       {page && (
         <div className="order-last w-full min-w-0 md:order-none md:w-auto">

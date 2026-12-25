@@ -50,12 +50,13 @@ export function RankedBarsCard<T extends FreshData, Row extends RankedBar>({
                   />
                 </span>
                 <span className="text-end whitespace-nowrap tabular-nums">
-                  <span className="font-medium">
+                  {/* Each on its own. Otherwise the numbers of both would be mixed up from right to left. */}
+                  <bdi className="font-medium">
                     {percent === null ? '–' : formatPercent(percent)}
-                  </span>
-                  <span className="text-muted-foreground ms-2 hidden text-xs sm:inline">
+                  </bdi>
+                  <bdi className="text-muted-foreground ms-2 hidden text-xs sm:inline">
                     {detail}
-                  </span>
+                  </bdi>
                 </span>
               </li>
             ))}

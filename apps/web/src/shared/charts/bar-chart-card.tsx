@@ -27,7 +27,7 @@ import {
 } from './chart-frame';
 import { ChartLegend } from './chart-legend';
 import { AMOUNT } from './chart-measure';
-import { type ChartSeries, LIGHTER, seriesColor, valueOf } from './chart-series';
+import { type ChartSeries, lighter, seriesColor, valueOf } from './chart-series';
 import { ChartTooltip } from './chart-tooltip';
 import { Plot } from './plot';
 
@@ -73,7 +73,7 @@ export function BarChartCard<T extends FreshData, Row extends object>({
     >
       {(rows, { timeZone }) => (
         <>
-          <ChartLegend series={series} lighter={unfinished?.label} />
+          <ChartLegend series={series} lighterLabel={unfinished?.label} />
           <Plot>
             <BarChart
               responsive
@@ -141,11 +141,11 @@ function barShape<Row>({ above, isLighter }: BarOptions<Row>) {
     const gap = isTop || height <= GAP ? 0 : GAP;
     return (
       <Rectangle
-        {...{ x, width, fill }}
+        {...{ x, width }}
+        fill={isLighter(row) && fill ? lighter(fill) : fill}
         y={y + gap}
         height={height - gap}
         radius={isTop ? BAR_RADIUS : 0}
-        fillOpacity={isLighter(row) ? LIGHTER : 1}
       />
     );
   };

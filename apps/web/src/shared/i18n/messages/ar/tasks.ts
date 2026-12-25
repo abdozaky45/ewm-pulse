@@ -25,7 +25,7 @@ export const tasks = {
 
   'aging.title': 'المهام المفتوحة حسب العمر',
   'aging.description': 'في هذه اللحظة، حسب الوقت المنقضي منذ إنشائها.',
-  'aging.oldest': 'أُنشئت أقدمها في {time}.',
+  'aging.oldest': 'أقدمها بتاريخ {time}.',
   'aging.empty': 'لا توجد مهام مفتوحة في هذه اللحظة: أُنجز كل شيء.',
   'aging.age': 'العمر',
 

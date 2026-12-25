@@ -22,8 +22,10 @@ export interface ChartSeries<Row> {
 
 const COLOR_COUNT = 8;
 
-/** The opacity of what is not finished yet. Still easy to see on both backgrounds, and not like the others. */
-export const LIGHTER = 0.4;
+/** For what is not finished yet. Mixed with the card instead of transparent, or the grid would shine through. */
+export function lighter(color: string): string {
+  return `color-mix(in oklab, ${color} 40%, var(--card))`;
+}
 
 /** The colour comes from the theme. After the eighth it stays grey, because repeating would mislead. */
 export function seriesColor(series: Pick<ChartSeries<never>, 'color'>, index: number): string {

@@ -1,5 +1,5 @@
 export const cards = {
-  'card.asOf': 'البيانات حتى {time}',
+  'card.asOf': 'حتى {time}',
   'card.stale': 'بيانات قديمة',
   'card.staleHint': 'مضى على آخر مزامنة وقت أطول من اللازم. تجد السبب في صفحة المزامنة.',
   'card.neverSynced': 'لم تتم المزامنة بعد',

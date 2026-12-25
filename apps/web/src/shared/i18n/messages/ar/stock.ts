@@ -5,7 +5,7 @@ export const stock = {
   'stock.unitHint': 'لا يمكن جمع وحدات مختلفة.',
 
   'stock.binsInUse': 'نسبة إشغال الخانات',
-  'stock.binsWithStock': 'الخانات التي بها مخزون: {occupied} من {total}',
+  'stock.binsWithStock': 'المشغولة: {occupied} من {total}',
   'stock.total': 'إجمالي المخزون',
   'stock.inUnitNow': 'بوحدة {unit}، في هذه اللحظة',
   'stock.none': 'لا يوجد مخزون في هذه اللحظة',

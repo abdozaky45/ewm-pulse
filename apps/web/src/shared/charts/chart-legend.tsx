@@ -1,15 +1,15 @@
 import { t } from '@/shared/i18n';
 
-import { type ChartSeries, LIGHTER, seriesColor } from './chart-series';
+import { type ChartSeries, lighter, seriesColor } from './chart-series';
 
 interface ChartLegendProps<Row> {
   series: readonly ChartSeries<Row>[];
   /** What a lighter colour means, when there is one in the chart. */
-  lighter?: string | undefined;
+  lighterLabel?: string | undefined;
 }
 
 /** Names the series. A single one needs no legend: the title of the card names it. */
-export function ChartLegend<Row>({ series, lighter }: ChartLegendProps<Row>) {
+export function ChartLegend<Row>({ series, lighterLabel }: ChartLegendProps<Row>) {
   const items = [
     ...(series.length < 2
       ? []
@@ -18,13 +18,13 @@ export function ChartLegend<Row>({ series, lighter }: ChartLegendProps<Row>) {
           label: item.label,
           style: { background: seriesColor(item, index) },
         }))),
-    ...(lighter === undefined
+    ...(lighterLabel === undefined
       ? []
       : [
           {
             key: 'lighter',
-            label: lighter,
-            style: { background: 'var(--muted-foreground)', opacity: LIGHTER },
+            label: lighterLabel,
+            style: { background: lighter('var(--muted-foreground)') },
           },
         ]),
   ];

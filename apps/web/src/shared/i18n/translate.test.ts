@@ -57,7 +57,7 @@ describe('t', () => {
 
     document.documentElement.lang = 'ar';
 
-    expect(t('card.asOf', { time: '11:15 UTC' })).toBe('البيانات حتى 11:15 UTC');
+    expect(t('card.asOf', { time: '11:15 UTC' })).toBe('حتى 11:15 UTC');
   });
 
   it('writes numbers with the digits that both languages share', () => {
