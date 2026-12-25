@@ -1,9 +1,9 @@
 # Architecture
 
 ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. This document describes
-the agreed target. The API copies SAP EWM data into its database in the background, and the web app shows how
-that is going. KPIs and the dashboard do not exist yet. The [roadmap](../README.md#roadmap) shows which phase
-delivers each part.
+the agreed target. The API copies SAP EWM data into its database in the background and calculates KPIs from it. The
+web app shows how the sync is going; the dashboard does not exist yet. The [roadmap](../README.md#roadmap) shows
+which phase delivers each part.
 
 ## Overview
 
@@ -14,7 +14,7 @@ delivers each part.
         ▼
 ┌─ apps/api ──────────────────────────────────────────────────────┐
 │                                                                 │
-│   adapter ───► sync ───► db ───► kpi ───► REST                  │
+│   adapter ───► sync ───► db ───► kpis ──► REST                  │
 │   SapEwmPort   BullMQ    Postgres                               │
 │                                                                 │
 └────────────────────────────────────────────────────┬────────────┘
@@ -58,13 +58,14 @@ Create a folder only when it has a file to hold. `apps/api/src/health` is the re
 `apps/api/src/ewm/adapters` does.
 
 `src/shared` holds what every feature builds on: configuration, database, Redis, logging, errors, HTTP
-behaviour and OpenAPI. It knows nothing about any feature.
+behaviour, OpenAPI, and days and hours in a time zone. It knows nothing about any feature.
 
 ### Dependency rules
 
-- `domain` imports nothing from the framework, Prisma or the other layers.
-- `application` depends on `domain`, `ports` and, from `shared`, errors, `TransactionRunner`, `Clock` and
-  `AppConfig`. It never imports `persistence`, `adapters` or `controller`.
+- `domain` imports nothing from the framework, Prisma or the other layers. From `shared`, it may use what is plain
+  TypeScript, too: errors and `shared/time`.
+- `application` depends on `domain`, `ports` and, from `shared`, errors, `shared/time`, `TransactionRunner`, `Clock`
+  and `AppConfig`. It never imports `persistence`, `adapters` or `controller`.
 - `persistence` and `adapters` implement `ports`. Only the feature's module connects the two.
 - A feature imports another feature only from its `index.ts`, never from the files inside it.
 - `shared` never imports from a feature.
@@ -220,6 +221,39 @@ the dashboard keeps working on the last synced data and shows how old it is.
 One route is an exception: `GET /api/v1/sap/status` asks SAP whether it answers, because that is its
 subject. It does so at most every ten seconds, and answers 200 when SAP is down.
 
+## KPIs
+
+`apps/api/src/kpis` turns the copy into numbers. It reads only PostgreSQL, and knows neither SAP nor the port.
+
+```
+GET /api/v1/kpis/… ──► a use case per KPI ──► KpiAnswers ──► cache in Redis
+                              │                    │
+                              ▼                    ▼
+                  TaskFigures, StorageFigures,   DataVersions, GetFreshnessUseCase
+                  DeliveryFigures ──► SQL        from src/sync
+```
+
+- **[kpis.md](kpis.md) defines every number:** its formula, its source, and what it can't tell. The code follows it.
+- **PostgreSQL adds up,** in typed queries behind ports. No table is ever loaded into Node.
+- **`KpiAnswers` does what all KPIs have in common:** it checks the range and the warehouse, asks the cache, and adds
+  `asOf` and `stale`, by the same rule as the Sync page.
+- **A sync ends the cache.** After every run, `src/sync` gives that kind of data a new version, which is part of the key
+  of every answer made from it. After `KPI_CACHE_SECONDS`, an answer ends in any case.
+- **Days and hours are those of a time zone:** `TIME_ZONE`, or what the request asks for. `shared/time` knows how
+  long they are when the clocks change.
+
+| Route                              | Answers                                                             |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| `GET /api/v1/kpis/overview`        | How is the warehouse doing right now?                               |
+| `GET /api/v1/kpis/throughput`      | How much work gets done, and when?                                  |
+| `GET /api/v1/kpis/task-aging`      | Is work lying around, and for how long?                             |
+| `GET /api/v1/kpis/cycle-time`      | How long does it take from the need for a movement until it's done? |
+| `GET /api/v1/kpis/bin-utilization` | How full is the warehouse?                                          |
+| `GET /api/v1/kpis/stock`           | What do we have, where is it, and is it getting more or less?       |
+| `GET /api/v1/kpis/deliveries`      | What still has to come in or go out, and what is late?              |
+
+[Decision 7](decisions/0007-kpis.md) gives the reasons, and how fast they are.
+
 ## Engineering rules
 
 These apply from the phase in which the relevant code first appears.
@@ -252,8 +286,12 @@ These apply from the phase in which the relevant code first appears.
 | A watermark moves only together with the success of its run                    | 6     |
 | Only a sync that has read everything may mark a record as deleted              | 6     |
 | Time comes from `Clock` where a rule depends on it, so that tests can set it   | 6     |
+| A KPI is defined in `docs/kpis.md` before it is coded                          | 7     |
+| KPIs read only PostgreSQL, and add up in SQL                                   | 7     |
+| Every KPI says how recent its data is                                          | 7     |
+| Every KPI has a test with exact numbers that were calculated by hand           | 7     |
 
-The rules of phases 2 to 6 are in place. Two more apply everywhere: source files stay under 400 lines of
+The rules of phases 2 to 7 are in place. Two more apply everywhere: source files stay under 400 lines of
 code, which ESLint enforces, and a dependency is added only in the change that first uses it.
 
 ## Tests

@@ -10,8 +10,8 @@ This is a learning-focused project built to professional standards. It runs on s
 default, so you don't need access to an SAP system.
 
 > **Status:** The API copies warehouses, bins, tasks, stock and deliveries from SAP's sandbox or from a mock into
-> its database, and the Sync page shows how that is going. Phase 7, the KPIs, is in progress. The dashboard comes
-> after that.
+> its database, and the Sync page shows how that is going. Phase 7 is in progress: the API answers with
+> [KPIs](docs/kpis.md), such as throughput and bin utilization. The dashboard that shows them comes after that.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -20,7 +20,7 @@ default, so you don't need access to an SAP system.
 ## Architecture
 
 ```
-SAP EWM ──► apps/api (adapter → sync → db → kpi → REST) ──► apps/web
+SAP EWM ──► apps/api (adapter → sync → db → kpis → REST) ──► apps/web
 ```
 
 - **SAP sits behind a port.** One OData adapter reads any SAP system. By default that is
@@ -77,6 +77,8 @@ Business routes are served under `/api/v1`:
 | `GET /api/v1/sync/status`   | How recent the copy of the data is, for each kind |
 | `GET /api/v1/sync/runs`     | What the sync has done, with filters and pages    |
 | `POST /api/v1/sync/trigger` | Sync now; off in production by default            |
+| `GET /api/v1/kpis/overview` | How the warehouse is doing right now              |
+| `GET /api/v1/kpis/…`        | Six more KPIs, defined in [kpis.md](docs/kpis.md) |
 
 The defaults in `.env.example` match `docker-compose.yml`, so you don't need to change anything.
 PostgreSQL is published on port **5433** instead of the usual 5432, so that it doesn't clash with a
@@ -84,13 +86,15 @@ PostgreSQL installed on your machine.
 
 `docker compose down` stops the services and keeps their data; add `--volumes` to delete it.
 
-## Settings of the sync
+## Settings of the sync and the KPIs
 
 The sync starts with the API. How often it runs, how much it reads again and how long the history of the stock is
 kept can be set in `.env`; [`.env.example`](.env.example) explains each setting. `SYNC_ENABLED=false` turns it off.
 
 Set `TIME_ZONE` to the one of your warehouses. It says when a day begins, for everything that is counted per day, and
 when it is night. On Sunday at 2:00, orders, tasks and deliveries are read in full, to notice what SAP has deleted.
+
+Answers for KPIs are kept in Redis until the next sync of their data, but not longer than `KPI_CACHE_SECONDS`.
 
 There is no sign-in yet, so in production nobody can start a sync over the API unless
 `SYNC_MANUAL_TRIGGER_ENABLED=true`.
