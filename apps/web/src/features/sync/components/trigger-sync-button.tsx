@@ -2,6 +2,7 @@ import { RefreshCwIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { useEffect } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 
 import { useTriggerSync } from '../api/use-trigger-sync';
@@ -23,7 +24,7 @@ export function TriggerSyncButton() {
   return (
     <div className="flex items-center gap-3">
       <p role="status" className="text-muted-foreground text-sm">
-        {data && (data.queued.length > 0 ? 'Started' : 'Already on its way')}
+        {data && t(data.queued.length > 0 ? 'syncNow.started' : 'syncNow.alreadyQueued')}
       </p>
       <Button
         size="sm"
@@ -36,7 +37,7 @@ export function TriggerSyncButton() {
           aria-hidden
           className={cn(isPending && 'animate-spin motion-reduce:animate-none')}
         />
-        Sync now
+        {t('syncNow.button')}
       </Button>
     </div>
   );

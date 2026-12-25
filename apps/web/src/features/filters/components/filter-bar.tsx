@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n';
+
 import { RangePicker } from './range-picker';
 import { WarehouseSelect } from './warehouse-select';
 
@@ -6,7 +8,7 @@ export function FilterBar() {
   return (
     <div
       role="group"
-      aria-label="Filters"
+      aria-label={t('filters.label')}
       className="flex flex-wrap items-center gap-2 md:flex-nowrap"
     >
       <WarehouseSelect />

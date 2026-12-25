@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n';
+
 import { formatPercent } from '../lib/format';
 import type { FreshData } from '../ui/freshness';
 import { ChartCard, type ChartCardProps } from './chart-card';
@@ -34,7 +36,7 @@ export function RankedBarsCard<T extends FreshData, Row extends RankedBar>({
           // Somebody without a mouse needs the focus on it to scroll.
           tabIndex={0}
           role="region"
-          aria-label={`${card.title}, scrollable`}
+          aria-label={t('card.scrollable', { title: card.title })}
           className="focus-visible:ring-ring max-h-96 overflow-y-auto rounded-md outline-none focus-visible:ring-2"
         >
           <ul className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 pr-3 text-sm">

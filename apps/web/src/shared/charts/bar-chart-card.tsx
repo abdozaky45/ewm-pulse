@@ -79,7 +79,7 @@ export function BarChartCard<T extends FreshData, Row extends object>({
             data={rows}
             barGap={GAP}
             aria-label={describeChart(
-              { title: card.title, kind: stacked ? 'stacked bar chart' : 'bar chart' },
+              { title: card.title, kind: stacked ? 'stackedBar' : 'bar' },
               rows,
               (row) => xTexts(timeZone).alone(String(row[xKey])),
             )}

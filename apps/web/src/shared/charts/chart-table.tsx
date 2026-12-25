@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 
+import { t } from '@/shared/i18n';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
 export interface ChartColumn<Row> {
@@ -24,7 +25,7 @@ export function ChartTable<Row>({ label, columns, rows }: ChartTableProps<Row>) 
         // Somebody without a mouse needs the focus on it to scroll.
         tabIndex: 0,
         role: 'region',
-        'aria-label': `${label}, scrollable`,
+        'aria-label': t('card.scrollable', { title: label }),
         className:
           'max-h-72 overflow-y-auto outline-none focus-visible:ring-ring focus-visible:ring-2 rounded-md',
       }}

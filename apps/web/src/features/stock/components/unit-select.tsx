@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import type { Filters } from '@/features/filters';
+import { t } from '@/shared/i18n';
 import { Label } from '@/shared/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select';
 
@@ -22,7 +23,7 @@ export function UnitSelect({ unit, onChange, ...filters }: UnitSelectProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Label htmlFor={id}>Unit</Label>
+      <Label htmlFor={id}>{t('stock.unit')}</Label>
       <NativeSelect
         id={id}
         size="sm"
@@ -37,7 +38,7 @@ export function UnitSelect({ unit, onChange, ...filters }: UnitSelectProps) {
           </NativeSelectOption>
         ))}
       </NativeSelect>
-      <p className="text-muted-foreground text-sm">Different units can’t be added up.</p>
+      <p className="text-muted-foreground text-sm">{t('stock.unitHint')}</p>
     </div>
   );
 }

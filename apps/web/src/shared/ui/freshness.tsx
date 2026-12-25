@@ -1,5 +1,7 @@
 import { ClockAlertIcon } from 'lucide-react';
 
+import { t } from '@/shared/i18n';
+
 import { formatDateTime, formatDateTimeWithSeconds } from '../lib/format';
 import { Badge } from './badge';
 
@@ -21,18 +23,18 @@ export function Freshness({ asOf, stale, timeZone }: FreshData) {
   return (
     <div className="text-muted-foreground flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       {asOf === null ? (
-        <span>Not synced yet</span>
+        <span>{t('card.neverSynced')}</span>
       ) : (
         <time dateTime={asOf} title={formatDateTimeWithSeconds(asOf, timeZone)}>
-          As of {formatDateTime(asOf, timeZone)}
+          {t('card.asOf', { time: formatDateTime(asOf, timeZone) })}
         </time>
       )}
       {stale && (
         <Badge
           icon={ClockAlertIcon}
           iconClassName="text-warning"
-          label="Stale"
-          title="The last sync is longer ago than it should be. The Sync page says why."
+          label={t('card.stale')}
+          title={t('card.staleHint')}
         />
       )}
     </div>

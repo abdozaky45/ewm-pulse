@@ -1,35 +1,45 @@
 import type { Filters } from '@/features/filters';
 import { KpiTile } from '@/shared/charts/kpi-tile';
+import { t } from '@/shared/i18n';
 
 import { useDeliveries } from '../api/use-deliveries';
-import { DIRECTIONS } from '../lib/directions';
 
 const TEXTS = {
-  inbound: { open: 'To be put away', overdue: 'Should be here already' },
-  outbound: { open: 'To be sent', overdue: 'Should have left already' },
+  inbound: {
+    open: 'deliveries.openInbound',
+    openNote: 'deliveries.toPutAway',
+    overdue: 'deliveries.overdueInbound',
+    overdueNote: 'deliveries.shouldBeHere',
+  },
+  outbound: {
+    open: 'deliveries.openOutbound',
+    openNote: 'deliveries.toSend',
+    overdue: 'deliveries.overdueOutbound',
+    overdueNote: 'deliveries.shouldHaveLeft',
+  },
 } as const;
 
 /** How many are open, and how many of these are late. */
 export function OpenDeliveriesTiles({ warehouseCode }: Pick<Filters, 'warehouseCode'>) {
   const deliveries = useDeliveries({ warehouseCode });
 
-  return DIRECTIONS.flatMap(({ key }) => [
+  return (['inbound', 'outbound'] as const).flatMap((key) => [
     <KpiTile
       key={`${key} open`}
-      label={`Open ${key} deliveries`}
+      label={t(TEXTS[key].open)}
       query={deliveries}
       value={(data) => data[key].open}
-      note={() => ({ text: TEXTS[key].open })}
+      note={() => ({ text: t(TEXTS[key].openNote) })}
     />,
     <KpiTile
       key={`${key} overdue`}
-      label={`Overdue ${key} deliveries`}
+      label={t(TEXTS[key].overdue)}
       query={deliveries}
       value={(data) => data[key].overdue}
       note={(data) =>
         data[key].overdue > 0
-          ? { text: TEXTS[key].overdue, isWarning: true }
-          : { text: 'Nothing is late' }
+          ? { text: t(TEXTS[key].overdueNote), isWarning: true }
+          : { text: t('deliveries.nothingLate') }
       }
     />,
   ]);

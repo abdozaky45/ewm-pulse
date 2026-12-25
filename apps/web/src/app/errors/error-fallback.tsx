@@ -1,5 +1,6 @@
 import type { FallbackProps } from 'react-error-boundary';
 
+import { t } from '@/shared/i18n';
 import { ErrorState } from '@/shared/ui/error-state';
 
 import { PageLoadError } from '../router/lazy-page';
@@ -13,18 +14,18 @@ export function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
     // The browser remembers a failed import, so rendering again would fail again.
     return (
       <ErrorState
-        title="This page could not be loaded"
-        message="Check your connection. If a new version was just released, reloading gets it."
-        action={{ label: 'Reload', onClick: reloadPage }}
+        title={t('loadFailed.title')}
+        message={t('loadFailed.message')}
+        action={{ label: t('loadFailed.reload'), onClick: reloadPage }}
       />
     );
   }
 
   return (
     <ErrorState
-      title="Something went wrong"
-      message="An unexpected error stopped this part of the app."
-      action={{ label: 'Try again', onClick: resetErrorBoundary }}
+      title={t('crash.title')}
+      message={t('crash.message')}
+      action={{ label: t('error.tryAgain'), onClick: resetErrorBoundary }}
     />
   );
 }

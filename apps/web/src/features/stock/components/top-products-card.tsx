@@ -1,4 +1,5 @@
 import type { Filters } from '@/features/filters';
+import { t } from '@/shared/i18n';
 import { formatNumber } from '@/shared/lib/format';
 import { DataCard } from '@/shared/ui/data-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
@@ -17,21 +18,21 @@ export function TopProductsCard({ unit, ...filters }: TopProductsCardProps) {
 
   return (
     <DataCard
-      title="Top products"
+      title={t('products.title')}
       description={
-        shownUnit ? `Right now, by quantity in ${shownUnit}.` : 'Right now, by quantity.'
+        shownUnit ? t('products.descriptionInUnit', { unit: shownUnit }) : t('products.description')
       }
-      emptyMessage="There is no stock right now."
+      emptyMessage={t('products.empty')}
       query={stock}
       isEmpty={(data) => !stockIn(data, unit)?.topProducts.length}
     >
       {(data) => (
-        <Table aria-label="Top products">
+        <Table aria-label={t('products.title')}>
           <TableHeader>
             <TableRow>
-              <TableHead>Product</TableHead>
-              <TableHead className="text-right">Quantity</TableHead>
-              <TableHead className="text-right">Bins</TableHead>
+              <TableHead>{t('products.product')}</TableHead>
+              <TableHead className="text-right">{t('products.quantity')}</TableHead>
+              <TableHead className="text-right">{t('products.bins')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

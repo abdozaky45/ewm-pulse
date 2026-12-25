@@ -48,7 +48,7 @@ it('shows a failed mutation in exactly one toast, with its request ID', async ()
 
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-  expect(await screen.findAllByText('That bin is taken.')).toHaveLength(1);
+  expect(await screen.findAllByText('This conflicts with the current state.')).toHaveLength(1);
   expect(screen.getByText('Request ID: request-1')).toBeInTheDocument();
   expect(request).toHaveBeenCalledTimes(1);
 });

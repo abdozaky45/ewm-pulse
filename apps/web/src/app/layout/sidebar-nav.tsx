@@ -2,6 +2,7 @@ import { cn } from 'cn';
 import { NavLink } from 'react-router';
 
 import { useFilterSearch } from '@/features/filters';
+import { t } from '@/shared/i18n';
 
 import { pages } from '../router/pages';
 
@@ -9,9 +10,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const search = useFilterSearch();
 
   return (
-    <nav aria-label="Main">
+    <nav aria-label={t('app.navigation')}>
       <ul className="space-y-1">
-        {pages.map(({ path, label, icon: Icon }) => (
+        {pages.map(({ path, title, icon: Icon }) => (
           <li key={path}>
             <NavLink
               to={{ pathname: path, search }}
@@ -25,7 +26,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               }
             >
               <Icon aria-hidden className="size-4 shrink-0" />
-              {label}
+              {t(title)}
             </NavLink>
           </li>
         ))}

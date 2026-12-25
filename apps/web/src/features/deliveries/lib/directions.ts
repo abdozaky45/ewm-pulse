@@ -1,17 +1,22 @@
 import type { Schemas } from '@ewm-pulse/contracts';
 
-type Deliveries = Pick<Schemas['DeliveriesDto'], 'inbound' | 'outbound'>;
+import type { ChartSeries } from '@/shared/charts/chart-series';
+import { t } from '@/shared/i18n';
 
-/** The same colours in every chart about deliveries. */
-export const DIRECTIONS = [
-  { key: 'inbound', label: 'Inbound', color: 1 },
-  { key: 'outbound', label: 'Outbound', color: 2 },
-] as const;
+type Deliveries = Pick<Schemas['DeliveriesDto'], 'inbound' | 'outbound'>;
 
 export interface DirectionRow {
   readonly group: string;
   readonly inbound: number;
   readonly outbound: number;
+}
+
+/** The same colours in every chart about deliveries. */
+export function directionSeries(): ChartSeries<DirectionRow>[] {
+  return [
+    { key: 'inbound', label: t('deliveries.inbound'), color: 1 },
+    { key: 'outbound', label: t('deliveries.outbound'), color: 2 },
+  ];
 }
 
 /** One group of deliveries, counted for both directions. */

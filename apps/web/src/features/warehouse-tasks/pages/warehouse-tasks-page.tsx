@@ -1,4 +1,5 @@
 import { useFilters } from '@/features/filters';
+import { t } from '@/shared/i18n';
 import { PageHeader } from '@/shared/ui/page-header';
 
 import { CycleTimeChartCard } from '../components/cycle-time-chart-card';
@@ -12,10 +13,7 @@ export function WarehouseTasksPage() {
 
   return (
     <>
-      <PageHeader
-        title="Warehouse Tasks"
-        description="How much work gets done, what is waiting, and how long it takes."
-      />
+      <PageHeader title={t('page.warehouseTasks')} description={t('tasks.description')} />
       <div className="grid gap-6 xl:grid-cols-2">
         <div className="min-w-0 xl:col-span-2">
           <FilteredThroughputCard {...filters} />

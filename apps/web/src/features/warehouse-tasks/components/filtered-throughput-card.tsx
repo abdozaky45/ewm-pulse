@@ -2,6 +2,7 @@ import type { Schemas } from '@ewm-pulse/contracts';
 
 import { type Filters, lengthOf, MAX_DAYS_HOURLY } from '@/features/filters';
 import { useSearchParam } from '@/shared/hooks/use-search-param';
+import { t } from '@/shared/i18n';
 import { SegmentedControl } from '@/shared/ui/segmented-control';
 
 import { ThroughputCard } from './throughput-card';
@@ -22,18 +23,14 @@ export function FilteredThroughputCard(filters: Filters) {
     <ThroughputCard
       {...filters}
       bucket={bucket}
-      hint={
-        isHourlyPossible
-          ? undefined
-          : `Hours are possible for up to ${String(MAX_DAYS_HOURLY)} days.`
-      }
+      hint={isHourlyPossible ? undefined : t('throughput.hoursLimit', { count: MAX_DAYS_HOURLY })}
       action={
         <SegmentedControl<BucketSize>
-          label="One bar per"
+          label={t('throughput.oneBarPer')}
           value={bucket}
           options={[
-            { value: 'hour', label: 'Hourly', isDisabled: !isHourlyPossible },
-            { value: 'day', label: 'Daily' },
+            { value: 'hour', label: t('throughput.hourly'), isDisabled: !isHourlyPossible },
+            { value: 'day', label: t('throughput.daily') },
           ]}
           onChange={setChosen}
         />

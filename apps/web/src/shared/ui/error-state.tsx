@@ -1,6 +1,8 @@
 import { cn } from 'cn';
 import { TriangleAlertIcon } from 'lucide-react';
 
+import { t } from '@/shared/i18n';
+
 import { Button } from './button';
 
 interface ErrorStateProps {
@@ -37,7 +39,7 @@ export function ErrorState({ title, message, requestId, action, isCompact }: Err
       <p className="text-muted-foreground max-w-prose">{message}</p>
       {requestId && (
         <p className="text-muted-foreground text-xs">
-          Request ID: <code className="select-all">{requestId}</code>
+          {t('error.requestId')} <code className="select-all">{requestId}</code>
         </p>
       )}
       {action && (

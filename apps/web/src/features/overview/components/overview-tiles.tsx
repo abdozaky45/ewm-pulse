@@ -2,7 +2,8 @@ import type { Schemas } from '@ewm-pulse/contracts';
 
 import { type Filters, labelOf, useFilterSearch } from '@/features/filters';
 import { type KpiNote, KpiTile } from '@/shared/charts/kpi-tile';
-import { formatNumber, formatPercent, zoneName } from '@/shared/lib/format';
+import { t } from '@/shared/i18n';
+import { formatPercent, zoneName } from '@/shared/lib/format';
 
 import { useOverview } from '../api/use-overview';
 
@@ -14,63 +15,69 @@ export function OverviewTiles(filters: Filters) {
   const deliveries = { query, to: { pathname: '/deliveries', search } };
 
   return (
-    <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label={t('card.keyFigures')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <KpiTile
         {...tasks}
-        label="Open tasks"
+        label={t('overview.openTasks')}
         value={({ openTasks }) => openTasks.total}
-        note={() => ({ text: 'Right now' })}
+        note={() => ({ text: t('overview.rightNow') })}
       />
       <KpiTile
         {...tasks}
-        label="Tasks confirmed today"
+        label={t('overview.confirmedToday')}
         value={({ tasksConfirmedToday }) => tasksConfirmedToday}
-        note={({ timeZone }) => ({ text: `Since midnight ${zoneName(timeZone)}` })}
+        note={({ timeZone }) => ({
+          text: t('overview.sinceMidnight', { zone: zoneName(timeZone) }),
+        })}
       />
       <KpiTile
         {...tasks}
-        label="Confirmed in 24 hours"
+        label={t('overview.confirmedIn24Hours')}
         value={({ throughput }) => throughput.last24Hours}
         trend={({ throughput }) => ({
           change: throughput.changePercent,
-          period: 'vs the day before',
+          period: t('overview.vsDayBefore'),
           goodWhen: 'up',
         })}
       />
       <KpiTile
         {...tasks}
-        label="Canceled tasks"
+        label={t('overview.canceledTasks')}
         value={({ canceledTasks }) => canceledTasks.percent}
         format={formatPercent}
         note={({ canceledTasks: { canceled, confirmed } }) => ({
-          text: `${formatNumber(canceled)} of ${formatNumber(canceled + confirmed)} · ${labelOf(filters.range)}`,
+          text: t('overview.canceledOf', {
+            canceled,
+            total: canceled + confirmed,
+            range: labelOf(filters.range),
+          }),
         })}
       />
       <KpiTile
         {...tasks}
-        label="Open warehouse orders"
+        label={t('overview.openOrders')}
         value={({ openWarehouseOrders }) => openWarehouseOrders.total}
         note={({ openWarehouseOrders }) => ({ text: describeOrders(openWarehouseOrders) })}
       />
       <KpiTile
         query={query}
         to={{ pathname: '/stock', search }}
-        label="Bins in use"
+        label={t('overview.binsInUse')}
         value={({ binUtilization }) => binUtilization.percent}
         format={formatPercent}
         note={({ binUtilization: { occupiedBins, totalBins } }) => ({
-          text: `${formatNumber(occupiedBins)} of ${formatNumber(totalBins)} bins`,
+          text: t('overview.binsOf', { occupied: occupiedBins, total: totalBins }),
         })}
       />
       <KpiTile
         {...deliveries}
-        label="Open inbound deliveries"
+        label={t('deliveries.openInbound')}
         value={({ openDeliveries }) => openDeliveries.inbound.open}
         note={({ openDeliveries }) => describeOverdue(openDeliveries.inbound)}
       />
       <KpiTile
         {...deliveries}
-        label="Open outbound deliveries"
+        label={t('deliveries.openOutbound')}
         value={({ openDeliveries }) => openDeliveries.outbound.open}
         note={({ openDeliveries }) => describeOverdue(openDeliveries.outbound)}
       />
@@ -79,15 +86,13 @@ export function OverviewTiles(filters: Filters) {
 }
 
 function describeOrders({ inProcess, unknown }: Schemas['OpenWarehouseOrdersDto']): string {
-  const parts = [`${formatNumber(inProcess)} in process`];
-  if (unknown > 0) {
-    parts.push(`${formatNumber(unknown)} with an unknown status`);
-  }
-  return parts.join(', ');
+  return unknown > 0
+    ? t('overview.ordersInProcessAndUnknown', { inProcess, unknown })
+    : t('overview.ordersInProcess', { inProcess });
 }
 
 function describeOverdue({ overdue }: Schemas['OpenDeliveriesSummaryDto']): KpiNote {
   return overdue > 0
-    ? { text: `${formatNumber(overdue)} overdue`, isWarning: true }
-    : { text: 'None is overdue' };
+    ? { text: t('overview.overdue', { count: overdue }), isWarning: true }
+    : { text: t('overview.noneOverdue') };
 }

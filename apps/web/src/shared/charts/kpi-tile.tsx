@@ -8,6 +8,7 @@ import {
 import { type ReactNode, useId } from 'react';
 import { Link, type To } from 'react-router';
 
+import { t } from '@/shared/i18n';
 import { Card, CardContent } from '@/shared/ui/card';
 import type { CardQuery } from '@/shared/ui/data-card';
 import { type FreshData, Freshness } from '@/shared/ui/freshness';
@@ -90,7 +91,7 @@ function Content<T extends FreshData>({
       // Above the link, which would take the click.
       <div className="relative z-1 pt-1">
         <QueryError
-          title="Could not load this number"
+          title={t('tile.failed')}
           error={error}
           isCompact
           onRetry={() => {
@@ -102,7 +103,7 @@ function Content<T extends FreshData>({
   }
   if (!data) {
     return (
-      <div role="status" aria-label={`Loading ${label}`} className="space-y-2">
+      <div role="status" aria-label={t('card.loading', { title: label })} className="space-y-2">
         <Skeleton className="h-9 w-24" />
         <Skeleton className="h-4 w-32" />
       </div>
@@ -131,7 +132,7 @@ function Content<T extends FreshData>({
 
 function Trend({ change, period, goodWhen }: KpiTrend) {
   if (change === null) {
-    return <p className="text-muted-foreground text-sm">Nothing to compare with</p>;
+    return <p className="text-muted-foreground text-sm">{t('tile.nothingToCompare')}</p>;
   }
   const direction = change === 0 ? 'flat' : change > 0 ? 'up' : 'down';
   const Icon = { up: ArrowUpRightIcon, down: ArrowDownRightIcon, flat: ArrowRightIcon }[direction];

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n';
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select';
 
 import { useWarehouses } from '../api/use-warehouses';
@@ -11,17 +12,17 @@ export function WarehouseSelect() {
   return (
     <NativeSelect
       size="sm"
-      aria-label="Warehouse"
+      aria-label={t('filters.warehouse')}
       value={warehouseCode ?? ''}
       onChange={({ target }) => {
         setWarehouseCode(target.value || undefined);
       }}
     >
-      <NativeSelectOption value="">All warehouses</NativeSelectOption>
+      <NativeSelectOption value="">{t('filters.allWarehouses')}</NativeSelectOption>
       {/* It can come from an old link, or the list has not loaded. It must be there, or "all" would seem to be on. */}
       {warehouseCode !== undefined && !isKnown && (
         <NativeSelectOption value={warehouseCode}>
-          {warehouses ? `${warehouseCode} (not found)` : warehouseCode}
+          {warehouses ? t('filters.warehouseNotFound', { code: warehouseCode }) : warehouseCode}
         </NativeSelectOption>
       )}
       {warehouses?.map(({ warehouseCode: code }) => (
@@ -29,9 +30,7 @@ export function WarehouseSelect() {
           {code}
         </NativeSelectOption>
       ))}
-      {isError && (
-        <NativeSelectOption disabled>The warehouses could not be loaded</NativeSelectOption>
-      )}
+      {isError && <NativeSelectOption disabled>{t('filters.warehousesFailed')}</NativeSelectOption>}
     </NativeSelect>
   );
 }

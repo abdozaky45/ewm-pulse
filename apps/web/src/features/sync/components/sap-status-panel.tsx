@@ -1,7 +1,9 @@
 import type { Schemas } from '@ewm-pulse/contracts';
 import { CircleCheckIcon, CircleXIcon } from 'lucide-react';
 
-import { formatNumber, formatTimeWithSeconds } from '@/shared/lib/format';
+import { explainCode } from '@/shared/api/describe-error';
+import { t } from '@/shared/i18n';
+import { formatDuration, formatTimeWithSeconds } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QueryError } from '@/shared/ui/query-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -11,19 +13,19 @@ import { useSapStatus } from '../api/use-sap-status';
 type SapStatus = Schemas['SapStatusDto'];
 
 /** An adapter without a name here is shown as it is. */
-const ADAPTERS: Readonly<Record<string, string>> = {
-  mock: 'Local mock',
-  sandbox: 'SAP sandbox',
-};
+const ADAPTERS: ReadonlyMap<string, 'sap.mock' | 'sap.sandbox'> = new Map([
+  ['mock', 'sap.mock'],
+  ['sandbox', 'sap.sandbox'],
+]);
 
 export function SapStatusPanel({ timeZone }: { timeZone: string }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>SAP connection</h2>
+          <h2>{t('sap.title')}</h2>
         </CardTitle>
-        <CardDescription>Where the warehouse data comes from.</CardDescription>
+        <CardDescription>{t('sap.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <PanelContent timeZone={timeZone} />
@@ -39,7 +41,7 @@ function PanelContent({ timeZone }: { timeZone: string }) {
   if (isError) {
     return (
       <QueryError
-        title="Could not check the SAP connection"
+        title={t('sap.failed')}
         error={error}
         onRetry={() => {
           void refetch();
@@ -49,7 +51,7 @@ function PanelContent({ timeZone }: { timeZone: string }) {
   }
   if (!data) {
     return (
-      <div role="status" aria-label="Checking the SAP connection" className="space-y-3">
+      <div role="status" aria-label={t('sap.checking')} className="space-y-3">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-24" />
       </div>
@@ -59,11 +61,12 @@ function PanelContent({ timeZone }: { timeZone: string }) {
 }
 
 function StatusReport({ status, timeZone }: { status: SapStatus; timeZone: string }) {
-  const { adapter, host, reachable, latencyMs, problem, checkedAt } = status;
+  const { adapter, host, reachable, latencyMs, problem, problemCode, checkedAt } = status;
+  const adapterName = ADAPTERS.get(adapter);
   const facts = [
-    ['System', ADAPTERS[adapter] ?? adapter],
-    ['Host', host],
-    ['Response time', latencyMs === null ? '–' : `${formatNumber(latencyMs)} ms`],
+    [t('sap.system'), adapterName ? t(adapterName) : adapter],
+    [t('sap.host'), host],
+    [t('sap.responseTime'), latencyMs === null ? '–' : formatDuration(latencyMs)],
   ];
 
   return (
@@ -75,9 +78,11 @@ function StatusReport({ status, timeZone }: { status: SapStatus; timeZone: strin
           ) : (
             <CircleXIcon aria-hidden className="text-critical size-5" />
           )}
-          {reachable ? 'Reachable' : 'Not reachable'}
+          {t(reachable ? 'sap.reachable' : 'sap.notReachable')}
         </p>
-        {problem !== null && <p className="text-muted-foreground">{problem}</p>}
+        {problem !== null && (
+          <p className="text-muted-foreground">{explainCode(problemCode, problem)}</p>
+        )}
       </div>
       <dl className="divide-y rounded-md border">
         {facts.map(([label, value]) => (
@@ -88,7 +93,7 @@ function StatusReport({ status, timeZone }: { status: SapStatus; timeZone: strin
         ))}
       </dl>
       <p className="text-muted-foreground text-xs">
-        Checked at {formatTimeWithSeconds(checkedAt, timeZone)}
+        {t('system.checkedAt', { time: formatTimeWithSeconds(checkedAt, timeZone) })}
       </p>
     </div>
   );

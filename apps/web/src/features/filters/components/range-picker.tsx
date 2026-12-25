@@ -2,12 +2,13 @@ import { cn } from 'cn';
 import { CalendarIcon, CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 import { useFilters } from '../hooks/use-filters';
-import { type DateRange, labelOf, PRESET_LABELS, RANGE_PRESETS } from '../lib/filter-params';
+import { type DateRange, labelOf, RANGE_PRESETS } from '../lib/filter-params';
 
 /** Loaded later, because it asks the sync feature for the time zone, which would then be in the first chunk. */
 const CustomRangeForm = lazy(async () => ({
@@ -30,7 +31,7 @@ export function RangePicker() {
         <Button
           variant="outline"
           size="sm"
-          aria-label={`Date range: ${label}`}
+          aria-label={t('filters.rangeIs', { range: label })}
           className="border-input font-normal"
         >
           <CalendarIcon aria-hidden className="text-muted-foreground" />
@@ -38,7 +39,7 @@ export function RangePicker() {
           <ChevronDownIcon aria-hidden className="opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="p-0" aria-label="Date range">
+      <PopoverContent align="end" className="p-0" aria-label={t('filters.range')}>
         <ul className="p-1.5">
           {RANGE_PRESETS.map((preset) => {
             const isSelected = 'preset' in range && range.preset === preset;
@@ -54,7 +55,7 @@ export function RangePicker() {
                   }}
                 >
                   <CheckIcon aria-hidden className={cn(!isSelected && 'invisible')} />
-                  {PRESET_LABELS[preset]}
+                  {t(`range.${preset}`)}
                 </Button>
               </li>
             );

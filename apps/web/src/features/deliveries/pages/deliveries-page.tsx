@@ -1,4 +1,5 @@
 import { useFilters } from '@/features/filters';
+import { t } from '@/shared/i18n';
 import { PageHeader } from '@/shared/ui/page-header';
 
 import { DeliveriesByDueDateCard } from '../components/deliveries-by-due-date-card';
@@ -11,12 +12,12 @@ export function DeliveriesPage() {
 
   return (
     <>
-      <PageHeader
-        title="Deliveries"
-        description="What still has to come in or go out, and what is late. All of it is about now, so the date range changes nothing here."
-      />
+      <PageHeader title={t('page.deliveries')} description={t('deliveries.description')} />
       <div className="space-y-6">
-        <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section
+          aria-label={t('card.keyFigures')}
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
           <OpenDeliveriesTiles warehouseCode={warehouseCode} />
         </section>
         <div className="grid gap-6 xl:grid-cols-2">

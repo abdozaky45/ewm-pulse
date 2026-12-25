@@ -1,0 +1,32 @@
+export const cards = {
+  'card.asOf': 'البيانات حتى {time}',
+  'card.stale': 'بيانات قديمة',
+  'card.staleHint': 'مضى على آخر مزامنة وقت أطول من اللازم. تجد السبب في صفحة المزامنة.',
+  'card.neverSynced': 'لم تتم المزامنة بعد',
+  'card.notAllSynced': 'لم تكتمل مزامنة البيانات اللازمة لهذا بعد.',
+  'card.empty': 'لا توجد بيانات لهذه الفترة.',
+  'card.loading': 'جارٍ تحميل {title}',
+  'card.failed': 'تعذّر تحميل «{title}»',
+  'card.scrollable': '{title}، قابل للتمرير',
+  'card.keyFigures': 'الأرقام الرئيسية',
+  'card.viewAsTable': 'عرض كجدول',
+  'card.viewAsChart': 'عرض كرسم بياني',
+
+  'tile.failed': 'تعذّر تحميل هذا الرقم',
+  'tile.nothingToCompare': 'لا يوجد ما يُقارن به',
+
+  'chart.legend': 'مفتاح الرسم',
+  'chart.total': 'الإجمالي',
+  'chart.day': 'اليوم',
+  'chart.hour': 'الساعة',
+  'chart.bar': 'رسم بياني بالأعمدة',
+  'chart.stackedBar': 'رسم بياني بأعمدة متراكمة',
+  'chart.line': 'رسم بياني خطي',
+  'chart.described': '{title}: {kind}، عدد المواضع {count}، من {first} إلى {last}.',
+  'chart.describedOne': '{title}: {kind} لـ {position}.',
+
+  'pager.label': 'صفحات {list}',
+  'pager.position': 'الصفحة {page} من {pages}',
+  'pager.previous': 'السابق',
+  'pager.next': 'التالي',
+} as const;

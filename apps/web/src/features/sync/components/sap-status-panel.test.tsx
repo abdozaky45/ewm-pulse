@@ -78,14 +78,16 @@ it('notices a change without a reload', async () => {
   vi.useFakeTimers();
   fetchMock
     .mockImplementationOnce(answerWith(REACHABLE))
-    .mockImplementation(answerWith({ ...REFUSED, problem: 'SAP cannot be reached.' }));
+    .mockImplementation(
+      answerWith({ ...REFUSED, problem: 'SAP is on holiday.', problemCode: 'SAP_NEW' }),
+    );
   renderWithQuery(<SapStatusPanel timeZone="Europe/Berlin" />);
   await act(() => vi.advanceTimersByTimeAsync(1_000));
   expect(screen.getByText('Reachable')).toBeInTheDocument();
 
   await act(() => vi.advanceTimersByTimeAsync(30_000));
 
-  expect(screen.getByText('SAP cannot be reached.')).toBeInTheDocument();
+  expect(screen.getByText('SAP is on holiday.')).toBeInTheDocument();
 });
 
 it('shows a failure of our own API as an error, with a way to try again', async () => {

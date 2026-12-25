@@ -68,10 +68,11 @@ it('finds the highest value of all bars, or of the whole stack', () => {
 
 it('describes a chart in words', () => {
   const describeRows = (rows: string[]) =>
-    describeChart({ title: 'Tasks', kind: 'bar chart' }, rows, (row) => row);
+    describeChart({ title: 'Tasks', kind: 'bar' }, rows, (row) => row);
 
   expect(describeRows(['Mar 1', 'Mar 2', 'Mar 3'])).toBe(
     'Tasks: bar chart with 3 positions, from Mar 1 to Mar 3.',
   );
   expect(describeRows(['Mar 1'])).toBe('Tasks: bar chart for Mar 1.');
+  expect(describeRows([])).toBe('Tasks');
 });

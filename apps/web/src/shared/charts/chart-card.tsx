@@ -1,6 +1,7 @@
 import { ChartColumnIcon, TableIcon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { DataCard, type DataCardProps } from '@/shared/ui/data-card';
 import type { FreshData } from '@/shared/ui/freshness';
@@ -36,7 +37,7 @@ export function ChartCard<T extends FreshData, Row>({
   const { data, error } = card.query;
   const hasRows = data !== undefined && !error && isSynced(data) && rowsOf(data).length > 0;
   const Icon = isTable ? ChartColumnIcon : TableIcon;
-  const toggleLabel = isTable ? 'View as chart' : 'View as table';
+  const toggleLabel = t(isTable ? 'card.viewAsChart' : 'card.viewAsTable');
 
   return (
     <DataCard

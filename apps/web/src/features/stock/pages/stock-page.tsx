@@ -1,5 +1,6 @@
 import { useFilters } from '@/features/filters';
 import { useSearchParam } from '@/shared/hooks/use-search-param';
+import { t } from '@/shared/i18n';
 import { PageHeader } from '@/shared/ui/page-header';
 
 import { BinUtilizationTile } from '../components/bin-utilization-tile';
@@ -16,13 +17,10 @@ export function StockPage() {
 
   return (
     <>
-      <PageHeader
-        title="Stock & Bins"
-        description="How full the warehouse is, what is in it, and whether it gets more or less."
-      />
+      <PageHeader title={t('page.stock')} description={t('stock.description')} />
       <div className="space-y-6">
         <UnitSelect {...filters} unit={unit} onChange={setUnit} />
-        <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2">
+        <section aria-label={t('card.keyFigures')} className="grid gap-4 sm:grid-cols-2">
           <BinUtilizationTile warehouseCode={warehouseCode} />
           <StockTile {...filters} unit={unit} />
         </section>

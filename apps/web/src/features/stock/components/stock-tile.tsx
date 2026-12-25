@@ -1,5 +1,6 @@
 import type { Filters } from '@/features/filters';
 import { KpiTile } from '@/shared/charts/kpi-tile';
+import { t } from '@/shared/i18n';
 import { formatNumber } from '@/shared/lib/format';
 
 import { useStock } from '../api/use-stock';
@@ -13,13 +14,13 @@ interface StockTileProps extends Filters {
 export function StockTile({ unit, ...filters }: StockTileProps) {
   return (
     <KpiTile
-      label="Total stock"
+      label={t('stock.total')}
       query={useStock(filters)}
       value={(data) => stockIn(data, unit)?.quantity ?? null}
       format={formatNumber}
       note={(data) => {
         const shownUnit = stockIn(data, unit)?.unit;
-        return { text: shownUnit ? `In ${shownUnit}, right now` : 'There is no stock right now' };
+        return { text: shownUnit ? t('stock.inUnitNow', { unit: shownUnit }) : t('stock.none') };
       }}
     />
   );

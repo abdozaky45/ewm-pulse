@@ -1,6 +1,7 @@
 import { type SubmitEvent, useId, useState } from 'react';
 
 import { useTimeZone } from '@/features/sync';
+import { t } from '@/shared/i18n';
 import { addDays, todayIn } from '@/shared/lib/days';
 import { zoneName } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
@@ -27,8 +28,7 @@ export function CustomRangeForm({ range, onApply }: CustomRangeFormProps) {
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    const found =
-      findProblem(days) ?? (days.from > today ? 'The first day is in the future.' : undefined);
+    const found = findProblem(days) ?? (days.from > today ? t('filters.inFuture') : undefined);
     setProblem(found);
     if (found === undefined) {
       onApply(days);
@@ -41,7 +41,7 @@ export function CustomRangeForm({ range, onApply }: CustomRangeFormProps) {
       <div className="grid grid-cols-2 gap-3">
         {(['from', 'to'] as const).map((name) => (
           <Label key={name} className="flex-col items-start gap-1.5">
-            {name === 'from' ? 'First day' : 'Last day'}
+            {t(name === 'from' ? 'filters.firstDay' : 'filters.lastDay')}
             <Input
               type="date"
               className="h-8 px-2 font-normal"
@@ -62,9 +62,11 @@ export function CustomRangeForm({ range, onApply }: CustomRangeFormProps) {
         </p>
       )}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-muted-foreground text-xs">Days in {zoneName(timeZone)}</p>
+        <p className="text-muted-foreground text-xs">
+          {t('filters.daysIn', { zone: zoneName(timeZone) })}
+        </p>
         <Button type="submit" size="sm">
-          Apply
+          {t('filters.apply')}
         </Button>
       </div>
     </form>

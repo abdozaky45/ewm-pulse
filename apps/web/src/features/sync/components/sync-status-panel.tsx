@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { cn } from 'cn';
 
+import { explainCode } from '@/shared/api/describe-error';
+import { t } from '@/shared/i18n';
 import {
   formatAgo,
   formatDateTimeCell,
@@ -30,19 +32,15 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
 import { useSyncStatus } from '../api/use-sync-status';
-import { ENTITY_LABELS } from './labels';
 import { TriggerSyncButton } from './trigger-sync-button';
 
 type EntityStatus = Schemas['EntitySyncStatusDto'];
 
-const HEALTH: Readonly<
-  Record<Schemas['SyncHealth'], { label: string; icon: LucideIcon; className: string }>
-> = {
-  upToDate: { label: 'Up to date', icon: CircleCheckIcon, className: 'text-good' },
-  late: { label: 'Late', icon: ClockAlertIcon, className: 'text-warning' },
-  failed: { label: 'Failed', icon: CircleXIcon, className: 'text-critical' },
+const HEALTH: Readonly<Record<Schemas['SyncHealth'], { icon: LucideIcon; className: string }>> = {
+  upToDate: { icon: CircleCheckIcon, className: 'text-good' },
+  late: { icon: ClockAlertIcon, className: 'text-warning' },
+  failed: { icon: CircleXIcon, className: 'text-critical' },
   neverSynced: {
-    label: 'Not synced yet',
     icon: CircleDashedIcon,
     className: 'text-muted-foreground',
   },
@@ -55,12 +53,10 @@ export function SyncStatusPanel() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Data from SAP</h2>
+          <h2>{t('syncStatus.title')}</h2>
         </CardTitle>
         <CardDescription>
-          {data?.isEnabled === false
-            ? 'The background sync is switched off, so this data gets older and older.'
-            : 'Copied in the background. The dashboard shows this copy and never waits for SAP.'}
+          {t(data?.isEnabled === false ? 'syncStatus.switchedOff' : 'syncStatus.description')}
         </CardDescription>
         {data?.isManualTriggerEnabled && (
           <CardAction>
@@ -82,7 +78,7 @@ function PanelContent() {
   if (isError) {
     return (
       <QueryError
-        title="Could not load the sync status"
+        title={t('syncStatus.failed')}
         error={error}
         onRetry={() => {
           void refetch();
@@ -91,19 +87,19 @@ function PanelContent() {
     );
   }
   if (!data) {
-    return <Skeleton role="status" aria-label="Loading the sync status" className="h-80" />;
+    return <Skeleton role="status" aria-label={t('syncStatus.loading')} className="h-80" />;
   }
 
   return (
-    <Table aria-label="Sync status">
+    <Table aria-label={t('syncStatus.table')}>
       <TableHeader>
         <TableRow>
-          <TableHead>Data</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Last success</TableHead>
-          <TableHead>{withZone('Last attempt', data.timeZone)}</TableHead>
-          <TableHead className="text-right">Interval</TableHead>
-          <TableHead className="text-right">Records</TableHead>
+          <TableHead>{t('syncStatus.data')}</TableHead>
+          <TableHead>{t('syncStatus.status')}</TableHead>
+          <TableHead>{t('syncStatus.lastSuccess')}</TableHead>
+          <TableHead>{withZone(t('syncStatus.lastAttempt'), data.timeZone)}</TableHead>
+          <TableHead className="text-right">{t('syncStatus.interval')}</TableHead>
+          <TableHead className="text-right">{t('syncStatus.records')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -120,7 +116,7 @@ function EntityRow({ status, timeZone }: { status: EntityStatus; timeZone: strin
 
   return (
     <TableRow>
-      <TableCell className="font-medium">{ENTITY_LABELS[entity]}</TableCell>
+      <TableCell className="font-medium">{t(`entity.${entity}`)}</TableCell>
       <TableCell className="whitespace-normal">
         <Health status={status} />
       </TableCell>
@@ -139,23 +135,28 @@ function EntityRow({ status, timeZone }: { status: EntityStatus; timeZone: strin
 }
 
 function Health({ status: { health, isRunning, failures } }: { status: EntityStatus }) {
-  const { label, icon: Icon, className } = HEALTH[health];
+  const { icon: Icon, className } = HEALTH[health];
 
   return (
     <div className="min-w-44 space-y-1">
       <p className="flex items-center gap-1.5">
         <Icon aria-hidden className={cn('size-4 shrink-0', className)} />
-        {label}
+        {t(`syncHealth.${health}`)}
         {isRunning && (
           <span className="text-muted-foreground ml-2 flex items-center gap-1.5">
             <LoaderCircleIcon aria-hidden className="size-3.5 animate-spin motion-reduce:hidden" />
-            Running
+            {t('syncStatus.running')}
           </span>
         )}
       </p>
-      {failures.map(({ warehouseCode, error }) => (
+      {failures.map(({ warehouseCode, error, errorCode }) => (
         <p key={warehouseCode} className="text-muted-foreground max-w-prose text-xs">
-          {warehouseCode ? `${warehouseCode}: ${error}` : error}
+          {warehouseCode
+            ? t('syncStatus.failureOf', {
+                warehouse: warehouseCode,
+                error: explainCode(errorCode, error),
+              })
+            : explainCode(errorCode, error)}
         </p>
       ))}
     </div>

@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 
 import { ApiError, NETWORK_ERROR } from '@/shared/api/api-error';
 import { describeError } from '@/shared/api/describe-error';
+import { t } from '@/shared/i18n';
 import { detailsWithoutField } from '@/shared/ui/form/submissions';
 
 const MAX_RETRIES = 2;
@@ -26,7 +27,7 @@ function showMutationError(error: Error): void {
   const { message, requestId } = describeError(error);
   const lines = details.map((detail) => detail.message);
   if (requestId) {
-    lines.push(`Request ID: ${requestId}`);
+    lines.push(`${t('error.requestId')} ${requestId}`);
   }
   toast.error(message, { description: lines.join('\n') });
 }

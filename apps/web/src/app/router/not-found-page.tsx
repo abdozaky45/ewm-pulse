@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { useFilterSearch } from '@/features/filters';
+import { t } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 
@@ -9,12 +10,9 @@ export function NotFoundPage() {
 
   return (
     <>
-      <PageHeader
-        title="Page not found"
-        description="This address does not exist. The page may have moved, or the link may be wrong."
-      />
+      <PageHeader title={t('notFound.title')} description={t('notFound.description')} />
       <Button asChild>
-        <Link to={{ pathname: '/', search }}>Go to the overview</Link>
+        <Link to={{ pathname: '/', search }}>{t('notFound.toOverview')}</Link>
       </Button>
     </>
   );

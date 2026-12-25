@@ -1,5 +1,7 @@
 import { Outlet } from 'react-router';
 
+import { t } from '@/shared/i18n';
+
 import { Header } from './header';
 import { SidebarNav } from './sidebar-nav';
 
@@ -13,7 +15,7 @@ export function AppShell() {
         href={`#${CONTENT_ID}`}
         className="bg-primary text-primary-foreground sr-only z-20 rounded-md px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Skip to content
+        {t('app.skipToContent')}
       </a>
       <Header />
       <div className="flex">

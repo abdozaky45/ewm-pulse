@@ -1,6 +1,7 @@
 import type { Filters } from '@/features/filters';
 import { KpiTile } from '@/shared/charts/kpi-tile';
-import { formatNumber, formatPercent } from '@/shared/lib/format';
+import { t } from '@/shared/i18n';
+import { formatPercent } from '@/shared/lib/format';
 
 import { useBinUtilization } from '../api/use-bin-utilization';
 
@@ -8,12 +9,12 @@ import { useBinUtilization } from '../api/use-bin-utilization';
 export function BinUtilizationTile({ warehouseCode }: Pick<Filters, 'warehouseCode'>) {
   return (
     <KpiTile
-      label="Bins in use"
+      label={t('stock.binsInUse')}
       query={useBinUtilization({ warehouseCode })}
       value={({ percent }) => percent}
       format={formatPercent}
       note={({ occupiedBins, totalBins }) => ({
-        text: `${formatNumber(occupiedBins)} of ${formatNumber(totalBins)} bins have stock in them`,
+        text: t('stock.binsWithStock', { occupied: occupiedBins, total: totalBins }),
       })}
     />
   );

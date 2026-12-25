@@ -75,7 +75,7 @@ it('shows for each kind of data how recent it is and how much there is', async (
   expect(await screen.findByRole('table', { name: 'Sync status' })).toBeInTheDocument();
   const tasks = row('Warehouse tasks');
   expect(tasks.getByText('Up to date')).toBeInTheDocument();
-  expect(tasks.getByText('3 min ago')).toBeInTheDocument();
+  expect(tasks.getByText('3 minutes ago')).toBeInTheDocument();
   // On the clocks of the warehouses.
   expect(tasks.getByText('Mar 18, 12:57:00')).toBeInTheDocument();
   expect(tasks.getByText('2 min')).toBeInTheDocument();

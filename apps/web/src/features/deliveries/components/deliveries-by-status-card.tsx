@@ -2,31 +2,36 @@ import type { Schemas } from '@ewm-pulse/contracts';
 
 import type { Filters } from '@/features/filters';
 import { BarChartCard } from '@/shared/charts/bar-chart-card';
+import { t } from '@/shared/i18n';
 
 import { useDeliveries } from '../api/use-deliveries';
-import { countBoth, DIRECTIONS, hasAny } from '../lib/directions';
+import { countBoth, directionSeries, hasAny } from '../lib/directions';
 
 /** How far the work on them is. */
 export function DeliveriesByStatusCard({ warehouseCode }: Pick<Filters, 'warehouseCode'>) {
   return (
     <BarChartCard
-      title="Open deliveries by status"
-      description="Right now, by whether the work on them has begun."
-      emptyMessage="No open deliveries right now."
+      title={t('deliveriesByStatus.title')}
+      description={t('deliveriesByStatus.description')}
+      emptyMessage={t('deliveries.noneOpen')}
       query={useDeliveries({ warehouseCode })}
       rows={rowsOf}
       xKey="group"
-      xLabel="Status"
-      series={DIRECTIONS}
+      xLabel={t('deliveriesByStatus.status')}
+      series={directionSeries()}
     />
   );
 }
 
 function rowsOf(data: Schemas['DeliveriesDto']) {
-  const unknown = countBoth(data, 'Unknown status', ({ byStatus }) => byStatus.unknown);
+  const unknown = countBoth(
+    data,
+    t('deliveriesByStatus.unknown'),
+    ({ byStatus }) => byStatus.unknown,
+  );
   const rows = [
-    countBoth(data, 'Not started', ({ byStatus }) => byStatus.notStarted),
-    countBoth(data, 'Partly done', ({ byStatus }) => byStatus.partial),
+    countBoth(data, t('deliveriesByStatus.notStarted'), ({ byStatus }) => byStatus.notStarted),
+    countBoth(data, t('deliveriesByStatus.partial'), ({ byStatus }) => byStatus.partial),
     // Rare, so only when there are some.
     ...(hasAny(unknown) ? [unknown] : []),
   ];

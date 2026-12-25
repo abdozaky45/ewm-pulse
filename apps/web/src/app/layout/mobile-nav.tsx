@@ -1,6 +1,7 @@
 import { MenuIcon } from 'lucide-react';
 import { useState } from 'react';
 
+import { t } from '@/shared/i18n';
 import { Button } from '@/shared/ui/button';
 import {
   Sheet,
@@ -20,14 +21,14 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Open menu" className="md:hidden">
+        <Button variant="ghost" size="icon" aria-label={t('app.openMenu')} className="md:hidden">
           <MenuIcon />
         </Button>
       </SheetTrigger>
       <SheetContent side="left">
         <SheetHeader>
           <SheetTitle>ewm-pulse</SheetTitle>
-          <SheetDescription className="sr-only">Pages of the dashboard</SheetDescription>
+          <SheetDescription className="sr-only">{t('app.menuDescription')}</SheetDescription>
         </SheetHeader>
         <div className="px-3">
           <SidebarNav

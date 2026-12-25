@@ -1,4 +1,5 @@
 import { SystemStatusPanel } from '@/features/system-status';
+import { t } from '@/shared/i18n';
 import { PageHeader } from '@/shared/ui/page-header';
 
 import { useTimeZone } from '../api/use-time-zone';
@@ -11,10 +12,7 @@ export function SyncPage() {
 
   return (
     <>
-      <PageHeader
-        title="Sync"
-        description="How recent the data is, and whether everything behind it works."
-      />
+      <PageHeader title={t('page.sync')} description={t('sync.description')} />
       <div className="grid max-w-6xl items-start gap-6 lg:grid-cols-2">
         <div className="min-w-0 lg:col-span-2">
           <SyncStatusPanel />

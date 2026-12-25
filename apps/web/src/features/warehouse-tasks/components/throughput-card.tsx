@@ -4,10 +4,16 @@ import type { ReactNode } from 'react';
 import { describeRange, lengthOf } from '@/features/filters';
 import { BarChartCard } from '@/shared/charts/bar-chart-card';
 import type { FormatX } from '@/shared/charts/chart-frame';
+import { t } from '@/shared/i18n';
 import { formatDateTimeTick, formatDay, formatTimeTick, formatWeekday } from '@/shared/lib/format';
 
 import { type ThroughputQuery, useThroughput } from '../api/use-throughput';
 import { taskTypesWith } from '../lib/task-types';
+
+const TEXTS = {
+  day: { description: 'throughput.perDay', x: 'chart.day' },
+  hour: { description: 'throughput.perHour', x: 'chart.hour' },
+} as const;
 
 interface ThroughputCardProps extends ThroughputQuery {
   /** Another sentence for the description. */
@@ -21,16 +27,17 @@ export function ThroughputCard({ hint, action, ...query }: ThroughputCardProps) 
   const { bucket, range } = query;
   const { byType } = throughput.data ?? {};
   const isOneDay = lengthOf(range) === 1;
+  const period = describeRange(range);
 
   return (
     <BarChartCard
-      title="Throughput"
-      description={`Confirmed tasks per ${bucket} ${describeRange(range)}, by type.${hint ? ` ${hint}` : ''}`}
-      emptyMessage={`No task was confirmed ${describeRange(range)}.`}
+      title={t('throughput.title')}
+      description={[t(TEXTS[bucket].description, { period }), hint].filter(Boolean).join(' ')}
+      emptyMessage={t('tasks.noneConfirmed', { period })}
       query={throughput}
       rows={rowsOf}
       xKey="startsAt"
-      xLabel={bucket === 'day' ? 'Day' : 'Hour'}
+      xLabel={t(TEXTS[bucket].x)}
       hasTimeAxis
       {...(bucket === 'day'
         ? DAILY

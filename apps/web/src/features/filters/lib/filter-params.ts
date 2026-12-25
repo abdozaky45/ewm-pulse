@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n';
 import { addDays, countDays, isDay } from '@/shared/lib/days';
 import { formatDays } from '@/shared/lib/format';
 
@@ -51,12 +52,12 @@ function readRange(params: URLSearchParams): DateRange {
 /** What is wrong with a range, in words for whoever has typed it. */
 export function findProblem({ from, to }: Days): string | undefined {
   if (!isDay(from) || !isDay(to)) {
-    return 'Choose a first and a last day.';
+    return t('filters.dayMissing');
   }
   if (from > to) {
-    return 'The first day must not be after the last one.';
+    return t('filters.wrongOrder');
   }
-  return countDays(from, to) > MAX_DAYS ? `Choose at most ${String(MAX_DAYS)} days.` : undefined;
+  return countDays(from, to) > MAX_DAYS ? t('filters.tooLong', { count: MAX_DAYS }) : undefined;
 }
 
 /** The same address with other filters. Everything else in it stays. */
@@ -95,26 +96,20 @@ const DAYS_OF_PRESET: Readonly<Record<RangePreset, number>> = {
   last30Days: 30,
 };
 
-export const PRESET_LABELS: Readonly<Record<RangePreset, string>> = {
-  today: 'Today',
-  last7Days: 'Last 7 days',
-  last30Days: 'Last 30 days',
-};
-
 /** For a button or a heading. */
 export function labelOf(range: DateRange): string {
-  return 'preset' in range ? PRESET_LABELS[range.preset] : formatDays(range.from, range.to);
+  return 'preset' in range ? t(`range.${range.preset}`) : formatDays(range.from, range.to);
 }
 
 /** For the end of a sentence, such as "Tasks confirmed in the last 7 days". */
 export function describeRange(range: DateRange): string {
-  if (!('preset' in range)) {
-    const { from, to } = range;
-    return from === to
-      ? `on ${formatDays(from, to)}`
-      : `between ${formatDays(from, from)} and ${formatDays(to, to)}`;
+  if ('preset' in range) {
+    return t(`period.${range.preset}`);
   }
-  return range.preset === 'today' ? 'today' : `in the ${PRESET_LABELS[range.preset].toLowerCase()}`;
+  const { from, to } = range;
+  return from === to
+    ? t('period.day', { day: formatDays(from, to) })
+    : t('period.days', { from: formatDays(from, from), to: formatDays(to, to) });
 }
 
 /** The range as the API takes it: there, `to` is the first day that does not belong to it any more. */

@@ -76,7 +76,7 @@ export function LineChartCard<T extends FreshData, Row extends object>({
             style={CHART_SIZE}
             margin={CHART_MARGIN}
             data={rows}
-            aria-label={describeChart({ title: card.title, kind: 'line chart' }, rows, (row) =>
+            aria-label={describeChart({ title: card.title, kind: 'line' }, rows, (row) =>
               xTexts(timeZone).alone(String(row[xKey])),
             )}
           >

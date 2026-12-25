@@ -1,5 +1,7 @@
 import type { TooltipContentProps } from 'recharts';
 
+import { t } from '@/shared/i18n';
+
 type Props = Pick<TooltipContentProps, 'active' | 'payload' | 'label'> & {
   formatLabel: (label: string) => string;
   formatValue: (value: number) => string;
@@ -44,7 +46,7 @@ export function ChartTooltip({
           <li className="flex items-center gap-2 border-t pt-1">
             <span aria-hidden className="w-3" />
             <span className="font-semibold tabular-nums">{formatValue(total)}</span>
-            <span className="text-muted-foreground">Total</span>
+            <span className="text-muted-foreground">{t('chart.total')}</span>
           </li>
         )}
       </ul>

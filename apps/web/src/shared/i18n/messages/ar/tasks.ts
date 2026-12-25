@@ -1,0 +1,41 @@
+export const tasks = {
+  'tasks.description': 'حجم العمل المنجز، وما ينتظر التنفيذ، والوقت الذي يستغرقه.',
+
+  'taskType.putaway': 'التخزين',
+  'taskType.picking': 'الانتقاء',
+  'taskType.internalMovement': 'النقل الداخلي',
+  'taskType.physicalInventory': 'الجرد الفعلي',
+  'taskType.postingChange': 'تغيير الترحيل',
+  'taskType.unknown': 'نوع غير معروف',
+
+  'throughput.title': 'معدل الإنجاز',
+  'throughput.perDay': 'المهام المؤكَّدة في كل يوم {period}، حسب النوع.',
+  'throughput.perHour': 'المهام المؤكَّدة في كل ساعة {period}، حسب النوع.',
+  'throughput.hoursLimit': {
+    one: 'العرض بالساعات متاح ليوم واحد على الأكثر.',
+    two: 'العرض بالساعات متاح ليومين على الأكثر.',
+    few: 'العرض بالساعات متاح لمدة {count} أيام على الأكثر.',
+    other: 'العرض بالساعات متاح لمدة {count} يومًا على الأكثر.',
+  },
+  'throughput.oneBarPer': 'عمود لكل',
+  'throughput.hourly': 'كل ساعة',
+  'throughput.daily': 'كل يوم',
+
+  'aging.title': 'المهام المفتوحة حسب العمر',
+  'aging.description': 'في هذه اللحظة، حسب الوقت المنقضي منذ إنشائها.',
+  'aging.oldest': 'أُنشئت أقدمها في {time}.',
+  'aging.empty': 'لا توجد مهام مفتوحة في هذه اللحظة: أُنجز كل شيء.',
+  'aging.age': 'العمر',
+
+  'tasks.noneConfirmed': 'لم تُؤكَّد أي مهمة {period}.',
+  'cycleTime.byType': 'زمن الدورة حسب النوع',
+  'cycleTime.byTypeDescription': 'من الإنشاء إلى التأكيد، للمهام المؤكَّدة {period}.',
+  'cycleTime.type': 'النوع',
+  'cycleTime.tasks': 'المهام',
+  'cycleTime.median': 'الوسيط',
+  'cycleTime.p90': 'المئين 90',
+  'cycleTime.medianTitle': 'وسيط زمن الدورة',
+  'cycleTime.medianDescription': 'لم يستغرق نصف المهام وقتًا أطول من هذا.',
+  'cycleTime.p90Title': 'المئين 90 لزمن الدورة',
+  'cycleTime.p90Description': 'لم تستغرق تسع مهام من كل عشر وقتًا أطول من هذا.',
+} as const;

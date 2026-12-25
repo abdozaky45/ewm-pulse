@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n';
 import type { FreshData } from '@/shared/ui/freshness';
 
 import { withZone } from '../lib/format';
@@ -117,20 +118,28 @@ export function columnsOf<Row>({
       },
     })),
     ...(stacked && series.length > 1
-      ? [{ label: 'Total', value: (row: Row) => measure.format(sumOf(row, series)) }]
+      ? [{ label: t('chart.total'), value: (row: Row) => measure.format(sumOf(row, series)) }]
       : []),
   ];
 }
 
 /** What a screen reader says about a chart, before its user goes through it with the arrow keys. */
 export function describeChart<Row>(
-  { title, kind }: { title: string; kind: string },
+  { title, kind }: { title: string; kind: 'bar' | 'stackedBar' | 'line' },
   rows: readonly Row[],
   labelOf: (row: Row) => string,
 ): string {
   const [first, last] = [rows[0], rows.at(-1)];
-  if (first === undefined || last === undefined || rows.length === 1) {
-    return `${title}: ${kind}${first === undefined ? '' : ` for ${labelOf(first)}`}.`;
+  if (first === undefined || last === undefined) {
+    return title;
   }
-  return `${title}: ${kind} with ${String(rows.length)} positions, from ${labelOf(first)} to ${labelOf(last)}.`;
+  const chart = { title, kind: t(`chart.${kind}`) };
+  return rows.length === 1
+    ? t('chart.describedOne', { ...chart, position: labelOf(first) })
+    : t('chart.described', {
+        ...chart,
+        count: rows.length,
+        first: labelOf(first),
+        last: labelOf(last),
+      });
 }

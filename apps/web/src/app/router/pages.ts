@@ -8,12 +8,14 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
+import type { MessageKey } from '@/shared/i18n';
+
 import { lazyPage } from './lazy-page';
 
 export interface Page {
   readonly path: string;
-  /** Shown in the sidebar. */
-  readonly label: string;
+  /** In the sidebar and as the heading. */
+  readonly title: Extract<MessageKey, `page.${string}`>;
   readonly icon: LucideIcon;
   /** Whether it is about a warehouse and a time, so that the header has the filters for them. */
   readonly hasFilters: boolean;
@@ -29,14 +31,14 @@ export const ChartShowcasePage = import.meta.env.DEV
 export const pages: readonly Page[] = [
   {
     path: '/',
-    label: 'Overview',
+    title: 'page.overview',
     icon: LayoutDashboardIcon,
     hasFilters: true,
     Component: lazyPage(async () => (await import('@/features/overview')).OverviewPage),
   },
   {
     path: '/warehouse-tasks',
-    label: 'Warehouse Tasks',
+    title: 'page.warehouseTasks',
     icon: ListChecksIcon,
     hasFilters: true,
     Component: lazyPage(
@@ -45,21 +47,21 @@ export const pages: readonly Page[] = [
   },
   {
     path: '/stock',
-    label: 'Stock & Bins',
+    title: 'page.stock',
     icon: WarehouseIcon,
     hasFilters: true,
     Component: lazyPage(async () => (await import('@/features/stock')).StockPage),
   },
   {
     path: '/deliveries',
-    label: 'Deliveries',
+    title: 'page.deliveries',
     icon: TruckIcon,
     hasFilters: true,
     Component: lazyPage(async () => (await import('@/features/deliveries')).DeliveriesPage),
   },
   {
     path: '/sync',
-    label: 'Sync',
+    title: 'page.sync',
     icon: RefreshCwIcon,
     hasFilters: false,
     Component: lazyPage(async () => (await import('@/features/sync')).SyncPage),

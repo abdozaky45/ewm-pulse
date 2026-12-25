@@ -1,4 +1,5 @@
 import { describeError } from '@/shared/api/describe-error';
+import { t } from '@/shared/i18n';
 
 import { ErrorState } from './error-state';
 
@@ -18,7 +19,7 @@ export function QueryError({ title, error, onRetry, isCompact = false }: QueryEr
       title={title}
       isCompact={isCompact}
       {...describeError(error)}
-      action={{ label: 'Try again', onClick: onRetry }}
+      action={{ label: t('error.tryAgain'), onClick: onRetry }}
     />
   );
 }

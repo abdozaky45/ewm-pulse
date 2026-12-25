@@ -1,30 +1,28 @@
 import type { Schemas } from '@ewm-pulse/contracts';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
-import { formatNumber } from '@/shared/lib/format';
+import { t } from '@/shared/i18n';
 
 import { Button } from './button';
 
 interface PagerProps {
   /** As the API sent it. */
   pagination: Schemas['PaginationDto'];
-  /** What the list has, such as "runs". */
-  itemsLabel: string;
+  /** What the list is, such as "Pages of the runs". */
+  label: string;
+  /** How many there are of what, such as "45 runs". */
+  total: string;
   onPageChange: (page: number) => void;
 }
 
 /** Goes through the pages of a list. */
-export function Pager({ pagination, itemsLabel, onPageChange }: PagerProps) {
-  const { page, totalItems, totalPages } = pagination;
+export function Pager({ pagination, label, total, onPageChange }: PagerProps) {
+  const { page, totalPages } = pagination;
 
   return (
-    <nav
-      aria-label={`Pages of ${itemsLabel}`}
-      className="flex flex-wrap items-center justify-between gap-3 text-sm"
-    >
+    <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-3 text-sm">
       <p role="status" className="text-muted-foreground">
-        Page {formatNumber(page)} of {formatNumber(Math.max(totalPages, 1))} ·{' '}
-        {formatNumber(totalItems)} {itemsLabel}
+        {t('pager.position', { page, pages: Math.max(totalPages, 1) })} · {total}
       </p>
       <div className="flex gap-2">
         <Button
@@ -36,7 +34,7 @@ export function Pager({ pagination, itemsLabel, onPageChange }: PagerProps) {
           }}
         >
           <ChevronLeftIcon aria-hidden />
-          Previous
+          {t('pager.previous')}
         </Button>
         <Button
           variant="outline"
@@ -46,7 +44,7 @@ export function Pager({ pagination, itemsLabel, onPageChange }: PagerProps) {
             onPageChange(page + 1);
           }}
         >
-          Next
+          {t('pager.next')}
           <ChevronRightIcon aria-hidden />
         </Button>
       </div>

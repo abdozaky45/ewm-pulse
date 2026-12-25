@@ -3,6 +3,8 @@ import { CircleCheckIcon, CircleXIcon, LoaderCircleIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { useId, useState } from 'react';
 
+import { explainCode } from '@/shared/api/describe-error';
+import { t } from '@/shared/i18n';
 import { formatDateTimeCell, formatDuration, formatNumber, withZone } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -14,9 +16,19 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
 import { type SyncRunsQuery, useSyncRuns } from '../api/use-sync-runs';
-import { ENTITY_LABELS, MODE_LABELS, RUN_STATUS_LABELS } from './labels';
 
 type SyncRun = Schemas['SyncRunDto'];
+
+const ENTITIES: readonly Schemas['SyncEntity'][] = [
+  'warehouses',
+  'storageTypes',
+  'storageBins',
+  'warehouseOrders',
+  'warehouseTasks',
+  'physicalStock',
+  'deliveryOrders',
+];
+const RUN_STATUSES: readonly Schemas['SyncRunStatus'][] = ['running', 'succeeded', 'failed'];
 
 export function SyncRunsPanel({ timeZone }: { timeZone: string }) {
   const [query, setQuery] = useState<SyncRunsQuery>({ page: 1 });
@@ -25,23 +37,23 @@ export function SyncRunsPanel({ timeZone }: { timeZone: string }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Runs</h2>
+          <h2>{t('syncRuns.title')}</h2>
         </CardTitle>
-        <CardDescription>What the sync has done in the last 30 days.</CardDescription>
+        <CardDescription>{t('syncRuns.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-4">
           <Filter
-            label="Data"
-            options={ENTITY_LABELS}
+            label={t('syncRuns.data')}
+            options={ENTITIES.map((value) => ({ value, label: t(`entity.${value}`) }))}
             value={query.entity}
             onChange={(entity) => {
               setQuery({ ...query, entity, page: 1 });
             }}
           />
           <Filter
-            label="Result"
-            options={RUN_STATUS_LABELS}
+            label={t('syncRuns.result')}
+            options={RUN_STATUSES.map((value) => ({ value, label: t(`syncRunStatus.${value}`) }))}
             value={query.status}
             onChange={(status) => {
               setQuery({ ...query, status, page: 1 });
@@ -62,14 +74,13 @@ export function SyncRunsPanel({ timeZone }: { timeZone: string }) {
 
 interface FilterProps<T extends string> {
   label: string;
-  options: Readonly<Record<T, string>>;
+  options: readonly { readonly value: T; readonly label: string }[];
   value: T | undefined;
   onChange: (value: T | undefined) => void;
 }
 
 function Filter<T extends string>({ label, options, value, onChange }: FilterProps<T>) {
   const id = useId();
-  const names = Object.keys(options) as T[];
 
   return (
     <div className="flex items-center gap-2">
@@ -79,13 +90,13 @@ function Filter<T extends string>({ label, options, value, onChange }: FilterPro
         size="sm"
         value={value ?? ''}
         onChange={(event) => {
-          onChange(names.find((name) => name === event.target.value));
+          onChange(options.find((option) => option.value === event.target.value)?.value);
         }}
       >
-        <NativeSelectOption value="">All</NativeSelectOption>
-        {names.map((name) => (
-          <NativeSelectOption key={name} value={name}>
-            {options[name]}
+        <NativeSelectOption value="">{t('syncRuns.all')}</NativeSelectOption>
+        {options.map((option) => (
+          <NativeSelectOption key={option.value} value={option.value}>
+            {option.label}
           </NativeSelectOption>
         ))}
       </NativeSelect>
@@ -105,7 +116,7 @@ function Runs({ query, timeZone, onPageChange }: RunsProps) {
   if (error) {
     return (
       <QueryError
-        title="Could not load the runs"
+        title={t('syncRuns.failed')}
         error={error}
         onRetry={() => {
           void refetch();
@@ -114,30 +125,30 @@ function Runs({ query, timeZone, onPageChange }: RunsProps) {
     );
   }
   if (!data) {
-    return <Skeleton role="status" aria-label="Loading the runs" className="h-80" />;
+    return <Skeleton role="status" aria-label={t('syncRuns.loading')} className="h-80" />;
   }
   if (data.items.length === 0) {
-    return <EmptyState message="There are no such runs." />;
+    return <EmptyState message={t('syncRuns.empty')} />;
   }
   return (
     <div className={cn('space-y-4', isPlaceholderData && 'opacity-60')}>
       {/* Ten columns, which need to stand closer than usual to fit. */}
       <Table
-        aria-label="Sync runs"
+        aria-label={t('syncRuns.table')}
         className="**:data-[slot=table-cell]:px-2 **:data-[slot=table-head]:px-2"
       >
         <TableHeader>
           <TableRow>
-            <TableHead>{withZone('Started', timeZone)}</TableHead>
-            <TableHead>Data</TableHead>
-            <TableHead>Warehouse</TableHead>
-            <TableHead>Mode</TableHead>
-            <TableHead>Result</TableHead>
-            <TableHead className="text-right">Received</TableHead>
-            <TableHead className="text-right">Written</TableHead>
-            <TableHead className="text-right">Unchanged</TableHead>
-            <TableHead className="text-right">Deleted</TableHead>
-            <TableHead className="text-right">Duration</TableHead>
+            <TableHead>{withZone(t('syncRuns.started'), timeZone)}</TableHead>
+            <TableHead>{t('syncRuns.data')}</TableHead>
+            <TableHead>{t('syncRuns.warehouse')}</TableHead>
+            <TableHead>{t('syncRuns.mode')}</TableHead>
+            <TableHead>{t('syncRuns.result')}</TableHead>
+            <TableHead className="text-right">{t('syncRuns.fetched')}</TableHead>
+            <TableHead className="text-right">{t('syncRuns.stored')}</TableHead>
+            <TableHead className="text-right">{t('syncRuns.skipped')}</TableHead>
+            <TableHead className="text-right">{t('syncRuns.deleted')}</TableHead>
+            <TableHead className="text-right">{t('syncRuns.duration')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -146,27 +157,37 @@ function Runs({ query, timeZone, onPageChange }: RunsProps) {
           ))}
         </TableBody>
       </Table>
-      <Pager pagination={data.pagination} itemsLabel="runs" onPageChange={onPageChange} />
+      <Pager
+        pagination={data.pagination}
+        label={t('pager.label', { list: t('syncRuns.list') })}
+        total={t('syncRuns.count', { count: data.pagination.totalItems })}
+        onPageChange={onPageChange}
+      />
     </div>
   );
 }
 
 function RunRow({ run, timeZone }: { run: SyncRun; timeZone: string }) {
-  const { entity, warehouseCode, mode, status, error, startedAt, durationMs, counts } = run;
+  const { entity, warehouseCode, mode, status, error, errorCode, startedAt, durationMs, counts } =
+    run;
   const { fetched, stored, skipped, deleted } = counts;
 
   return (
     <TableRow>
       <TableCell className="tabular-nums">{formatDateTimeCell(startedAt, timeZone)}</TableCell>
-      <TableCell>{ENTITY_LABELS[entity]}</TableCell>
+      <TableCell>{t(`entity.${entity}`)}</TableCell>
       <TableCell>{warehouseCode ?? '–'}</TableCell>
-      <TableCell>{MODE_LABELS[mode]}</TableCell>
+      <TableCell>{t(`syncMode.${mode}`)}</TableCell>
       <TableCell className="whitespace-normal">
         <p className="flex items-center gap-1.5">
           <RunStatusIcon status={status} />
-          {RUN_STATUS_LABELS[status]}
+          {t(`syncRunStatus.${status}`)}
         </p>
-        {error !== null && <p className="text-muted-foreground mt-1 min-w-52 text-xs">{error}</p>}
+        {error !== null && (
+          <p className="text-muted-foreground mt-1 min-w-52 text-xs">
+            {explainCode(errorCode, error)}
+          </p>
+        )}
       </TableCell>
       {Object.entries({ fetched, stored, skipped, deleted }).map(([name, count]) => (
         <TableCell key={name} className="text-right tabular-nums">

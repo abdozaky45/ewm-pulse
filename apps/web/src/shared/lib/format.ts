@@ -1,21 +1,25 @@
+import { perLanguage, t } from '../i18n';
+
 /**
  * How the app writes numbers, percentages, durations and times, so that they look the same on every page.
  *
  * Times take the time zone to show them in, which comes with the data: warehouses are looked at from elsewhere, and
  * everybody should see the same time. So a time always says which zone it is in, itself or in the title above it.
+ *
+ * All of them write in the language of the page, so call them while rendering, like `t`.
  */
-
-/** Fixed, because the interface is in English and numbers in another locale would not match it. */
-const LOCALE = 'en';
 
 const COMPACT_FROM = 10_000;
 
-const full = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
-const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
-const signed = new Intl.NumberFormat(LOCALE, {
-  maximumFractionDigits: 1,
-  signDisplay: 'exceptZero',
-});
+const full = numbers({});
+const compact = numbers({ notation: 'compact' });
+const signed = numbers({ signDisplay: 'exceptZero' });
+
+function numbers(options: Intl.NumberFormatOptions) {
+  return perLanguage(
+    (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1, ...options }),
+  );
+}
 
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;
@@ -24,44 +28,44 @@ const DAY = 24 * HOUR;
 
 /** `12,900` */
 export function formatNumber(value: number): string {
-  return full.format(value);
+  return full().format(value);
 }
 
 /** `1,284` but `12.9K`, for where space is tight. */
 export function formatCompact(value: number): string {
-  return (Math.abs(value) < COMPACT_FROM ? full : compact).format(value);
+  return (Math.abs(value) < COMPACT_FROM ? full() : compact()).format(value);
 }
 
 /** `7K` and `10.5K`: the ticks of an axis all use the same form. */
 export function formatTick(value: number): string {
-  return compact.format(value);
+  return compact().format(value);
 }
 
 /** `59.6%` for `59.6`: percentages arrive from the API as percent, not as a part of one. */
 export function formatPercent(percent: number): string {
-  return `${full.format(percent)}%`;
+  return `${full().format(percent)}%`;
 }
 
 /** `+4.2%` for `4.2` */
 export function formatChange(percent: number): string {
-  return `${signed.format(percent)}%`;
+  return `${signed().format(percent)}%`;
 }
 
 /** `820 ms`, `3.2 s`, `12 min`, `5 h` or `3 d`: roughly, with one unit. */
 export function formatDuration(ms: number): string {
   if (ms < SECOND) {
-    return `${full.format(Math.round(ms))} ms`;
+    return t('duration.ms', { count: Math.round(ms) });
   }
   if (ms < MINUTE) {
-    return `${full.format(ms / SECOND)} s`;
+    return t('duration.s', { count: Math.round(ms / (SECOND / 10)) / 10 });
   }
   if (ms < HOUR) {
-    return `${full.format(Math.floor(ms / MINUTE))} min`;
+    return t('duration.min', { count: Math.floor(ms / MINUTE) });
   }
   // Up to two days in hours, because "1 d" could be anything from 24 to 47 of them.
   return ms < 2 * DAY
-    ? `${full.format(Math.floor(ms / HOUR))} h`
-    : `${full.format(Math.floor(ms / DAY))} d`;
+    ? t('duration.h', { count: Math.floor(ms / HOUR) })
+    : t('duration.d', { count: Math.floor(ms / DAY) });
 }
 
 const UNITS = { s: SECOND, min: MINUTE, h: HOUR, d: DAY };
@@ -77,8 +81,8 @@ export function formatPreciseDuration(ms: number): string {
   const rest = (rounded % UNITS[major]) / UNITS[minor];
 
   const parts = [
-    whole > 0 && `${full.format(whole)} ${major}`,
-    (rest > 0 || whole === 0) && `${String(rest)} ${minor}`,
+    whole > 0 && t(`duration.short.${major}`, { count: whole }),
+    (rest > 0 || whole === 0) && t(`duration.short.${minor}`, { count: rest }),
   ];
   return parts.filter(Boolean).join(' ');
 }
@@ -91,17 +95,32 @@ function unitsFor(ms: number): [major: Unit, minor: Unit] {
 }
 
 /** `Under 1 h`, `1–4 h` or `24 h or more`: a group of durations, where `to` is not part of it. */
-export function formatGroup(from: number, to: number | null, unit: string): string {
+export function formatGroup(from: number, to: number | null, unit: 'hours' | 'days'): string {
   if (to === null) {
-    return `${String(from)} ${unit} or more`;
+    return t(`group.${unit}.over`, { count: from });
   }
-  return from === 0 ? `Under ${String(to)} ${unit}` : `${String(from)}–${String(to)} ${unit}`;
+  return from === 0
+    ? t(`group.${unit}.under`, { count: to })
+    : t(`group.${unit}.between`, { from, count: to });
 }
 
-/** `just now` or `12 min ago` */
+const relative = perLanguage((locale) => new Intl.RelativeTimeFormat(locale));
+
+/** `just now` or `12 minutes ago`, for a duration in milliseconds. */
 export function formatAgo(ms: number): string {
-  return ms < 10 * SECOND ? 'just now' : `${formatDuration(Math.floor(ms / SECOND) * SECOND)} ago`;
+  if (ms < 10 * SECOND) {
+    return t('time.justNow');
+  }
+  const [unit, size] = AGO_UNITS.find(([, , until]) => ms < until) ?? (['day', DAY] as const);
+  return relative().format(-Math.floor(ms / size), unit);
 }
+
+const AGO_UNITS = [
+  ['second', SECOND, MINUTE],
+  ['minute', MINUTE, HOUR],
+  // Up to two days, for the same reason as above.
+  ['hour', HOUR, 2 * DAY],
+] as const;
 
 /** A moment, as the API sends it or as this computer has it. */
 type Moment = string | Date;
@@ -122,14 +141,18 @@ const STYLES = {
   dayWithYear: { year: 'numeric', month: 'short', day: 'numeric' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 
-/** Creating one takes longer than using it a hundred times. */
-const formatters = new Map<string, Intl.DateTimeFormat>();
+/** One formatter for each time zone, in each language. */
+const dateFormats = perLanguage((locale) => ({
+  locale,
+  formatters: new Map<string, Intl.DateTimeFormat>(),
+}));
 
 function formatterFor(style: keyof typeof STYLES, timeZone: string): Intl.DateTimeFormat {
+  const { locale, formatters } = dateFormats();
   const key = `${style} ${timeZone}`;
   const formatter =
     formatters.get(key) ??
-    new Intl.DateTimeFormat(LOCALE, { ...STYLES[style], hourCycle: 'h23', timeZone });
+    new Intl.DateTimeFormat(locale, { ...STYLES[style], hourCycle: 'h23', timeZone });
   formatters.set(key, formatter);
   return formatter;
 }
@@ -145,22 +168,26 @@ export function zoneName(timeZone: string): string {
 
 /** `Day (UTC)`: the title of an axis or a column whose times don't repeat the zone, or one of these times alone. */
 export function withZone(text: string, timeZone: string): string {
-  return `${text} (${zoneName(timeZone)})`;
+  return t('time.titleWithZone', { title: text, zone: zoneName(timeZone) });
+}
+
+function inZone(time: string, timeZone: string): string {
+  return t('time.withZone', { time, zone: zoneName(timeZone) });
 }
 
 /** `20:41:05 UTC` */
 export function formatTimeWithSeconds(moment: Moment, timeZone: string): string {
-  return `${formatMoment(moment, 'timeWithSeconds', timeZone)} ${zoneName(timeZone)}`;
+  return inZone(formatMoment(moment, 'timeWithSeconds', timeZone), timeZone);
 }
 
 /** `Jan 5, 20:41 UTC` */
 export function formatDateTime(moment: Moment, timeZone: string): string {
-  return `${formatMoment(moment, 'dateTime', timeZone)} ${zoneName(timeZone)}`;
+  return inZone(formatDateTimeTick(moment, timeZone), timeZone);
 }
 
 /** `Jan 5, 20:41:05 UTC` */
 export function formatDateTimeWithSeconds(moment: Moment, timeZone: string): string {
-  return `${formatDateTimeCell(moment, timeZone)} ${zoneName(timeZone)}`;
+  return inZone(formatDateTimeCell(moment, timeZone), timeZone);
 }
 
 /** `Jan 5, 20:41:05`, for a column. Its title must name the zone; see `withZone`. */

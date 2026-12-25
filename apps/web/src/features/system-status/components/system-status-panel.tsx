@@ -1,5 +1,6 @@
 import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from 'lucide-react';
 
+import { t } from '@/shared/i18n';
 import { formatTimeWithSeconds } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QueryError } from '@/shared/ui/query-error';
@@ -19,9 +20,9 @@ export function SystemStatusPanel({ timeZone }: { timeZone: string }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>System status</h2>
+          <h2>{t('system.title')}</h2>
         </CardTitle>
-        <CardDescription>Whether the API can reach everything it depends on.</CardDescription>
+        <CardDescription>{t('system.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <PanelContent timeZone={timeZone} />
@@ -37,7 +38,7 @@ function PanelContent({ timeZone }: { timeZone: string }) {
   if (isError) {
     return (
       <QueryError
-        title="Could not check the system status"
+        title={t('system.failed')}
         error={error}
         onRetry={() => {
           void refetch();
@@ -47,7 +48,7 @@ function PanelContent({ timeZone }: { timeZone: string }) {
   }
   if (!data) {
     return (
-      <div role="status" aria-label="Checking the system status" className="space-y-3">
+      <div role="status" aria-label={t('system.checking')} className="space-y-3">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-16" />
       </div>
@@ -70,12 +71,12 @@ function ReadinessReport({ readiness, checkedAt }: { readiness: Readiness; check
         {readiness.state === 'healthy' ? (
           <>
             <CircleCheckIcon aria-hidden className="text-good size-5" />
-            Healthy
+            {t('system.healthy')}
           </>
         ) : (
           <>
             <TriangleAlertIcon aria-hidden className="text-warning size-5" />
-            Degraded
+            {t('system.degraded')}
           </>
         )}
       </p>
@@ -87,7 +88,7 @@ function ReadinessReport({ readiness, checkedAt }: { readiness: Readiness; check
           </li>
         ))}
       </ul>
-      <p className="text-muted-foreground text-xs">Checked at {checkedAt}</p>
+      <p className="text-muted-foreground text-xs">{t('system.checkedAt', { time: checkedAt })}</p>
     </div>
   );
 }
@@ -100,7 +101,7 @@ function DependencyState({ isUp }: { isUp: boolean }) {
       ) : (
         <CircleXIcon aria-hidden className="text-critical size-4" />
       )}
-      {isUp ? 'Up' : 'Down'}
+      {t(isUp ? 'system.up' : 'system.down')}
     </span>
   );
 }

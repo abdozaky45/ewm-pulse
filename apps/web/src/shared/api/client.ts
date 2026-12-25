@@ -1,6 +1,6 @@
 import type { paths } from '@ewm-pulse/contracts';
 
-import { ApiError, NETWORK_ERROR, UNEXPECTED_RESPONSE } from './api-error';
+import { ApiError, NETWORK_ERROR, SERVER_UNAVAILABLE, UNEXPECTED_RESPONSE } from './api-error';
 import { parseErrorBody, parseSuccessBody } from './envelope';
 import type {
   Method,
@@ -78,7 +78,7 @@ async function receive(
     if (init.signal?.aborted) {
       throw cause; // Not a failure: the caller no longer wants the answer.
     }
-    throw new ApiError('The server cannot be reached. Check your connection.', {
+    throw new ApiError('The server cannot be reached.', {
       code: NETWORK_ERROR,
       cause,
     });
@@ -106,12 +106,9 @@ function unwrap(response: Response, body: unknown): unknown {
 
   const requestId = response.headers.get(REQUEST_ID_HEADER);
   // A server error without an envelope comes from a proxy whose API is down.
-  const message =
-    response.status >= 500
-      ? 'The server is not available right now. Try again in a moment.'
-      : 'The server sent an answer that the app does not understand.';
-  throw new ApiError(message, {
-    code: UNEXPECTED_RESPONSE,
+  const isDown = response.status >= 500;
+  throw new ApiError(isDown ? 'The server is not available.' : 'The answer has another format.', {
+    code: isDown ? SERVER_UNAVAILABLE : UNEXPECTED_RESPONSE,
     status: response.status,
     ...(requestId && { requestId }),
   });

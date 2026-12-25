@@ -1,6 +1,8 @@
 import { cn } from 'cn';
 import { type ReactNode, useId } from 'react';
 
+import { t } from '@/shared/i18n';
+
 import {
   Card,
   CardAction,
@@ -78,14 +80,14 @@ function renderContent<T extends FreshData>({
   title,
   query: { data, error, refetch, isPlaceholderData },
   isEmpty,
-  emptyMessage = 'No data for this period.',
+  emptyMessage = t('card.empty'),
   children,
 }: Props<T>): ReactNode {
   // Before the data, because after a failed request the data is what was true earlier.
   if (error) {
     return (
       <QueryError
-        title={`Could not load “${title}”`}
+        title={t('card.failed', { title })}
         error={error}
         onRetry={() => {
           refetch();
@@ -95,14 +97,14 @@ function renderContent<T extends FreshData>({
   }
   if (!data) {
     return (
-      <div role="status" aria-label={`Loading ${title}`}>
+      <div role="status" aria-label={t('card.loading', { title })}>
         <Skeleton className="h-64" />
       </div>
     );
   }
   // Before "empty": that nothing has arrived doesn't mean that there is nothing. A part of it would mislead, too.
   if (!isSynced(data)) {
-    return <EmptyState message="Not all of the data for this has been synced yet." />;
+    return <EmptyState message={t('card.notAllSynced')} />;
   }
   return (
     <div aria-busy={isPlaceholderData} className={cn(isPlaceholderData && 'opacity-60')}>

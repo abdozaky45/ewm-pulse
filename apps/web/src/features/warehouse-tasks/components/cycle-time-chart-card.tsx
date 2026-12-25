@@ -3,20 +3,15 @@ import type { Schemas } from '@ewm-pulse/contracts';
 import { describeRange, type Filters } from '@/features/filters';
 import { DURATION } from '@/shared/charts/chart-measure';
 import { LineChartCard } from '@/shared/charts/line-chart-card';
+import { t } from '@/shared/i18n';
 import { formatDay, formatWeekday } from '@/shared/lib/format';
 
 import { useCycleTime } from '../api/use-cycle-time';
 import { taskTypesWith } from '../lib/task-types';
 
 const FIGURES = {
-  medianSeconds: {
-    title: 'Median cycle time',
-    description: 'Half of the tasks took no longer than this.',
-  },
-  p90Seconds: {
-    title: '90th percentile of the cycle time',
-    description: 'Nine out of ten tasks took no longer than this.',
-  },
+  medianSeconds: { title: 'cycleTime.medianTitle', description: 'cycleTime.medianDescription' },
+  p90Seconds: { title: 'cycleTime.p90Title', description: 'cycleTime.p90Description' },
 } as const;
 
 interface CycleTimeChartCardProps extends Filters {
@@ -30,12 +25,13 @@ export function CycleTimeChartCard({ figure, ...filters }: CycleTimeChartCardPro
 
   return (
     <LineChartCard
-      {...FIGURES[figure]}
-      emptyMessage={`No task was confirmed ${describeRange(filters.range)}.`}
+      title={t(FIGURES[figure].title)}
+      description={t(FIGURES[figure].description)}
+      emptyMessage={t('tasks.noneConfirmed', { period: describeRange(filters.range) })}
       query={cycleTime}
       rows={(data) => rowsOf(data, figure)}
       xKey="startsAt"
-      xLabel="Day"
+      xLabel={t('chart.day')}
       hasTimeAxis
       formatX={formatDay}
       formatXLong={formatWeekday}

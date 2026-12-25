@@ -1,0 +1,36 @@
+export const tasks = {
+  'tasks.description': 'How much work gets done, what is waiting, and how long it takes.',
+
+  'taskType.putaway': 'Putaway',
+  'taskType.picking': 'Picking',
+  'taskType.internalMovement': 'Internal movement',
+  'taskType.physicalInventory': 'Physical inventory',
+  'taskType.postingChange': 'Posting change',
+  'taskType.unknown': 'Unknown type',
+
+  'throughput.title': 'Throughput',
+  'throughput.perDay': 'Confirmed tasks per day {period}, by type.',
+  'throughput.perHour': 'Confirmed tasks per hour {period}, by type.',
+  'throughput.hoursLimit': 'Hours are possible for up to {count} days.',
+  'throughput.oneBarPer': 'One bar per',
+  'throughput.hourly': 'Hourly',
+  'throughput.daily': 'Daily',
+
+  'aging.title': 'Open tasks by age',
+  'aging.description': 'Right now, by the time since they were created.',
+  'aging.oldest': 'The oldest is from {time}.',
+  'aging.empty': 'No open tasks right now: everything is done.',
+  'aging.age': 'Age',
+
+  'tasks.noneConfirmed': 'No task was confirmed {period}.',
+  'cycleTime.byType': 'Cycle time by type',
+  'cycleTime.byTypeDescription': 'From creation to confirmation, for tasks confirmed {period}.',
+  'cycleTime.type': 'Type',
+  'cycleTime.tasks': 'Tasks',
+  'cycleTime.median': 'Median',
+  'cycleTime.p90': '90th percentile',
+  'cycleTime.medianTitle': 'Median cycle time',
+  'cycleTime.medianDescription': 'Half of the tasks took no longer than this.',
+  'cycleTime.p90Title': '90th percentile of the cycle time',
+  'cycleTime.p90Description': 'Nine out of ten tasks took no longer than this.',
+} as const;

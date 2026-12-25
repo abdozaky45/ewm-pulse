@@ -172,9 +172,8 @@ describe('failures', () => {
   });
 
   it.each([
-    ['an HTML page from a proxy', () => new Response('<h1>Bad gateway</h1>', { status: 502 }), 502],
-    ['an empty error', () => new Response(null, { status: 500 }), 500],
-    ['JSON in another format', () => jsonResponse(500, { statusCode: 500 }), 500],
+    ['an empty error', () => new Response(null, { status: 404 }), 404],
+    ['JSON in another format', () => jsonResponse(404, { statusCode: 404 }), 404],
     ['a success without an envelope', () => jsonResponse(200, { id: '1' }), 200],
   ])('reports %s as an unexpected response', async (_, response, status) => {
     fetchMock.mockResolvedValue(response());
@@ -189,7 +188,7 @@ describe('failures', () => {
 
     const error = await failureOf(client.get('/bins'));
 
-    expect(error.message).toBe('The server is not available right now. Try again in a moment.');
+    expect(error).toMatchObject({ code: 'SERVER_UNAVAILABLE', status: 502, details: [] });
   });
 
   it('reports a request without an answer as a network error', async () => {

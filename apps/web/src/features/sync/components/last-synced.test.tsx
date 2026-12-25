@@ -45,7 +45,7 @@ function render() {
 it('shows the most recent sync and leads to the Sync page', async () => {
   renderWith(OLDER, RECENT);
 
-  const link = await screen.findByRole('link', { name: 'Synced 2 min ago' });
+  const link = await screen.findByRole('link', { name: 'Synced 2 minutes ago' });
   expect(link).toHaveAttribute('href', '/sync?warehouse=WH01');
   expect(link).toHaveAttribute('title', 'Mar 18, 12:57:50 Europe/Berlin');
 });
@@ -60,7 +60,7 @@ it('warns when a part of the data has problems', async () => {
   renderWith({ ...OLDER, health: 'failed' }, RECENT);
 
   expect(
-    await screen.findByRole('link', { name: 'Synced 2 min ago, with problems' }),
+    await screen.findByRole('link', { name: 'Synced 2 minutes ago, with problems' }),
   ).toBeInTheDocument();
 });
 

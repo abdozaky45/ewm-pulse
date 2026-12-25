@@ -76,8 +76,10 @@ describe('durations', () => {
   });
 
   it('can be put into groups', () => {
-    expect(formatGroup(0, 1, 'h')).toBe('Under 1 h');
-    expect(formatGroup(1, 4, 'h')).toBe('1–4 h');
+    expect(formatGroup(0, 1, 'hours')).toBe('Under 1 h');
+    expect(formatGroup(1, 4, 'hours')).toBe('1–4 h');
+    expect(formatGroup(0, 1, 'days')).toBe('Under 1 day');
+    expect(formatGroup(3, 7, 'days')).toBe('3–7 days');
     expect(formatGroup(7, null, 'days')).toBe('7 days or more');
   });
 
@@ -85,8 +87,13 @@ describe('durations', () => {
     expect([0, 9_999, 10_900, 180_000].map(formatAgo)).toEqual([
       'just now',
       'just now',
-      '10 s ago',
-      '3 min ago',
+      '10 seconds ago',
+      '3 minutes ago',
+    ]);
+    expect([HOUR, 47 * HOUR, 50 * HOUR].map(formatAgo)).toEqual([
+      '1 hour ago',
+      '47 hours ago',
+      '2 days ago',
     ]);
   });
 });

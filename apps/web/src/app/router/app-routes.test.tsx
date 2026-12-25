@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { t } from '@/shared/i18n';
 import { renderWithQuery } from '@/test/render-with-query';
 
 import { AppRoutes } from './app-routes';
@@ -25,8 +26,9 @@ beforeEach(() => {
   vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => undefined));
 });
 
-it.each(pages)('opens $label from its address', async ({ path, label }) => {
+it.each(pages)('opens $path', async ({ path, title }) => {
   renderAt(path);
+  const label = t(title);
 
   expect(await screen.findByRole('heading', { level: 1, name: label })).toBeInTheDocument();
   expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(label);
