@@ -1,4 +1,4 @@
-import { type HealthQuestion, reportHealth } from '../domain/sync-health';
+import { freshnessOf, type HealthQuestion, reportHealth } from '../domain/sync-health';
 import type { SyncRun, SyncRunStatus } from '../domain/sync-run';
 
 const MINUTE = 60_000;
@@ -91,4 +91,26 @@ it('forgets a failure to find the warehouses after the next success of any', () 
 
 it('judges the list of warehouses by its own runs', () => {
   expect(report([run('succeeded', 4, null)], { warehouseCodes: [null] }).health).toBe('upToDate');
+});
+
+describe('the freshness of several entities', () => {
+  it('is that of the oldest one, and ends when the first one is late', () => {
+    expect(
+      freshnessOf([
+        { lastSuccessAt: ago(10), everyMs: 30 * MINUTE },
+        { lastSuccessAt: ago(1), everyMs: 2 * MINUTE },
+      ]),
+    ).toEqual({ asOf: ago(10), lateAfter: new Date(ago(1).getTime() + 4 * MINUTE) });
+  });
+
+  it('is unknown while one of them was never synced', () => {
+    const everyMs = 2 * MINUTE;
+
+    expect(
+      freshnessOf([
+        { lastSuccessAt: ago(1), everyMs },
+        { lastSuccessAt: null, everyMs },
+      ]),
+    ).toEqual({ asOf: null, lateAfter: null });
+  });
 });

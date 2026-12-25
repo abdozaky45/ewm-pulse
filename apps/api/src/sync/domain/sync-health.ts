@@ -21,6 +21,14 @@ export interface HealthReport {
   readonly failures: readonly SyncFailure[];
 }
 
+/** The age of data that was made from several entities. */
+export interface Freshness {
+  /** All of it is at least as recent as this. `null` when some of it was never synced. */
+  readonly asOf: Date | null;
+  /** From then on, some of it is late, unless there is another sync before. */
+  readonly lateAfter: Date | null;
+}
+
 export interface HealthQuestion {
   /** Of one entity: the latest run of each status, for each warehouse. */
   readonly latestRuns: readonly SyncRun[];
@@ -64,8 +72,26 @@ function judge(hasFailed: boolean, lagMs: number | null, everyMs: number): SyncH
   if (lagMs === null) {
     return 'neverSynced';
   }
-  // It has missed at least one turn.
-  return lagMs > 2 * everyMs ? 'late' : 'upToDate';
+  return lagMs > allowedLagMs(everyMs) ? 'late' : 'upToDate';
+}
+
+/** Whoever is later than this has missed at least one turn. */
+function allowedLagMs(everyMs: number): number {
+  return 2 * everyMs;
+}
+
+export function freshnessOf(
+  entities: readonly { readonly lastSuccessAt: Date | null; readonly everyMs: number }[],
+): Freshness {
+  return {
+    asOf: earliestOf(entities.map(({ lastSuccessAt }) => lastSuccessAt)),
+    lateAfter: earliestOf(
+      entities.map(
+        ({ lastSuccessAt, everyMs }) =>
+          lastSuccessAt && new Date(lastSuccessAt.getTime() + allowedLagMs(everyMs)),
+      ),
+    ),
+  };
 }
 
 /** A run without a warehouse failed before it knew them, so any later success makes up for it. */

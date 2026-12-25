@@ -6,6 +6,7 @@ import { AppConfig } from '../../shared/config/app-config';
 import { TransactionRunner } from '../../shared/database/transaction-runner.port';
 import type { SyncEntity, SyncMode } from '../domain/sync-run';
 import { advanceWatermark, latestOf, planRun } from '../domain/watermark';
+import { DataVersions } from '../ports/data-versions.port';
 import { type SyncRunOutcome, SyncRunRepository } from '../ports/sync-run.repository.port';
 import { WatermarkRepository } from '../ports/watermark.repository.port';
 import type { EntitySync } from './entity-sync';
@@ -38,6 +39,7 @@ export class RunSyncUseCase {
     private readonly syncs: EntitySyncs,
     private readonly runs: SyncRunRepository,
     private readonly watermarks: WatermarkRepository,
+    private readonly versions: DataVersions,
     private readonly transactions: TransactionRunner,
     private readonly clock: Clock,
     private readonly config: AppConfig,
@@ -93,9 +95,21 @@ export class RunSyncUseCase {
     } catch (error) {
       logFailure(this.logger, warehouseCode ? `${entity} of ${warehouseCode}` : entity, error);
       await this.recordFailure(run.id, outcome(), error);
+      await this.announceChange(entity);
       throw error;
     }
     await this.cleanUp(sync, target);
+    await this.announceChange(entity);
+  }
+
+  /** Comes last, or somebody would keep what was there before. A failed run can have changed something, too. */
+  private async announceChange(entity: SyncEntity): Promise<void> {
+    try {
+      await this.versions.renew(entity);
+    } catch (cause) {
+      // Whoever keeps results also forgets them after a while.
+      this.logger.warn({ msg: `Could not announce that ${entity} has changed`, err: cause });
+    }
   }
 
   private async recordFailure(id: string, outcome: SyncRunOutcome, error: unknown): Promise<void> {

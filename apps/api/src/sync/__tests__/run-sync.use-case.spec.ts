@@ -7,6 +7,7 @@ import { Errors } from '../../shared/errors/errors';
 import { EntitySyncs } from '../application/entity-syncs';
 import { type RunSyncCommand, RunSyncUseCase } from '../application/run-sync.use-case';
 import { SyncEntityUseCase } from '../application/sync-entity.use-case';
+import type { DataVersions } from '../ports/data-versions.port';
 import { IncompleteJobError } from '../ports/queue.port';
 import {
   inMemoryStores,
@@ -41,6 +42,15 @@ let now: Date;
 let stores: ReturnType<typeof inMemoryStores>;
 let runs: InMemoryRuns;
 let watermarks: InMemoryWatermarks;
+/** What was announced, in the order in which it was. */
+let announced: string[];
+const versions: DataVersions = {
+  renew: (entity) => {
+    announced.push(entity);
+    return Promise.resolve();
+  },
+  read: () => Promise.resolve(announced.join()),
+};
 
 beforeEach(() => {
   Logger.overrideLogger(false);
@@ -48,6 +58,7 @@ beforeEach(() => {
   stores = inMemoryStores();
   runs = new InMemoryRuns();
   watermarks = new InMemoryWatermarks();
+  announced = [];
 });
 
 /** SAP with these records. What is stored stays when a test asks for another one. */
@@ -57,7 +68,16 @@ function connectTo(records: EwmRecords) {
   const config = testConfig();
   const clock = { now: () => now };
   const syncs = new EntitySyncs(sap, stores, config);
-  const run = new RunSyncUseCase(sap, syncs, runs, watermarks, NO_TRANSACTIONS, clock, config);
+  const run = new RunSyncUseCase(
+    sap,
+    syncs,
+    runs,
+    watermarks,
+    versions,
+    NO_TRANSACTIONS,
+    clock,
+    config,
+  );
   return {
     sap,
     run,
@@ -197,6 +217,40 @@ describe('a run that fails', () => {
       error: 'The API is stopping.',
       counts: { fetched: 100, stored: 100 },
     });
+  });
+});
+
+describe('announcing that the data has changed', () => {
+  it('comes after everything else', async () => {
+    const { run } = connectTo({ physicalStock: [] });
+    const unfinished: string[] = [];
+    jest.spyOn(stores.physicalStock, 'removeDailyTotalsBefore').mockImplementation(() => {
+      unfinished.push(...announced);
+      return Promise.resolve();
+    });
+
+    await run.execute({ entity: 'physicalStock', warehouseCode: 'WH01', mode: 'delta' });
+
+    expect(unfinished).toEqual([]);
+    expect(announced).toEqual(['physicalStock']);
+  });
+
+  it('also happens after a failure, because some pages may be stored', async () => {
+    const { run, sap } = connectTo({});
+    sap.failure = Errors.unavailable('SAP cannot be reached.');
+
+    await expect(run.execute(BINS)).rejects.toBe(sap.failure);
+
+    expect(announced).toEqual(['storageBins']);
+  });
+
+  it('may fail without harm', async () => {
+    const renew = jest.spyOn(versions, 'renew').mockRejectedValueOnce(new Error('no Redis'));
+
+    await connectTo({ storageBins: [bin('A', START)] }).run.execute(BINS);
+
+    expect(renew).toHaveBeenCalledTimes(1);
+    expect(lastRun()?.outcome?.error).toBeUndefined();
   });
 });
 
