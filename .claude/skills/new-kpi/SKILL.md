@@ -56,8 +56,6 @@ Add a method to the port of its data, `ports/task-figures.port.ts`, `storage-fig
   zone rules then exist twice.
 - Filter by `warehouse_code = ANY(${warehouseCodes})`. The list has only warehouses that SAP still has.
 - Include the first moment of a range, and exclude the last: `>= from AND < to`.
-- Avoid joining two large tables. For up to a minute after the first sync, PostgreSQL has no statistics and chooses a
-  slow plan. `countBins` in `persistence/prisma-storage.figures.ts` shows a way without a join.
 
 ## 4. Use case
 
@@ -107,8 +105,14 @@ The `new-endpoint` skill explains the decorators.
 2. **Bad parameters:** add the path to `KPIS` in `apps/api/test/kpis.spec.ts`.
 3. **Speed:** add the path to `apps/api/test/performance/kpis.performance.ts`, and run `pnpm test:performance` with
    nothing else running. The limit is 200 ms.
-4. When it is close to the limit, look at the plan with `EXPLAIN (ANALYZE)`. The mock has only 30 days, so also
-   think of a year. If an index is missing, add it with the `prisma-model` skill.
+4. A query that reads two large tables, or a long time, can be fast in this test and slow elsewhere. Look at its plan
+   with `EXPLAIN` in both extremes. If an index is missing, add it with the `prisma-model` skill.
+   - **Without statistics,** as in the first minute after the first sync: in a copy of the database, after
+     `DELETE FROM pg_statistic`.
+   - **With a year of a large warehouse:** a million tasks, or 200,000 stock records, after `ANALYZE`.
+
+   Look out for a nested loop, or a `SubPlan` without `hashed`, over a whole table. `countBins` in
+   `persistence/prisma-storage.figures.ts` had both once, and its comment says why.
 
 The test of the cache, `apps/api/test/integration/kpi-cache.spec.ts`, covers every KPI that uses `KpiAnswers`.
 

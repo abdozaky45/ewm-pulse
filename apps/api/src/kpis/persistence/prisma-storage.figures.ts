@@ -16,8 +16,11 @@ export class PrismaStorageFigures extends StorageFigures {
   }
 
   /**
-   * Asks the stock and not `storage_bins.is_empty`, which can be a day old. Not with a join: right after the first
-   * sync, PostgreSQL has no statistics yet, and would compare every bin with every stock record.
+   * Asks the stock and not `storage_bins.is_empty`, which can be a day old.
+   *
+   * Bins and stock are put in one list and grouped, because PostgreSQL can't choose a slow plan for that. It would
+   * compare every bin with every stock record for a join right after the first sync, when it has no statistics yet,
+   * and for `IN` as soon as the stock is too large for a hash table in memory.
    */
   countBins(warehouseCodes: readonly string[]): Promise<BinCounts[]> {
     return this.database.client.$queryRaw<BinCounts[]>`
@@ -25,16 +28,25 @@ export class PrismaStorageFigures extends StorageFigures {
         warehouse_code AS "warehouseCode",
         storage_type_code AS "storageTypeCode",
         count(*)::int AS "totalBins",
-        (count(*) FILTER (WHERE (warehouse_code, bin_code) IN (
-          SELECT warehouse_code, bin_code
+        (count(*) FILTER (WHERE has_stock))::int AS "occupiedBins"
+      FROM (
+        SELECT
+          warehouse_code,
+          max(storage_type_code) AS storage_type_code,
+          bool_or(is_bin) AS is_bin,
+          bool_or(NOT is_bin) AS has_stock
+        FROM (
+          SELECT warehouse_code, bin_code, storage_type_code, true AS is_bin
+          FROM storage_bins
+          WHERE warehouse_code = ANY(${warehouseCodes}) AND deleted_at IS NULL
+          UNION ALL
+          SELECT warehouse_code, bin_code, NULL, false
           FROM physical_stock
-          WHERE warehouse_code = ANY(${warehouseCodes})
-            AND bin_code IS NOT NULL
-            AND deleted_at IS NULL
-            AND quantity > 0
-        )))::int AS "occupiedBins"
-      FROM storage_bins
-      WHERE warehouse_code = ANY(${warehouseCodes}) AND deleted_at IS NULL
+          WHERE warehouse_code = ANY(${warehouseCodes}) AND deleted_at IS NULL AND quantity > 0
+        ) AS bins_and_stock
+        GROUP BY warehouse_code, bin_code
+      ) AS bins
+      WHERE is_bin
       GROUP BY 1, 2
       ORDER BY 1, 2`;
   }

@@ -85,7 +85,7 @@ without any work.
 - **Source:** `warehouse_tasks` (status, type, confirmed_at, canceled_at), `warehouse_orders` (status), and those of
   the KPIs below.
 - **Range:** only `canceledTasks` uses it.
-- **`asOf`** is that of the slowest data, the stock, which is synced every 30 minutes. Tasks are newer.
+- **`asOf`** is that of the oldest data behind it, usually the stock, which is synced every 30 minutes. Tasks are newer.
 - The last 24 hours end now, but the last sync was a little earlier. When it is a while ago, they look
   worse than they were. `stale` warns about that.
 
