@@ -117,16 +117,12 @@ describe('throughput', () => {
     const days = await kpi('throughput?from=2026-03-28&to=2026-03-30');
     const moments = 'from=2026-03-27T23:00:00Z&to=2026-03-29T22:00:00Z';
 
-    expect(days).toMatchObject({
-      total: 7,
-      range: { from: MIDNIGHTS[4], to: MIDNIGHTS[6] },
-      buckets: [{ isFinal: true }, { isFinal: true }],
-    });
+    expect(days).toMatchObject({ total: 7, range: { from: MIDNIGHTS[4], to: MIDNIGHTS[6] } });
     expect(days).toEqual(await kpi(`throughput?${moments}`));
   });
 
   it('counts per hour, of which one is missing when the clocks go forward', async () => {
-    // From midnight until four o’clock on Sunday.
+    // From midnight until four o’clock on Sunday. All of it is over.
     const answer = await kpi(
       'throughput?bucket=hour&from=2026-03-29T00:00:00%2B01:00&to=2026-03-29T04:00:00%2B02:00',
     );
@@ -135,9 +131,24 @@ describe('throughput', () => {
       bucket: 'hour',
       total: 1,
       buckets: [
-        { startsAt: '2026-03-28T23:00:00.000Z', endsAt: '2026-03-29T00:00:00.000Z', total: 1 },
-        { startsAt: '2026-03-29T00:00:00.000Z', endsAt: '2026-03-29T01:00:00.000Z', total: 0 },
-        { startsAt: '2026-03-29T01:00:00.000Z', endsAt: '2026-03-29T02:00:00.000Z', total: 0 },
+        {
+          startsAt: '2026-03-28T23:00:00.000Z',
+          endsAt: '2026-03-29T00:00:00.000Z',
+          total: 1,
+          isFinal: true,
+        },
+        {
+          startsAt: '2026-03-29T00:00:00.000Z',
+          endsAt: '2026-03-29T01:00:00.000Z',
+          total: 0,
+          isFinal: true,
+        },
+        {
+          startsAt: '2026-03-29T01:00:00.000Z',
+          endsAt: '2026-03-29T02:00:00.000Z',
+          total: 0,
+          isFinal: true,
+        },
       ],
     });
   });
