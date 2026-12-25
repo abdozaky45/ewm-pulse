@@ -3,8 +3,8 @@
 A warehouse operations dashboard built on SAP EWM OData APIs. It is public, open source and not
 affiliated with SAP SE.
 
-Work is split into phases, listed in the [README roadmap](README.md#roadmap). Do only the phase you were
-asked for, then stop for review. In the README it stays "In progress" until the user approves it.
+Work is split into phases, listed in the [README roadmap](README.md#roadmap). Do only the phase you were asked for,
+then stop for review. In the README it stays "In progress" until the user approves it.
 
 ## Layout
 
@@ -16,17 +16,16 @@ asked for, then stop for review. In the README it stays "In progress" until the 
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration               |
 | `packages/contracts` | API types generated from OpenAPI; never edited by hand           |
 | `e2e`                | Playwright tests of the whole application                        |
-| `docs/`              | `architecture.md`, `decisions/`, `sap/` (primer, sync strategy)  |
+| `docs/`              | `architecture.md`, `kpis.md`, `decisions/`, `sap/`               |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
 
 Use the matching skill in `.claude/skills/`: `new-feature` (a feature folder in the API), `new-endpoint` (any new or
 changed route), `prisma-model` (any schema change), `ewm-adapter` (anything read from SAP), `sync-entity` (anything
-of it that we store), `new-page`, `new-query-hook` (calling an endpoint) or `new-chart` (a chart or KPI tile).
+of it that we store), `new-kpi` (any number calculated from it), `new-page`, `new-query-hook` (calling an endpoint)
+or `new-chart` (a chart or KPI tile).
 
-## Commands
-
-Requires Node 24. Use pnpm, never npm or yarn.
+## Commands (Node 24; pnpm, never npm or yarn)
 
 | Command                        | Purpose                                                               |
 | ------------------------------ | --------------------------------------------------------------------- |
@@ -38,6 +37,7 @@ Requires Node 24. Use pnpm, never npm or yarn.
 | `pnpm test:integration`        | API against a real PostgreSQL and Redis; starts its own containers    |
 | `pnpm test:e2e`                | Build, then test in Chromium; needs `.env` and the services running   |
 | `pnpm test:sandbox`            | Ask the real SAP sandbox; needs a key, never runs in CI               |
+| `pnpm test:performance`        | Measure the KPIs; run it alone, never runs in CI                      |
 | `pnpm build`                   | Build every package                                                   |
 | `pnpm lint:fix`, `pnpm format` | Fix lint errors, format every file                                    |
 
@@ -55,12 +55,12 @@ Requires Node 24. Use pnpm, never npm or yarn.
 Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports`, `persistence`,
 `adapters`, `__tests__`. `src/health` is the example to copy, and `src/sync` the one with data and jobs.
 
-- Controllers receive, delegate and return. They hold no business rules.
-- One use case per file in `application`.
+- Controllers receive, delegate and return. They hold no business rules. One use case per file in `application`.
 - `domain` is plain TypeScript: no NestJS, no Prisma.
 - `application` depends only on `domain`, `ports` and, from `shared`, errors, `TransactionRunner`, `Clock`, `AppConfig`.
-- Ports are abstract classes and serve as their own injection tokens.
-- `persistence` and `adapters` implement ports; the feature's module connects them.
+  Like `domain`, it may use `shared/time`: days and hours come from there, never from `setHours`.
+- Ports are abstract classes and their own injection tokens. `persistence` and `adapters` implement them, and the
+  feature's module connects them.
 - Import another feature only from its `index.ts`. `src/shared` never imports a feature.
 
 ## API conventions
@@ -70,10 +70,9 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 - Controllers return `ok()`, `created()` or `paginated()` from `shared/http/envelope`.
 - Expected failures are thrown with `Errors.*` from `shared/errors/errors`, never as an
   `HttpException`. `diagnostics` and `cause` are logged; everything else reaches the client.
-- Route parameters called `id` or `<something>Id` must be UUIDs; the global pipe checks them. Name
-  identifiers from other systems differently, such as `warehouseCode`.
-- Repositories use `DatabaseContext`. Use cases group writes with `TransactionRunner.run`.
-- Settings come from `AppConfig`, never straight from `process.env`.
+- Route parameters called `id` or `<something>Id` must be UUIDs. Name others differently, such as `warehouseCode`.
+- Repositories use `DatabaseContext`. Use cases group writes with `TransactionRunner.run`. Settings come from
+  `AppConfig`, never straight from `process.env`.
 - Log with Nest's `Logger`. Never log a query string, a request body or a secret.
 
 ## Web conventions
@@ -83,12 +82,11 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 
 - A feature is imported only through its `index.ts`. Features and `shared` never import from `app`,
   and `shared` never imports a feature.
-- Types of requests and responses come from `@ewm-pulse/contracts`, never written by hand.
-- Requests go through `shared/api/client`, in one TanStack Query hook per endpoint.
+- Requests go through `shared/api/client`, in one TanStack Query hook per endpoint. Their types come from
+  `@ewm-pulse/contracts`, never written by hand.
 - A failed query is shown inline. A failed mutation is shown as a toast by `app/providers/query-client.ts`
   only, unless a form shows the whole error at its fields.
-- Colours come from `app/styles/tokens.css`, and charts from `shared/charts`.
-- Forms use `shared/ui/form`: react-hook-form with a zod schema.
+- Colours come from `app/styles/tokens.css`, charts from `shared/charts`, and forms from `shared/ui/form` (zod).
 - No Redux and no global client store. Server state lives in TanStack Query.
 
 ## SAP rules
@@ -96,25 +94,28 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 - All SAP access goes through `SapEwmPort`. Only `apps/api/src/ewm/adapters` knows OData, SAP fields or keys.
 - Never guess a field or a code. Prove it from SAP's documentation, or mark it as unverified in the primer.
 - The mock is the default. It must work without SAP access, and answer only what SAP would.
-- SAP is called from background jobs, never while serving a request. Only `/sap/status` may.
+- Only background jobs call SAP, never a request, except `/sap/status`.
 - The adapter never sends more than two requests at once. Only a full sync may mark records as deleted.
+
+## KPI rules
+
+- `docs/kpis.md` defines every number. Change the definition first, then the golden test, then the code.
+- KPIs read only PostgreSQL, add up in SQL, and go through `KpiAnswers`, which adds `asOf`, `stale` and the cache.
 
 ## Code rules
 
-- Files stay under 400 lines of code. Split a file rather than disabling the rule.
+- Files stay under 400 lines of code. Split them; don't disable the rule.
 - Fix type and lint errors. Don't hide them with `any`, casts or disable comments.
-- Add a dependency only in the change that first uses it.
-- No i18n. Authentication comes later as a global guard; don't add it until asked.
+- Add a dependency only in the change that first uses it. No i18n, and no authentication until asked.
 
 ## Secrets and data
 
-- Never commit secrets. Real values go in `.env`, which is ignored. Never read or print its contents.
-- Add new variables to `.env.example`, with a value only if it is a default for local development.
+- Never commit secrets. Real values go in `.env`, which is ignored; never read or print it. Add new variables to
+  `.env.example`, with a value only if it is a default for local development.
 - Use synthetic data only. No real warehouse data, customer names or company-specific details.
 
 ## Git workflow
 
-- `main` is the only branch. Commit to it directly; don't create feature branches.
-- Make small commits, one logical change each, using Conventional Commits.
+- `main` is the only branch. Commit to it directly, in small Conventional Commits, one logical change each.
 - Don't push or add a remote unless asked. Never skip the Git hooks with `--no-verify`.
 - No Co-authored-by trailers or other AI attribution in commit messages or pull requests.
