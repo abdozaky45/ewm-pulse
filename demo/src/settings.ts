@@ -3,7 +3,10 @@ import { resolve } from 'node:path';
 
 export const ROOT = resolve(import.meta.dirname, '../..');
 
-/** Not the ports of `pnpm dev` or of the browser tests, so that all of them can run at the same time. */
+/**
+ * Not the ports of `pnpm dev`, so that both can run at the same time. The browser tests can't: they build the web app
+ * again, which the demo is serving, so Vite refuses to serve it twice.
+ */
 const SAP_MOCK_PORT = 3181;
 const API_PORT = 3180;
 export const WEB_PORT = 4180;

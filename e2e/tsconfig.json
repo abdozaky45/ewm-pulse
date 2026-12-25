@@ -9,5 +9,5 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "tests"]
+  "include": ["*.config.ts", "tests", "screenshots"]
 }

@@ -8,6 +8,7 @@
   "scripts": {
     "e2e": "playwright test",
     "browser": "playwright install chromium",
+    "screenshots": "playwright test --config screenshots.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
