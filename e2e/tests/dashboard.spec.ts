@@ -174,7 +174,7 @@ test('a chart can be read as a table', async ({ page }) => {
   const table = throughput.getByRole('table', { name: 'Throughput' });
   // A header and seven days.
   await expect(table.getByRole('row')).toHaveCount(8);
-  await expect(table.getByRole('columnheader').first()).toHaveText('Day');
+  await expect(table.getByRole('columnheader').first()).toHaveText('Day (UTC)');
   await expect(chartIn(throughput)).toHaveCount(0);
 
   await throughput.getByRole('button', { name: 'View as chart' }).click();
