@@ -26,6 +26,7 @@ try {
   say('Starting the application …');
   start('the mock', ['src/main.ts'], 'apps/sap-mock', env);
   await waitFor(SAP_MOCK_ADDRESS);
+  const isCaughtUpAt = Date.now() + settings.catchesUpAfterMs;
   start('the API', ['--enable-source-maps', 'dist/main.js'], 'apps/api', env);
   await waitFor(`${API_ADDRESS}/health/ready`, { untilOk: true });
   const vite = binOf('vite', 'bin/vite.js', 'apps/web');
@@ -40,12 +41,29 @@ try {
   say(
     [
       `The demo is ready: ${WEB_ADDRESS}`,
-      'Its warehouses begin yesterday and catch up within a minute. After that, new work appears every few minutes.',
+      'Its warehouses begin yesterday, and until they have caught up, most numbers look odd.',
       'Press Ctrl+C to stop it.',
     ].join('\n'),
   );
+
+  // Doesn't keep the demo alive. Only its parts do.
+  setTimeout(() => void showThePresent(), isCaughtUpAt - Date.now()).unref();
 } catch (error) {
   process.stderr.write(`\n${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
   stopAll();
+}
+
+/** Syncs once more when the mock has caught up. Otherwise the last hours would be missing for up to a minute. */
+async function showThePresent(): Promise<void> {
+  try {
+    await fetch(`${API_ADDRESS}/api/v1/sync/trigger`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+  } catch {
+    // The API syncs every minute anyway.
+  }
+  say('The warehouses have caught up. From now on, new work appears every few minutes.');
 }

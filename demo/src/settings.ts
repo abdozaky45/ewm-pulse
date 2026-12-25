@@ -18,12 +18,16 @@ export const SAP_MOCK_ADDRESS = `http://localhost:${String(SAP_MOCK_PORT)}`;
 /** The mock begins a day ago and has caught up after a minute. From then on, it goes on in real time. */
 const TIME_SCALE = '1440';
 
+const DAY_MS = 24 * 60 * 60_000;
+
 export interface Settings {
   readonly databaseUrl: string;
   readonly redisUrl: string;
   readonly timeZone: string;
   readonly seed: number;
   readonly size: 'small' | 'medium' | 'large';
+  /** How long the clock of the mock needs until it shows the present. */
+  readonly catchesUpAfterMs: number;
   /** For every process of the demo. */
   readonly env: NodeJS.ProcessEnv;
 }
@@ -49,6 +53,7 @@ export function readSettings(): Settings {
     timeZone: process.env.TIME_ZONE ?? 'UTC',
     seed: Number(process.env.SAP_MOCK_SEED ?? 1),
     size: size === 'small' || size === 'large' ? size : 'medium',
+    catchesUpAfterMs: Number(timeScale) > 1 ? DAY_MS / (Number(timeScale) - 1) : 0,
     env: {
       ...process.env,
       DATABASE_URL: databaseUrl,
