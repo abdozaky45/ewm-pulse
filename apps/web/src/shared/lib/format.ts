@@ -90,6 +90,14 @@ function unitsFor(ms: number): [major: Unit, minor: Unit] {
   return ms < DAY ? ['h', 'min'] : ['d', 'h'];
 }
 
+/** `Under 1 h`, `1–4 h` or `24 h or more`: a group of durations, where `to` is not part of it. */
+export function formatGroup(from: number, to: number | null, unit: string): string {
+  if (to === null) {
+    return `${String(from)} ${unit} or more`;
+  }
+  return from === 0 ? `Under ${String(to)} ${unit}` : `${String(from)}–${String(to)} ${unit}`;
+}
+
 /** `just now` or `12 min ago` */
 export function formatAgo(ms: number): string {
   return ms < 10 * SECOND ? 'just now' : `${formatDuration(Math.floor(ms / SECOND) * SECOND)} ago`;

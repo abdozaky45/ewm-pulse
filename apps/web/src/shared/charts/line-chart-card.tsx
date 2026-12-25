@@ -27,6 +27,17 @@ import { AMOUNT } from './chart-measure';
 import { type ChartSeries, seriesColor, valueOf } from './chart-series';
 import { ChartTooltip } from './chart-tooltip';
 
+/** Room for half a label. Otherwise the first and the last one don't fit, and most others are left out with them. */
+const X_PADDING = { left: 20, right: 20 };
+
+interface LineChartCardProps<T extends FreshData, Row> extends CartesianChartProps<T, Row> {
+  /**
+   * Lets the axis begin near the lowest value, for a total whose small changes matter. The description has to say so,
+   * because the changes look larger than they are.
+   */
+  isZoomed?: boolean;
+}
+
 /** Values over time. A `null` value leaves a gap in its line. */
 export function LineChartCard<T extends FreshData, Row extends object>({
   xKey,
@@ -35,8 +46,9 @@ export function LineChartCard<T extends FreshData, Row extends object>({
   formatX = String,
   formatXLong = formatX,
   measure = AMOUNT,
+  isZoomed = false,
   ...card
-}: CartesianChartProps<T, Row>) {
+}: LineChartCardProps<T, Row>) {
   return (
     <ChartCard
       {...card}
@@ -66,9 +78,13 @@ export function LineChartCard<T extends FreshData, Row extends object>({
             <XAxis
               {...xAxisProps}
               dataKey={xKey}
+              padding={X_PADDING}
               tickFormatter={(value: string) => formatX(value, timeZone)}
             />
-            <YAxis {...yAxisFor(measure, maxOf(rows, series))} />
+            <YAxis
+              {...yAxisFor(measure, maxOf(rows, series))}
+              {...(isZoomed && { domain: ['auto', 'auto'] })}
+            />
             <Tooltip
               isAnimationActive={false}
               cursor={{ stroke: 'var(--chart-axis)' }}

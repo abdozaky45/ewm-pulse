@@ -109,9 +109,10 @@ export function labelOf(range: DateRange): string {
 /** For the end of a sentence, such as "Tasks confirmed in the last 7 days". */
 export function describeRange(range: DateRange): string {
   if (!('preset' in range)) {
-    return range.from === range.to
-      ? `on ${formatDays(range.from, range.to)}`
-      : `in ${formatDays(range.from, range.to)}`;
+    const { from, to } = range;
+    return from === to
+      ? `on ${formatDays(from, to)}`
+      : `between ${formatDays(from, from)} and ${formatDays(to, to)}`;
   }
   return range.preset === 'today' ? 'today' : `in the ${PRESET_LABELS[range.preset].toLowerCase()}`;
 }

@@ -111,7 +111,7 @@ it.each<[DateRange, { label: string; sentence: string; length: number; query: ob
     { from: '2026-02-27', to: '2026-02-28' },
     {
       label: 'Feb 27 – 28, 2026',
-      sentence: 'in Feb 27 – 28, 2026',
+      sentence: 'between Feb 27, 2026 and Feb 28, 2026',
       length: 2,
       // The API leaves the last day out.
       query: { from: '2026-02-27', to: '2026-03-01' },

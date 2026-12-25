@@ -10,6 +10,7 @@ import {
   formatDay,
   formatDays,
   formatDuration,
+  formatGroup,
   formatNumber,
   formatPercent,
   formatPreciseDuration,
@@ -69,6 +70,12 @@ describe('durations', () => {
     const almost = [59.6 * SECOND, HOUR - 1, 2 * HOUR - 1, DAY - 1];
 
     expect(almost.map(formatPreciseDuration)).toEqual(['1 min', '1 h', '2 h', '1 d']);
+  });
+
+  it('can be put into groups', () => {
+    expect(formatGroup(0, 1, 'h')).toBe('Under 1 h');
+    expect(formatGroup(1, 4, 'h')).toBe('1–4 h');
+    expect(formatGroup(7, null, 'days')).toBe('7 days or more');
   });
 
   it('say how long ago something was', () => {

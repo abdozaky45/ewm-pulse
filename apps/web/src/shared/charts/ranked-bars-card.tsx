@@ -35,7 +35,7 @@ export function RankedBarsCard<T extends FreshData, Row extends RankedBar>({
           tabIndex={0}
           role="region"
           aria-label={`${card.title}, scrollable`}
-          className="focus-visible:ring-ring max-h-72 overflow-y-auto rounded-md outline-none focus-visible:ring-2"
+          className="focus-visible:ring-ring max-h-96 overflow-y-auto rounded-md outline-none focus-visible:ring-2"
         >
           <ul className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 pr-3 text-sm">
             {rows.map(({ key, label, percent, detail }) => (

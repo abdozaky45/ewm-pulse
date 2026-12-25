@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import {
   Card,
@@ -51,12 +51,13 @@ export function DataCard<T extends FreshData>({
   ...content
 }: Props<T>) {
   const { data, error } = content.query;
+  const titleId = useId();
 
   return (
-    <Card className={cn('min-w-0', className)}>
+    <Card role="group" aria-labelledby={titleId} className={cn('min-w-0', className)}>
       <CardHeader>
         <CardTitle>
-          <h2>{title}</h2>
+          <h2 id={titleId}>{title}</h2>
         </CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
         {/* As high as the title, although a button is higher. */}

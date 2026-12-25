@@ -87,7 +87,7 @@ export function BarChartCard<T extends FreshData, Row extends object>({
             <YAxis {...yAxisFor(measure, maxOf(rows, series, { stacked }))} />
             <Tooltip
               isAnimationActive={false}
-              cursor={{ fill: 'var(--muted)' }}
+              cursor={{ fill: 'var(--muted)', stroke: 'none' }}
               content={({ active, payload, label }) => (
                 <ChartTooltip
                   {...{ active, payload, label }}

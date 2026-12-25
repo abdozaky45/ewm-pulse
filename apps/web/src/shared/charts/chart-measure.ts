@@ -12,6 +12,9 @@ export interface Measure {
 
 export const AMOUNT: Measure = { format: formatNumber, formatTick };
 
+/** For an axis that shows small differences between large numbers. In short form, its ticks would all be the same. */
+export const EXACT_AMOUNT: Measure = { format: formatNumber, formatTick: formatNumber };
+
 const [SECOND, MINUTE, HOUR, DAY] = [1, 60, 3_600, 86_400];
 
 /** From the clock and the calendar: nobody thinks in steps of 2,500 seconds. */
