@@ -63,6 +63,10 @@ export function useSyncRuns(query: SyncRunsQuery) {
 `{ items, pagination }` for a paginated route. Path parameters go in `path: { id }`.
 `src/shared/ui/table.tsx` and `pager.tsx` show such a list.
 
+For a KPI, spread `LIVE_DATA` from `src/shared/api/live-data.ts` into the options. It asks again every minute
+and on focus, but not in a hidden tab. The filters in the header go into the key and, with `toRangeQuery`,
+into the request; see the `dashboard-card` skill.
+
 Retries and caching are set in `src/app/providers/query-client.ts`: network and server errors are
 retried twice, a rejected request never. Override them only for a reason, and write the reason down as
 `src/features/system-status/api/use-readiness.ts` does.
@@ -87,7 +91,7 @@ Every failed call is an `ApiError` (`src/shared/api/api-error.ts`) with `code`, 
 
 | What failed | Who shows it                                                               | What you do                                  |
 | ----------- | -------------------------------------------------------------------------- | -------------------------------------------- |
-| A query     | The component, where the data would be, with `QueryError` or a chart card  | Handle `error` before `data`                 |
+| A query     | The component, where the data would be, with `QueryError`, or its card     | Handle `error` before `data`                 |
 | A mutation  | The mutation cache, as one toast                                           | Nothing. Don't show another message          |
 | A form      | `Form`, at each field. What has no field on the screen goes into the toast | Return `mutateAsync(values)` from `onSubmit` |
 
@@ -114,6 +118,9 @@ if (!data) {
 Render the component with `renderWithQuery` and answer `fetch` with the helpers in
 `src/test/api-responses.ts`. Cover loading, the data and the error, as
 `src/features/system-status/components/system-status-panel.test.tsx` does.
+
+The cards of the dashboard are tested without their hook; see the `dashboard-card` skill. A hook that turns
+its arguments into something else then needs a test of its own, as `use-throughput.test.tsx`.
 
 ## Done when
 

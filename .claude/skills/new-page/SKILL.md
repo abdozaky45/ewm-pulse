@@ -5,7 +5,7 @@ description: Add a page to the web app in apps/web - feature folder, page compon
 
 # New page
 
-The example to follow is the Sync page: `apps/web/src/features/sync/pages/sync-page.tsx`. All paths
+The example to follow is `apps/web/src/features/warehouse-tasks/pages/warehouse-tasks-page.tsx`. All paths
 below start at `apps/web/`.
 
 ## 1. Page component
@@ -15,20 +15,32 @@ the folders you have a file for: `api/`, `components/`, `pages/`, `types/`.
 
 ```tsx
 // src/features/resources/pages/resources-page.tsx
+import { useFilters } from '@/features/filters';
 import { PageHeader } from '@/shared/ui/page-header';
 
+import { ActiveResourcesCard } from '../components/active-resources-card';
+import { ResourcesByTypeCard } from '../components/resources-by-type-card';
+
 export function ResourcesPage() {
+  const { warehouseCode, range } = useFilters();
+
   return (
     <>
-      <PageHeader title="Resources" />
-      {/* components of this feature */}
+      <PageHeader title="Resources" description="Who is working, and with what." />
+      <div className="grid gap-6 xl:grid-cols-2">
+        <ActiveResourcesCard warehouseCode={warehouseCode} />
+        <ResourcesByTypeCard warehouseCode={warehouseCode} range={range} />
+      </div>
     </>
   );
 }
 ```
 
 - `PageHeader` renders the only `<h1>` and sets the title of the browser tab.
-- A page only arranges components. Requests and logic go in the feature's `api/` and `components/`.
+- A page only reads the filters and arranges components. Requests and logic go in the feature's `api/` and
+  `components/`. Every card on it follows the `dashboard-card` skill.
+- One column on a tablet, two from `xl` on. Put cards of about the same height next to each other, because
+  the lower one is stretched.
 
 ## 2. Public index
 
@@ -50,10 +62,12 @@ in the sidebar.
   path: '/resources',
   label: 'Resources',
   icon: ForkliftIcon, // from lucide-react
+  hasFilters: true, // whether the warehouse and the time in the header change something here
   Component: lazyPage(async () => (await import('@/features/resources')).ResourcesPage),
 },
 ```
 
+- Links to the page keep the filters. In a component, add them with `useFilterSearch()`.
 - Keep the `import()` inside `lazyPage`, so the page gets its own chunk. A static import of the same
   feature anywhere in `src/app` would undo that.
 - Use the label as the title of the page: `app-routes.test.tsx` opens every page in the list and looks
@@ -78,10 +92,11 @@ A boundary is for bugs. Errors of requests are shown by the component that made 
 
 ## 5. Tests
 
-The route is covered as soon as the page is in the list. Test the components of the feature, next to
-their files, as `src/features/system-status/components/system-status-panel.test.tsx` does.
+The route is covered as soon as the page is in the list. Test its cards as the `dashboard-card` skill says.
+Then add the page to `PAGES` in `e2e/tests/smoke.spec.ts`, to `CARDS` in `e2e/tests/dashboard.spec.ts` and
+to `PAGES` in `e2e/screenshots/pages.spec.ts`.
 
 ## Done when
 
 - `pnpm check` passes.
-- The page works in the browser in both themes and at phone width.
+- The page works in the browser in both themes, at 1280 and 768 pixels and at phone width.
