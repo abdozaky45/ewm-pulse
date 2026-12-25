@@ -3,8 +3,10 @@ import type { AddressInfo } from 'node:net';
 
 import { createSapMock } from '@ewm-pulse/sap-mock';
 
-/** Fewer than the adapter asks for, so that every long list has links to follow. */
-const MAX_PAGE_SIZE = 100;
+type MockOptions = Pick<NonNullable<Parameters<typeof createSapMock>[0]>, 'size' | 'maxPageSize'>;
+
+/** A page has fewer records than the adapter asks for, so that every long list has links to follow. */
+const SMALL: MockOptions = { size: 'small', maxPageSize: 100 };
 
 /** Returns `true` when it answered the request, so that the mock doesn't. */
 export type Interceptor = (request: IncomingMessage, response: ServerResponse) => boolean;
@@ -25,8 +27,8 @@ export interface TestSapMock {
 }
 
 /** Runs the SAP mock on a free port, inside the process of the test. */
-export async function startSapMock(now: Date): Promise<TestSapMock> {
-  const mock = createSapMock({ size: 'small', maxPageSize: MAX_PAGE_SIZE, now: () => running.now });
+export async function startSapMock(now: Date, options = SMALL): Promise<TestSapMock> {
+  const mock = createSapMock({ ...options, now: () => running.now });
   await mock.ready();
 
   let open = 0;

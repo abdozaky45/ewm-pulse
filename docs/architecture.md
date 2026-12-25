@@ -263,6 +263,7 @@ code, which ESLint enforces, and a dependency is added only in the change that f
 | Unit        | `__tests__/` and `test/` in the API, beside the file in the web app | Nothing outside the process        |
 | Contract    | `*.contract.spec.ts` in `apps/api/src/ewm`                          | The SAP mock, in the same process  |
 | Sandbox     | `*.sandbox.ts` in the API                                           | The SAP sandbox, by hand only      |
+| Performance | `*.performance.ts` in the API                                       | As integration tests, by hand only |
 | Integration | `apps/api/test/integration/`, and `*.integration.ts` in a feature   | PostgreSQL and Redis in containers |
 | e2e         | `e2e/`                                                              | The built apps, in Chromium        |
 

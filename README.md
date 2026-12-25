@@ -142,10 +142,11 @@ APIs and the concepts behind them, and says what is verified and what isn't.
 | `pnpm test:integration` | The API against a real PostgreSQL and Redis, in containers it starts itself | Docker                             |
 | `pnpm test:e2e`         | Builds the apps and opens them in Chromium                                  | `.env`, and the services running   |
 | `pnpm test:sandbox`     | Reads the SAP sandbox, and syncs it into a container                        | Docker and a key, or it is skipped |
+| `pnpm test:performance` | Measures each KPI on all data of the mock; run it with nothing else running | Docker                             |
 
 Before the first e2e run, download the browser with `pnpm --filter e2e browser`.
 
-[CI](.github/workflows/ci.yml) runs all of this, except the sandbox test, for every pull request and every
+[CI](.github/workflows/ci.yml) runs all of this, except the last two, for every pull request and every
 push to `main`. It also checks that the generated API types and the migrations are up to date, builds the
 API's Docker image, and looks for secrets in the whole history.
 
