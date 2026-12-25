@@ -12,6 +12,7 @@ import {
 } from './card';
 import { EmptyState } from './empty-state';
 import { type FreshData, Freshness } from './freshness';
+import { isSynced } from './is-synced';
 import { QueryError } from './query-error';
 import { Skeleton } from './skeleton';
 
@@ -98,6 +99,10 @@ function renderContent<T extends FreshData>({
         <Skeleton className="h-64" />
       </div>
     );
+  }
+  // Before "empty": that nothing has arrived doesn't mean that there is nothing. A part of it would mislead, too.
+  if (!isSynced(data)) {
+    return <EmptyState message="Not all of the data for this has been synced yet." />;
   }
   return (
     <div aria-busy={isPlaceholderData} className={cn(isPlaceholderData && 'opacity-60')}>

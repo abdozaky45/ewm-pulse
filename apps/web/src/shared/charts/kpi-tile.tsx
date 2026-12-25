@@ -11,6 +11,7 @@ import { Link, type To } from 'react-router';
 import { Card, CardContent } from '@/shared/ui/card';
 import type { CardQuery } from '@/shared/ui/data-card';
 import { type FreshData, Freshness } from '@/shared/ui/freshness';
+import { isSynced } from '@/shared/ui/is-synced';
 import { QueryError } from '@/shared/ui/query-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 
@@ -108,7 +109,9 @@ function Content<T extends FreshData>({
     );
   }
 
-  const value = valueOf(data);
+  // Before the first sync, every number is zero, and "0 overdue" would be good news.
+  const isKnown = isSynced(data);
+  const value = isKnown ? valueOf(data) : null;
   return (
     <div
       aria-busy={isPlaceholderData}
@@ -117,8 +120,8 @@ function Content<T extends FreshData>({
       <p className="text-3xl font-semibold tracking-tight">
         {value === null ? '–' : format(value)}
       </p>
-      {trend && <Trend {...trend(data)} />}
-      {note && <Note {...note(data)} />}
+      {isKnown && trend && <Trend {...trend(data)} />}
+      {isKnown && note && <Note {...note(data)} />}
       <div className="mt-auto pt-2">
         <Freshness {...data} />
       </div>

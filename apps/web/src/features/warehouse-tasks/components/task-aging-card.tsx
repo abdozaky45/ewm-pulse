@@ -10,9 +10,9 @@ import { taskTypesWith } from '../lib/task-types';
 /** Whether work is lying around. */
 export function TaskAgingCard({ warehouseCode }: Pick<Filters, 'warehouseCode'>) {
   const aging = useTaskAging({ warehouseCode });
-  const { byType, oldestCreatedAt, timeZone } = aging.data ?? {};
+  const { asOf, byType, oldestCreatedAt, timeZone } = aging.data ?? {};
   const oldest =
-    oldestCreatedAt && timeZone
+    asOf && oldestCreatedAt && timeZone
       ? ` The oldest is from ${formatDateTime(oldestCreatedAt, timeZone)}.`
       : '';
 

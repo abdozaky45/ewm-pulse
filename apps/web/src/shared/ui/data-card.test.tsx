@@ -54,12 +54,20 @@ it('warns when the data is stale, but still shows it', () => {
   expect(screen.getByText('3 tasks')).toBeInTheDocument();
 });
 
-it('says that there was no sync yet, instead of when it was', () => {
-  renderCard(loaded({ ...FRESH, asOf: null, stale: true, count: 0 }));
+it.each([0, 3])(
+  'shows nothing before the first sync is complete, with %i tasks so far',
+  (count) => {
+    renderCard(loaded({ ...FRESH, asOf: null, stale: true, count }));
 
-  expect(screen.getByText('Not synced yet')).toBeInTheDocument();
-  expect(screen.getByText('Stale')).toBeInTheDocument();
-});
+    expect(
+      screen.getByText('Not all of the data for this has been synced yet.'),
+    ).toBeInTheDocument();
+    expect(drawContent).not.toHaveBeenCalled();
+
+    expect(screen.getByText('Not synced yet')).toBeInTheDocument();
+    expect(screen.getByText('Stale')).toBeInTheDocument();
+  },
+);
 
 it('explains why there is nothing, instead of showing empty content', () => {
   renderCard(loaded({ ...FRESH, count: 0 }));

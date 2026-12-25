@@ -66,6 +66,19 @@ it('leaves an unchanged value neutral', () => {
   expect(screen.getByText('0%')).not.toHaveClass('text-critical-text');
 });
 
+it('says nothing about a number before the first sync is complete', () => {
+  renderTile({
+    query: loaded({ ...FRESH, asOf: null, stale: true, count: 0 }),
+    note: () => ({ text: 'None is overdue' }),
+    trend: () => ({ change: -100, goodWhen: 'down', period: 'vs yesterday' }),
+  });
+
+  expect(screen.getByText('–')).toBeInTheDocument();
+  expect(screen.getByText('Not synced yet')).toBeInTheDocument();
+  expect(screen.queryByText('None is overdue')).not.toBeInTheDocument();
+  expect(screen.queryByText(/vs yesterday/)).not.toBeInTheDocument();
+});
+
 it('has no arrow when there is nothing to compare with', () => {
   renderTile({ trend: () => ({ change: null, goodWhen: 'up', period: 'vs yesterday' }) });
 

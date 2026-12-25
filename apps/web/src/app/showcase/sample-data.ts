@@ -77,7 +77,8 @@ const loaded = (data: Sample): CardQuery<Sample> => ({
 export const queries = {
   loaded: loaded(sample),
   stale: loaded({ ...sample, stale: true }),
-  empty: loaded({ ...sample, asOf: null, stale: true, days: [], storageTypes: [] }),
+  empty: loaded({ ...sample, days: [], storageTypes: [] }),
+  notSynced: loaded({ ...sample, asOf: null, stale: true, days: [], storageTypes: [] }),
   updating: { ...loaded(sample), isPlaceholderData: true },
   loading: { ...loaded(sample), data: undefined },
   failed: {

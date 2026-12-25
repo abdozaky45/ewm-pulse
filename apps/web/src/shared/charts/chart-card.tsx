@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { DataCard, type DataCardProps } from '@/shared/ui/data-card';
 import type { FreshData } from '@/shared/ui/freshness';
+import { isSynced } from '@/shared/ui/is-synced';
 
 import { type ChartColumn, ChartTable } from './chart-table';
 
@@ -33,7 +34,7 @@ export function ChartCard<T extends FreshData, Row>({
 }: Props<T, Row>) {
   const [isTable, setIsTable] = useState(false);
   const { data, error } = card.query;
-  const hasRows = data !== undefined && !error && rowsOf(data).length > 0;
+  const hasRows = data !== undefined && !error && isSynced(data) && rowsOf(data).length > 0;
   const Icon = isTable ? ChartColumnIcon : TableIcon;
   const toggleLabel = isTable ? 'View as chart' : 'View as table';
 

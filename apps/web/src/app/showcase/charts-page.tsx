@@ -64,6 +64,12 @@ export function ChartsPage() {
           <KpiTile label="Loading" query={queries.loading} value={() => 0} />
           <KpiTile label="Error" query={queries.failed} value={() => 0} to="/deliveries" />
           <KpiTile
+            label="Not synced"
+            query={queries.notSynced}
+            value={() => 0}
+            note={() => ({ text: 'Never shown' })}
+          />
+          <KpiTile
             label="Nothing to divide"
             query={queries.empty}
             value={() => null}

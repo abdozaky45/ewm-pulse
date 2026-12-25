@@ -74,6 +74,20 @@ export function describeCardStates<T extends FreshData>({
       expect(refetch).toHaveBeenCalledTimes(1);
     });
 
+    it('claims nothing before the first sync, when everything is zero', () => {
+      const card = show(loaded({ ...(empty?.data ?? data), asOf: null, stale: true }));
+
+      expect(card.getByText('Not synced yet')).toBeInTheDocument();
+      // A chart or a table says so. A tile has only a number.
+      expect(
+        card.getByText(/^(Not all of the data for this has been synced yet\.|–)$/),
+      ).toBeVisible();
+      expect(card.queryByRole('button', { name: 'View as table' })).not.toBeInTheDocument();
+      if (empty) {
+        expect(card.queryByText(empty.message)).not.toBeInTheDocument();
+      }
+    });
+
     if (empty) {
       it('explains why it is empty', () => {
         expect(show(loaded(empty.data)).getByText(empty.message)).toBeInTheDocument();
