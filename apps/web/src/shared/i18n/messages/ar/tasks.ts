@@ -20,6 +20,8 @@ export const tasks = {
   'throughput.oneBarPer': 'عمود لكل',
   'throughput.hourly': 'كل ساعة',
   'throughput.daily': 'كل يوم',
+  'throughput.todaySoFar': 'اليوم حتى الآن',
+  'throughput.hourSoFar': 'هذه الساعة حتى الآن',
 
   'aging.title': 'المهام المفتوحة حسب العمر',
   'aging.description': 'في هذه اللحظة، حسب الوقت المنقضي منذ إنشائها.',

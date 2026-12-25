@@ -18,6 +18,8 @@ interface XAxisTexts {
   formatXLong?: FormatX;
   /** Whether there are days or hours on it, so that the chart has to say whose. */
   hasTimeAxis?: boolean;
+  /** The day or hour that goes on, whose number still grows, and how to call it, such as "Today so far". */
+  unfinished?: { x: string; label: string } | undefined;
 }
 
 /** What a chart with an x-axis takes, whatever it draws. */
@@ -55,18 +57,20 @@ const yAxisProps = {
 
 /** Everything that a chart writes about its x-axis. A time zone is named once in the title, or with a lonely time. */
 export function xTextsOf(
-  { xLabel, formatX = String, formatXLong = formatX, hasTimeAxis = false }: XAxisTexts,
+  { xLabel, formatX = String, formatXLong = formatX, hasTimeAxis = false, unfinished }: XAxisTexts,
   timeZone: string,
 ) {
   const alone = (text: string) => (hasTimeAxis ? withZone(text, timeZone) : text);
+  const withNote = (text: string, value: string) =>
+    value === unfinished?.x ? `${text} · ${unfinished.label}` : text;
   return {
     title: alone(xLabel),
     /** For the axis. */
     short: (value: string) => isolate(formatX(value, timeZone)),
     /** For the table, under the title. */
-    long: (value: string) => formatXLong(value, timeZone),
+    long: (value: string) => withNote(formatXLong(value, timeZone), value),
     /** For the tooltip, and for whoever only hears the chart. */
-    alone: (value: string) => alone(formatXLong(value, timeZone)),
+    alone: (value: string) => withNote(alone(formatXLong(value, timeZone)), value),
   };
 }
 

@@ -13,7 +13,7 @@ export interface ThroughputQuery extends KpiQuery {
 export interface Throughput extends TaskTotals {
   readonly range: TimeRange;
   readonly bucket: BucketSize;
-  readonly buckets: readonly (Bucket & TaskTotals)[];
+  readonly buckets: readonly (Bucket & TaskTotals & { readonly isFinal: boolean })[];
 }
 
 /** How much work gets done, and when? */
@@ -33,7 +33,7 @@ export class GetThroughputUseCase {
         checkRange: (range) => chooseBucketSize(range, bucket),
       },
       query,
-      async ({ warehouseCodes, range }) => {
+      async ({ warehouseCodes, range, now }) => {
         const size = chooseBucketSize(range, bucket);
         const buckets = bucketsOf(range, size);
         const counts = await this.tasks.countConfirmedTasks(warehouseCodes, buckets);
@@ -44,6 +44,8 @@ export class GetThroughputUseCase {
           buckets: buckets.map((it, index) => ({
             ...it,
             ...totalsOf(counts.filter((count) => count.bucket === index)),
+            // A range never goes beyond now, so what ends now goes on.
+            isFinal: it.endsAt < now,
           })),
         };
       },

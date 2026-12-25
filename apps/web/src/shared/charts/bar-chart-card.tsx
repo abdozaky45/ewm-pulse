@@ -27,7 +27,7 @@ import {
 } from './chart-frame';
 import { ChartLegend } from './chart-legend';
 import { AMOUNT } from './chart-measure';
-import { type ChartSeries, seriesColor, valueOf } from './chart-series';
+import { type ChartSeries, LIGHTER, seriesColor, valueOf } from './chart-series';
 import { ChartTooltip } from './chart-tooltip';
 import { Plot } from './plot';
 
@@ -49,12 +49,13 @@ export function BarChartCard<T extends FreshData, Row extends object>({
   formatX,
   formatXLong,
   hasTimeAxis,
+  unfinished,
   measure = AMOUNT,
   stacked = false,
   ...card
 }: BarChartCardProps<T, Row>) {
   const xTexts = (timeZone: string) =>
-    xTextsOf({ xLabel, formatX, formatXLong, hasTimeAxis }, timeZone);
+    xTextsOf({ xLabel, formatX, formatXLong, hasTimeAxis, unfinished }, timeZone);
 
   return (
     <ChartCard
@@ -72,7 +73,7 @@ export function BarChartCard<T extends FreshData, Row extends object>({
     >
       {(rows, { timeZone }) => (
         <>
-          <ChartLegend series={series} />
+          <ChartLegend series={series} lighter={unfinished?.label} />
           <Plot>
             <BarChart
               responsive
@@ -109,9 +110,11 @@ export function BarChartCard<T extends FreshData, Row extends object>({
                   fill={seriesColor(item, index)}
                   maxBarSize={MAX_BAR_WIDTH}
                   isAnimationActive={false}
-                  {...(stacked
-                    ? { stackId: 'all', shape: segmentShape(series.slice(index + 1)) }
-                    : { radius: BAR_RADIUS })}
+                  {...(stacked && { stackId: 'all' })}
+                  shape={barShape({
+                    above: stacked ? series.slice(index + 1) : [],
+                    isLighter: (row) => unfinished !== undefined && row[xKey] === unfinished.x,
+                  })}
                 />
               ))}
             </BarChart>
@@ -123,10 +126,17 @@ export function BarChartCard<T extends FreshData, Row extends object>({
   );
 }
 
-/** A part of a stacked bar. Only the uppermost one has round corners, and the others leave a gap above them. */
-function segmentShape<Row>(above: readonly ChartSeries<Row>[]) {
-  return function Segment({ x, y, width, height, fill, payload }: BarShapeProps) {
-    const isTop = above.every((item) => !valueOf(payload as Row, item));
+interface BarOptions<Row> {
+  /** The series on top of this one. */
+  above: readonly ChartSeries<Row>[];
+  isLighter: (row: Row) => boolean;
+}
+
+/** A bar, or a part of a stacked one. Only the uppermost part has round corners, and the others leave a gap above. */
+function barShape<Row>({ above, isLighter }: BarOptions<Row>) {
+  return function BarOrPart({ x, y, width, height, fill, payload }: BarShapeProps) {
+    const row = payload as Row;
+    const isTop = above.every((item) => !valueOf(row, item));
     // A small part stays visible, even if that leaves no gap.
     const gap = isTop || height <= GAP ? 0 : GAP;
     return (
@@ -135,6 +145,7 @@ function segmentShape<Row>(above: readonly ChartSeries<Row>[]) {
         y={y + gap}
         height={height - gap}
         radius={isTop ? BAR_RADIUS : 0}
+        fillOpacity={isLighter(row) ? LIGHTER : 1}
       />
     );
   };

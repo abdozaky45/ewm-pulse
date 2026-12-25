@@ -1,5 +1,5 @@
 import type { Schemas } from '@ewm-pulse/contracts';
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,12 +37,14 @@ const DATA: Throughput = {
       endsAt: '2026-03-17T23:00:00.000Z',
       total: 1_250,
       byType: { ...NO_TASKS, picking: 1_240, unknown: 10 },
+      isFinal: true,
     },
     {
       startsAt: '2026-03-17T23:00:00.000Z',
       endsAt: '2026-03-18T12:00:00.000Z',
       total: 0,
       byType: NO_TASKS,
+      isFinal: false,
     },
   ],
 };
@@ -71,8 +73,25 @@ it('counts tasks per day, only for types that have some', async () => {
   expect(await readTable('Throughput')).toEqual([
     ['Day (Europe/Berlin)', 'Picking', 'Unknown type', 'Total'],
     ['Tue, Mar 17', '1,240', '10', '1,250'],
-    ['Wed, Mar 18', '0', '0', '0'],
+    ['Wed, Mar 18 · Today so far', '0', '0', '0'],
   ]);
+});
+
+it('explains the lighter bar of the day or the hour that goes on, when there is one', () => {
+  const legend = () => screen.getAllByRole('listitem').map(({ textContent }) => textContent);
+  answer(loaded(DATA));
+
+  renderAt(<ThroughputCard warehouseCode={undefined} range={WEEK} bucket="day" />);
+  expect(legend()).toEqual(['Picking', 'Unknown type', 'Today so far']);
+  cleanup();
+
+  renderAt(<ThroughputCard warehouseCode={undefined} range={WEEK} bucket="hour" />);
+  expect(legend()).toContain('This hour so far');
+  cleanup();
+
+  answer(loaded({ ...DATA, buckets: DATA.buckets.slice(0, 1) }));
+  renderAt(<ThroughputCard warehouseCode={undefined} range={WEEK} bucket="day" />);
+  expect(legend()).toEqual(['Picking', 'Unknown type']);
 });
 
 it('counts tasks per hour, on the clocks of the warehouses', async () => {

@@ -43,8 +43,8 @@ const throughput: Schemas['ThroughputDto'] = {
   total: 2 * total,
   byType,
   buckets: [
-    { ...YESTERDAY, total, byType },
-    { ...TODAY, total, byType },
+    { ...YESTERDAY, total, byType, isFinal: true },
+    { ...TODAY, total, byType, isFinal: false },
   ],
 };
 const taskAging: Schemas['TaskAgingDto'] = {

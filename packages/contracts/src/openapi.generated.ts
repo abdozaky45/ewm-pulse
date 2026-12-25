@@ -715,6 +715,8 @@ export interface components {
              * @description Not part of it.
              */
             readonly endsAt: string;
+            /** @description False for the hour or day that goes on, whose numbers still grow. */
+            readonly isFinal: boolean;
             /** Format: date-time */
             readonly startsAt: string;
             readonly total: number;

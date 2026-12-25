@@ -102,6 +102,8 @@ without any work.
 - **Parameter:** `bucket` is `hour` or `day`. By default, hours for up to two days, and days for more.
 - **Source:** `warehouse_tasks`: status, type, confirmed_at. Tasks that SAP has deleted since still count.
 - Hours and days without any task are there, with zeros.
+- **The hour or day that goes on** has `isFinal` false. Its number still grows, so it says nothing about a drop. The
+  chart shows it lighter, as "today so far" or "this hour so far".
 - **Caveats**
   - It counts movements, not pieces: one task can move a screw or a full pallet.
   - A posting change or a count is a task, too, though nothing moves. That is why it is split by type.

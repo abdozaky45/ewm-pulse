@@ -11,8 +11,8 @@ import { type ThroughputQuery, useThroughput } from '../api/use-throughput';
 import { taskTypesWith } from '../lib/task-types';
 
 const TEXTS = {
-  day: { description: 'throughput.perDay', x: 'chart.day' },
-  hour: { description: 'throughput.perHour', x: 'chart.hour' },
+  day: { description: 'throughput.perDay', x: 'chart.day', soFar: 'throughput.todaySoFar' },
+  hour: { description: 'throughput.perHour', x: 'chart.hour', soFar: 'throughput.hourSoFar' },
 } as const;
 
 interface ThroughputCardProps extends ThroughputQuery {
@@ -25,7 +25,8 @@ interface ThroughputCardProps extends ThroughputQuery {
 export function ThroughputCard({ hint, action, ...query }: ThroughputCardProps) {
   const throughput = useThroughput(query);
   const { bucket, range } = query;
-  const { byType } = throughput.data ?? {};
+  const { byType, buckets } = throughput.data ?? {};
+  const goingOn = buckets?.find(({ isFinal }) => !isFinal);
   const isOneDay = lengthOf(range) === 1;
   const period = describeRange(range);
 
@@ -44,6 +45,7 @@ export function ThroughputCard({ hint, action, ...query }: ThroughputCardProps) 
         : { ...HOURLY, formatX: isOneDay ? formatTimeTick : HOURLY.formatX })}
       series={taskTypesWith((type) => (byType?.[type] ?? 0) > 0)}
       stacked
+      unfinished={goingOn && { x: goingOn.startsAt, label: t(TEXTS[bucket].soFar) }}
       action={action}
     />
   );

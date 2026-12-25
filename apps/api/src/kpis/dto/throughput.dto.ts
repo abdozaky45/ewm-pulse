@@ -27,7 +27,10 @@ export class BucketDto implements Bucket {
   endsAt!: Date;
 }
 
-export class ThroughputBucketDto extends IntersectionType(BucketDto, TaskTotalsDto) {}
+export class ThroughputBucketDto extends IntersectionType(BucketDto, TaskTotalsDto) {
+  @ApiProperty({ description: 'False for the hour or day that goes on, whose numbers still grow.' })
+  isFinal!: boolean;
+}
 
 export class ThroughputDto
   extends IntersectionType(KpiAnswerDto, TaskTotalsDto)

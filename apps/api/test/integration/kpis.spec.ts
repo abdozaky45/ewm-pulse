@@ -102,13 +102,13 @@ describe('throughput', () => {
       total: 12,
       byType: byType({ picking: 7, putaway: 4, postingChange: 1 }),
       buckets: [
-        { ...day(0), total: 1, byType: byType({ putaway: 1 }) },
-        { ...day(1), ...none },
-        { ...day(2), ...none },
-        { ...day(3), ...none },
-        { ...day(4), total: 3, byType: byType({ picking: 1, putaway: 2 }) },
-        { ...day(5), total: 4, byType: byType({ picking: 3, postingChange: 1 }) },
-        { ...day(6), total: 4, byType: byType({ picking: 3, putaway: 1 }) },
+        { ...day(0), isFinal: true, total: 1, byType: byType({ putaway: 1 }) },
+        { ...day(1), isFinal: true, ...none },
+        { ...day(2), isFinal: true, ...none },
+        { ...day(3), isFinal: true, ...none },
+        { ...day(4), isFinal: true, total: 3, byType: byType({ picking: 1, putaway: 2 }) },
+        { ...day(5), isFinal: true, total: 4, byType: byType({ picking: 3, postingChange: 1 }) },
+        { ...day(6), isFinal: false, total: 4, byType: byType({ picking: 3, putaway: 1 }) },
       ],
     });
   });
@@ -117,7 +117,11 @@ describe('throughput', () => {
     const days = await kpi('throughput?from=2026-03-28&to=2026-03-30');
     const moments = 'from=2026-03-27T23:00:00Z&to=2026-03-29T22:00:00Z';
 
-    expect(days).toMatchObject({ total: 7, range: { from: MIDNIGHTS[4], to: MIDNIGHTS[6] } });
+    expect(days).toMatchObject({
+      total: 7,
+      range: { from: MIDNIGHTS[4], to: MIDNIGHTS[6] },
+      buckets: [{ isFinal: true }, { isFinal: true }],
+    });
     expect(days).toEqual(await kpi(`throughput?${moments}`));
   });
 

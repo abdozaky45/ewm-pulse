@@ -15,6 +15,8 @@ export const tasks = {
   'throughput.oneBarPer': 'One bar per',
   'throughput.hourly': 'Hourly',
   'throughput.daily': 'Daily',
+  'throughput.todaySoFar': 'Today so far',
+  'throughput.hourSoFar': 'This hour so far',
 
   'aging.title': 'Open tasks by age',
   'aging.description': 'Right now, by the time since they were created.',
