@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { Outlet } from 'react-router';
 
 import { useLanguage } from '@/shared/hooks/use-language';
+import { useScrollToTop } from '@/shared/hooks/use-scroll-to-top';
 import { t } from '@/shared/i18n';
 
 import { Header } from './header';
@@ -13,6 +14,7 @@ const CONTENT_ID = 'content';
 export function AppShell() {
   // The header, the sidebar and everything in them render again in the new language.
   const { language } = useLanguage();
+  useScrollToTop();
 
   return (
     <>
