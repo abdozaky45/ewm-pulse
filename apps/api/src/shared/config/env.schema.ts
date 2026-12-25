@@ -31,6 +31,7 @@ export const envSchema = z
       error: 'must be set to a postgresql:// URL',
     }),
     REDIS_URL: z.url({ protocol: /^rediss?$/, error: 'must be set to a redis:// URL' }),
+    KPI_CACHE_SECONDS: z.coerce.number().int().min(0).max(3600).default(60),
     ...sapEnv,
     ...syncEnv,
   })

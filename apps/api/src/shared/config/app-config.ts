@@ -14,6 +14,8 @@ export class AppConfig {
   readonly redisUrl: string;
   readonly sap: SapConfig;
   readonly sync: SyncConfig;
+  /** How long an answer is kept at most. With 0, none is kept. */
+  readonly kpiCacheSeconds: number;
 
   constructor(env: Env) {
     this.isProduction = env.NODE_ENV === 'production';
@@ -24,6 +26,7 @@ export class AppConfig {
     this.redisUrl = env.REDIS_URL;
     this.sap = toSapConfig(env);
     this.sync = toSyncConfig(env, this);
+    this.kpiCacheSeconds = env.KPI_CACHE_SECONDS;
   }
 
   /** @throws {InvalidEnvironmentError} listing every variable that is missing or invalid. */

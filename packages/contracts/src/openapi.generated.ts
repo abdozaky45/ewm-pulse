@@ -4,6 +4,125 @@
  */
 
 export interface paths {
+    readonly "/api/v1/kpis/bin-utilization": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** How full is the warehouse? About now, not the range */
+        readonly get: operations["KpisController_binUtilization_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/kpis/cycle-time": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** How long do tasks take, from their creation to their confirmation? */
+        readonly get: operations["KpisController_cycleTime_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/kpis/deliveries": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** What still has to come in or go out, and what is late? About now */
+        readonly get: operations["KpisController_deliveries_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/kpis/overview": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** How is the warehouse doing right now? */
+        readonly get: operations["KpisController_overview_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/kpis/stock": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** What do we have, where is it, and is it getting more or less? */
+        readonly get: operations["KpisController_stock_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/kpis/task-aging": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Is work lying around? Open tasks by age. About now, not the range */
+        readonly get: operations["KpisController_taskAging_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/kpis/throughput": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** How much work gets done, and when? Confirmed tasks per hour or day */
+        readonly get: operations["KpisController_throughput_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/sap/status": {
         readonly parameters: {
             readonly query?: never;
@@ -110,6 +229,79 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        readonly BinUtilizationDto: {
+            /**
+             * Format: date-time
+             * @description The data is at least as recent as this. Null when some of it was never synced.
+             */
+            readonly asOf: string | null;
+            readonly byStorageType: readonly components["schemas"]["StorageTypeUtilizationDto"][];
+            /** @description Bins with stock in them. */
+            readonly occupiedBins: number;
+            /**
+             * @description Null without bins.
+             * @example 71.4
+             */
+            readonly percent: number | null;
+            /** @description Whether the last sync is longer ago than it should be. */
+            readonly stale: boolean;
+            readonly totalBins: number;
+        };
+        /** @enum {string} */
+        readonly BucketSize: "hour" | "day";
+        readonly CanceledTasksDto: {
+            readonly canceled: number;
+            readonly confirmed: number;
+            /**
+             * @description Of all tasks that were finished. Null when there were none.
+             * @example 4.8
+             */
+            readonly percent: number | null;
+        };
+        readonly CycleTimeDayDto: {
+            /** @description Only types with a confirmed task. */
+            readonly byType: readonly components["schemas"]["CycleTimeOfTypeDto"][];
+            /**
+             * Format: date-time
+             * @description Not part of it.
+             */
+            readonly endsAt: string;
+            /** Format: date-time */
+            readonly startsAt: string;
+        };
+        readonly CycleTimeDto: {
+            /**
+             * Format: date-time
+             * @description The data is at least as recent as this. Null when some of it was never synced.
+             */
+            readonly asOf: string | null;
+            /** @description Only types with a confirmed task. */
+            readonly byType: readonly components["schemas"]["CycleTimeOfTypeDto"][];
+            readonly days: readonly components["schemas"]["CycleTimeDayDto"][];
+            readonly range: components["schemas"]["TimeRangeDto"];
+            /** @description Whether the last sync is longer ago than it should be. */
+            readonly stale: boolean;
+        };
+        readonly CycleTimeOfTypeDto: {
+            /** @description How many tasks it is made from. */
+            readonly count: number;
+            readonly medianSeconds: number;
+            /** @description Nine out of ten tasks took no longer than this. */
+            readonly p90Seconds: number;
+            readonly type: components["schemas"]["WarehouseTaskType"];
+        };
+        readonly DeliveriesDto: {
+            /**
+             * Format: date-time
+             * @description The data is at least as recent as this. Null when some of it was never synced.
+             */
+            readonly asOf: string | null;
+            readonly inbound: components["schemas"]["OpenDeliveriesDto"];
+            /** @description Their planned date is the arrival at the customer. */
+            readonly outbound: components["schemas"]["OpenDeliveriesDto"];
+            /** @description Whether the last sync is longer ago than it should be. */
+            readonly stale: boolean;
+        };
         readonly EntitySyncStatusDto: {
             readonly entity: components["schemas"]["SyncEntity"];
             /** @description What no later run has made up for. */
@@ -160,6 +352,71 @@ export interface components {
             /** @enum {string} */
             readonly status: "up";
         };
+        readonly OpenDeliveriesByDirectionDto: {
+            readonly inbound: components["schemas"]["OpenDeliveriesSummaryDto"];
+            /** @description Their planned date is the arrival at the customer. */
+            readonly outbound: components["schemas"]["OpenDeliveriesSummaryDto"];
+        };
+        readonly OpenDeliveriesByStatusDto: {
+            readonly notStarted: number;
+            readonly partial: number;
+            /** @description With a code of SAP that we don’t know. */
+            readonly unknown: number;
+        };
+        readonly OpenDeliveriesDto: {
+            readonly byStatus: components["schemas"]["OpenDeliveriesByStatusDto"];
+            readonly notDue: number;
+            readonly open: number;
+            /** @description Planned for a time that has passed. */
+            readonly overdue: number;
+            /** @description The overdue ones, by how long. */
+            readonly overdueByDays: readonly components["schemas"]["OverdueGroupDto"][];
+            /** @description Open deliveries that nobody has planned. */
+            readonly withoutDate: number;
+        };
+        readonly OpenDeliveriesSummaryDto: {
+            readonly open: number;
+            /** @description Planned for a time that has passed. */
+            readonly overdue: number;
+        };
+        readonly OpenWarehouseOrdersDto: {
+            readonly inProcess: number;
+            /** @description Nobody has begun. */
+            readonly open: number;
+            readonly total: number;
+            /** @description With a code of SAP that we don’t know. */
+            readonly unknown: number;
+        };
+        readonly OverdueGroupDto: {
+            readonly count: number;
+            /** @example 1 */
+            readonly fromDays: number;
+            /**
+             * @description Not part of it. Null for the last group, which has no end.
+             * @example 3
+             */
+            readonly toDays: number | null;
+        };
+        readonly OverviewDto: {
+            /**
+             * Format: date-time
+             * @description The data is at least as recent as this. Null when some of it was never synced.
+             */
+            readonly asOf: string | null;
+            readonly binUtilization: components["schemas"]["UtilizationDto"];
+            /** @description In the range. */
+            readonly canceledTasks: components["schemas"]["CanceledTasksDto"];
+            readonly openDeliveries: components["schemas"]["OpenDeliveriesByDirectionDto"];
+            readonly openTasks: components["schemas"]["TaskTotalsDto"];
+            readonly openWarehouseOrders: components["schemas"]["OpenWarehouseOrdersDto"];
+            /** @description Of the canceled tasks. Everything else has a time of its own. */
+            readonly range: components["schemas"]["TimeRangeDto"];
+            /** @description Whether the last sync is longer ago than it should be. */
+            readonly stale: boolean;
+            /** @description Since midnight in the time zone of the range. */
+            readonly tasksConfirmedToday: number;
+            readonly throughput: components["schemas"]["ThroughputComparisonDto"];
+        };
         readonly PaginatedMetaDto: {
             readonly pagination: components["schemas"]["PaginationDto"];
             /** @description Quote this when reporting a problem. Also sent as x-request-id. */
@@ -173,6 +430,15 @@ export interface components {
             readonly totalItems: number;
             readonly totalPages: number;
         };
+        readonly ProductStockDto: {
+            /** @description In how many bins it is. */
+            readonly binCount: number;
+            /** @example PRODUCT-0001 */
+            readonly productCode: string;
+            readonly quantity: number;
+        };
+        /** @enum {string} */
+        readonly RangePreset: "today" | "last24Hours" | "last7Days" | "last30Days";
         readonly ReadinessDto: {
             /** @enum {string} */
             readonly database: "up";
@@ -209,6 +475,68 @@ export interface components {
              */
             readonly problem: string | null;
             readonly reachable: boolean;
+        };
+        readonly StockDto: {
+            /**
+             * Format: date-time
+             * @description The data is at least as recent as this. Null when some of it was never synced.
+             */
+            readonly asOf: string | null;
+            /** @description Of the trend. Everything else is about now. */
+            readonly range: components["schemas"]["TimeRangeDto"];
+            /** @description Whether the last sync is longer ago than it should be. */
+            readonly stale: boolean;
+            /** @description One for each unit, because their quantities can’t be added up. The most used first. */
+            readonly units: readonly components["schemas"]["StockInUnitDto"][];
+        };
+        readonly StockInUnitDto: {
+            readonly byStorageType: readonly components["schemas"]["StorageTypeStockDto"][];
+            /** @description All of it, now. */
+            readonly quantity: number;
+            /** @description The largest quantity first. */
+            readonly topProducts: readonly components["schemas"]["ProductStockDto"][];
+            readonly trend: readonly components["schemas"]["StockTrendPointDto"][];
+            /** @example PC */
+            readonly unit: string;
+        };
+        readonly StockTrendPointDto: {
+            /**
+             * Format: date
+             * @description A day in the time zone of the settings.
+             */
+            readonly date: string;
+            /** @description False for today, whose stock is still changing. */
+            readonly isFinal: boolean;
+            /** @description At the end of the day. Null when it is not known. */
+            readonly quantity: number | null;
+        };
+        readonly StorageTypeStockDto: {
+            readonly binCount: number;
+            readonly quantity: number;
+            /**
+             * @description Null for stock that is in no storage type, such as on a forklift.
+             * @example 0010
+             */
+            readonly storageTypeCode: string | null;
+            /** @example WH01 */
+            readonly warehouseCode: string;
+        };
+        readonly StorageTypeUtilizationDto: {
+            /** @description Bins with stock in them. */
+            readonly occupiedBins: number;
+            /**
+             * @description Null without bins.
+             * @example 71.4
+             */
+            readonly percent: number | null;
+            /**
+             * @description Another warehouse can have the same code.
+             * @example 0010
+             */
+            readonly storageTypeCode: string;
+            readonly totalBins: number;
+            /** @example WH01 */
+            readonly warehouseCode: string;
         };
         readonly SyncCountsDto: {
             /** @description Marked as deleted, because SAP has them no more. */
@@ -272,6 +600,92 @@ export interface components {
             /** @description Whether POST /sync/trigger is allowed. */
             readonly isManualTriggerEnabled: boolean;
         };
+        readonly TaskAgingDto: {
+            /**
+             * Format: date-time
+             * @description The data is at least as recent as this. Null when some of it was never synced.
+             */
+            readonly asOf: string | null;
+            readonly byType: components["schemas"]["TasksByTypeDto"];
+            /** @description The youngest first. */
+            readonly groups: readonly components["schemas"]["TasksInAgeGroupDto"][];
+            /** Format: date-time */
+            readonly oldestCreatedAt: string | null;
+            /** @description Whether the last sync is longer ago than it should be. */
+            readonly stale: boolean;
+            readonly total: number;
+        };
+        readonly TasksByTypeDto: {
+            readonly internalMovement: number;
+            readonly physicalInventory: number;
+            readonly picking: number;
+            readonly postingChange: number;
+            readonly putaway: number;
+            /** @description With a code of SAP that we don’t know. */
+            readonly unknown: number;
+        };
+        readonly TasksInAgeGroupDto: {
+            readonly byType: components["schemas"]["TasksByTypeDto"];
+            /** @example 1 */
+            readonly fromHours: number;
+            /**
+             * @description Not part of it. Null for the last group, which has no end.
+             * @example 4
+             */
+            readonly toHours: number | null;
+            readonly total: number;
+        };
+        readonly TaskTotalsDto: {
+            readonly byType: components["schemas"]["TasksByTypeDto"];
+            readonly total: number;
+        };
+        readonly ThroughputBucketDto: {
+            readonly byType: components["schemas"]["TasksByTypeDto"];
+            /**
+             * Format: date-time
+             * @description Not part of it.
+             */
+            readonly endsAt: string;
+            /** Format: date-time */
+            readonly startsAt: string;
+            readonly total: number;
+        };
+        readonly ThroughputComparisonDto: {
+            /**
+             * @description Null when nothing was done in the previous 24 hours.
+             * @example -12.5
+             */
+            readonly changePercent: number | null;
+            /** @description Confirmed tasks. */
+            readonly last24Hours: number;
+            readonly previous24Hours: number;
+        };
+        readonly ThroughputDto: {
+            /**
+             * Format: date-time
+             * @description The data is at least as recent as this. Null when some of it was never synced.
+             */
+            readonly asOf: string | null;
+            readonly bucket: components["schemas"]["BucketSize"];
+            /** @description All of them, also those without a task. The range can cut the first and the last. */
+            readonly buckets: readonly components["schemas"]["ThroughputBucketDto"][];
+            readonly byType: components["schemas"]["TasksByTypeDto"];
+            readonly range: components["schemas"]["TimeRangeDto"];
+            /** @description Whether the last sync is longer ago than it should be. */
+            readonly stale: boolean;
+            readonly total: number;
+        };
+        readonly TimeRangeDto: {
+            /** Format: date-time */
+            readonly from: string;
+            /** @example Europe/Berlin */
+            readonly timeZone: string;
+            /**
+             * Format: date-time
+             * @description Not part of it.
+             */
+            readonly to: string;
+        };
         readonly TriggeredSyncDto: {
             /** @description Somebody asked for the same before, and it has not finished yet. */
             readonly alreadyQueued: readonly components["schemas"]["SyncEntity"][];
@@ -286,6 +700,18 @@ export interface components {
              */
             readonly mode: components["schemas"]["SyncMode"];
         };
+        readonly UtilizationDto: {
+            /** @description Bins with stock in them. */
+            readonly occupiedBins: number;
+            /**
+             * @description Null without bins.
+             * @example 71.4
+             */
+            readonly percent: number | null;
+            readonly totalBins: number;
+        };
+        /** @enum {string} */
+        readonly WarehouseTaskType: "putaway" | "picking" | "internalMovement" | "physicalInventory" | "postingChange" | "unknown";
     };
     responses: never;
     parameters: never;
@@ -295,6 +721,374 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    readonly "KpisController_binUtilization_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                readonly from?: string;
+                /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
+                readonly preset?: components["schemas"]["RangePreset"];
+                /** @description When a day begins. Without it, the time zone in the settings of the API. */
+                readonly timeZone?: string;
+                /** @description Not part of the range. Without it, now. Needs an offset. */
+                readonly to?: string;
+                /** @description Without it, all warehouses. */
+                readonly warehouseCode?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["BinUtilizationDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "KpisController_cycleTime_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                readonly from?: string;
+                /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
+                readonly preset?: components["schemas"]["RangePreset"];
+                /** @description When a day begins. Without it, the time zone in the settings of the API. */
+                readonly timeZone?: string;
+                /** @description Not part of the range. Without it, now. Needs an offset. */
+                readonly to?: string;
+                /** @description Without it, all warehouses. */
+                readonly warehouseCode?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["CycleTimeDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "KpisController_deliveries_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                readonly from?: string;
+                /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
+                readonly preset?: components["schemas"]["RangePreset"];
+                /** @description When a day begins. Without it, the time zone in the settings of the API. */
+                readonly timeZone?: string;
+                /** @description Not part of the range. Without it, now. Needs an offset. */
+                readonly to?: string;
+                /** @description Without it, all warehouses. */
+                readonly warehouseCode?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["DeliveriesDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "KpisController_overview_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                readonly from?: string;
+                /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
+                readonly preset?: components["schemas"]["RangePreset"];
+                /** @description When a day begins. Without it, the time zone in the settings of the API. */
+                readonly timeZone?: string;
+                /** @description Not part of the range. Without it, now. Needs an offset. */
+                readonly to?: string;
+                /** @description Without it, all warehouses. */
+                readonly warehouseCode?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["OverviewDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "KpisController_stock_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                readonly from?: string;
+                /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
+                readonly preset?: components["schemas"]["RangePreset"];
+                /** @description When a day begins. Without it, the time zone in the settings of the API. */
+                readonly timeZone?: string;
+                /** @description Not part of the range. Without it, now. Needs an offset. */
+                readonly to?: string;
+                /** @description How many products to list for each unit. */
+                readonly top?: number;
+                /** @description Without it, all warehouses. */
+                readonly warehouseCode?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["StockDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "KpisController_taskAging_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                readonly from?: string;
+                /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
+                readonly preset?: components["schemas"]["RangePreset"];
+                /** @description When a day begins. Without it, the time zone in the settings of the API. */
+                readonly timeZone?: string;
+                /** @description Not part of the range. Without it, now. Needs an offset. */
+                readonly to?: string;
+                /** @description Without it, all warehouses. */
+                readonly warehouseCode?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["TaskAgingDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "KpisController_throughput_api/v1": {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Hours are possible for up to 14 days. Without it, hours for up to two days, and days for more. */
+                readonly bucket?: components["schemas"]["BucketSize"];
+                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                readonly from?: string;
+                /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
+                readonly preset?: components["schemas"]["RangePreset"];
+                /** @description When a day begins. Without it, the time zone in the settings of the API. */
+                readonly timeZone?: string;
+                /** @description Not part of the range. Without it, now. Needs an offset. */
+                readonly to?: string;
+                /** @description Without it, all warehouses. */
+                readonly warehouseCode?: string;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: components["schemas"]["ThroughputDto"];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
     readonly "SapController_status_api/v1": {
         readonly parameters: {
             readonly query?: never;
