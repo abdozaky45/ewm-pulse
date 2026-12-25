@@ -22,12 +22,12 @@ and the [primer](sap/ewm-primer.md) explains the terms.
 
 ### Parameters
 
-| Parameter       | Meaning                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `warehouseCode` | One warehouse. Without it, all warehouses that SAP still has. An unknown one is a 404                                                                        |
-| `preset`        | `today`, `last24Hours`, `last7Days` or `last30Days`. The last two have whole days, and today is one of them                                                  |
-| `from`, `to`    | Instead of a preset: two moments, such as `2026-03-01T00:00:00+01:00`. The offset is required. `to` is not part of the range, and is now when it is left out |
-| `timeZone`      | When a day begins, for example `Europe/Berlin`. By default `TIME_ZONE` from the settings                                                                     |
+| Parameter       | Meaning                                                                                                                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `warehouseCode` | One warehouse. Without it, all warehouses that SAP still has. An unknown one is a 404                                                                                                                                         |
+| `preset`        | `today`, `last24Hours`, `last7Days` or `last30Days`. The last two have whole days, and today is one of them                                                                                                                   |
+| `from`, `to`    | Instead of a preset: two days, such as `2026-03-01`, which begin at midnight in `timeZone`, or two moments with an offset, such as `2026-03-01T06:00:00+01:00`. `to` is not part of the range, and is now when it is left out |
+| `timeZone`      | When a day begins, for example `Europe/Berlin`. By default `TIME_ZONE` from the settings                                                                                                                                      |
 
 - Every endpoint accepts and checks all four, so a page can send the same ones everywhere. **A KPI about now ignores
   the range:** we don't know which tasks were open last Tuesday.
@@ -61,6 +61,7 @@ and the [primer](sap/ewm-primer.md) explains the terms.
   something was never synced.
 - **`stale`** says whether that is too long ago, by the rule of the Sync page: more than twice the interval of that
   kind of data. A stale answer is still an answer.
+- **`timeZone`** says what to show the times of an answer in.
 - An answer may come from a cache. A sync empties it, so what you see is what `asOf` says.
 
 ### Percentages

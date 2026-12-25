@@ -56,6 +56,7 @@ describe('overview', () => {
     expect(await kpi('overview')).toEqual({
       asOf: '2026-03-30T10:00:00.000Z',
       stale: true,
+      timeZone: 'Europe/Berlin',
       range: LAST_7_DAYS,
       openTasks: { total: 7, byType: byType({ picking: 4, putaway: 2, internalMovement: 1 }) },
       tasksConfirmedToday: 4,
@@ -95,6 +96,7 @@ describe('throughput', () => {
     expect(await kpi('throughput')).toEqual({
       asOf: '2026-03-30T10:28:00.000Z',
       stale: false,
+      timeZone: 'Europe/Berlin',
       range: LAST_7_DAYS,
       bucket: 'day',
       total: 12,
@@ -109,6 +111,14 @@ describe('throughput', () => {
         { ...day(6), total: 4, byType: byType({ picking: 3, putaway: 1 }) },
       ],
     });
+  });
+
+  it('takes whole days, which begin where the warehouses are', async () => {
+    const days = await kpi('throughput?from=2026-03-28&to=2026-03-30');
+    const moments = 'from=2026-03-27T23:00:00Z&to=2026-03-29T22:00:00Z';
+
+    expect(days).toMatchObject({ total: 7, range: { from: MIDNIGHTS[4], to: MIDNIGHTS[6] } });
+    expect(days).toEqual(await kpi(`throughput?${moments}`));
   });
 
   it('counts per hour, of which one is missing when the clocks go forward', async () => {
@@ -138,6 +148,7 @@ describe('task aging', () => {
     expect(await kpi('task-aging')).toEqual({
       asOf: '2026-03-30T10:28:00.000Z',
       stale: false,
+      timeZone: 'Europe/Berlin',
       total: 7,
       byType: byType({ picking: 4, putaway: 2, internalMovement: 1 }),
       oldestCreatedAt: '2026-03-27T10:30:00.000Z',
@@ -172,6 +183,7 @@ describe('cycle time', () => {
     expect(await kpi('cycle-time')).toEqual({
       asOf: '2026-03-30T10:28:00.000Z',
       stale: false,
+      timeZone: 'Europe/Berlin',
       range: LAST_7_DAYS,
       byType: [
         // 100, 200, 300, 400
@@ -213,6 +225,7 @@ describe('bin utilization', () => {
     expect(await kpi('bin-utilization')).toEqual({
       asOf: '2026-03-30T10:00:00.000Z',
       stale: false,
+      timeZone: 'Europe/Berlin',
       occupiedBins: 4,
       totalBins: 9,
       percent: 44.4,
@@ -236,6 +249,7 @@ describe('stock', () => {
     expect(await kpi('stock?preset=last7Days&top=2')).toEqual({
       asOf: '2026-03-30T10:00:00.000Z',
       stale: false,
+      timeZone: 'Europe/Berlin',
       range: LAST_7_DAYS,
       units: [
         {
@@ -322,6 +336,7 @@ describe('deliveries', () => {
       asOf: '2026-03-30T10:19:00.000Z',
       // They are synced every five minutes, and the last time was eleven minutes ago.
       stale: true,
+      timeZone: 'Europe/Berlin',
       inbound: {
         open: 6,
         byStatus: { notStarted: 4, partial: 1, unknown: 1 },

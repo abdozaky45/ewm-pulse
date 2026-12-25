@@ -47,15 +47,15 @@ export class OpenDeliveriesSummaryDto implements OpenDeliveriesSummary {
   @ApiProperty({ type: 'integer' })
   open!: number;
 
-  @ApiProperty({ type: 'integer', description: 'Planned for a time that has passed.' })
+  @ApiProperty({ type: 'integer', description: 'Due at a time that has passed.' })
   overdue!: number;
 }
 
 export class OpenDeliveriesByDirectionDto {
-  @ApiProperty()
+  @ApiProperty({ description: 'Due when they should arrive.' })
   inbound!: OpenDeliveriesSummaryDto;
 
-  @ApiProperty({ description: 'Their planned date is the arrival at the customer.' })
+  @ApiProperty({ description: 'Due when they should leave: the planned goods issue.' })
   outbound!: OpenDeliveriesSummaryDto;
 }
 

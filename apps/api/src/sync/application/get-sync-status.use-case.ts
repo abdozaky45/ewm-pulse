@@ -24,6 +24,8 @@ export interface SyncStatus {
   /** Whether this API syncs in the background. */
   readonly isEnabled: boolean;
   readonly isManualTriggerEnabled: boolean;
+  /** Of the warehouses. */
+  readonly timeZone: string;
   readonly entities: readonly EntitySyncStatus[];
 }
 
@@ -49,6 +51,7 @@ export class GetSyncStatusUseCase {
     return {
       isEnabled,
       isManualTriggerEnabled,
+      timeZone: this.config.timeZone,
       entities: SYNC_ENTITIES.map((entity, index) => {
         const { lagMs, ...report } = reportHealth({
           latestRuns: latestRuns.filter((run) => run.entity === entity),

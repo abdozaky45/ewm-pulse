@@ -5,6 +5,7 @@ import { AppConfig } from '../../shared/config/app-config';
 import { Errors } from '../../shared/errors/errors';
 import { localTimeOf } from '../../shared/time/local-time';
 import { DataVersions, type Freshness, GetFreshnessUseCase, type SyncEntity } from '../../sync';
+import { WarehouseDirectory } from '../../warehouses';
 import {
   type RangePreset,
   type RangeRequest,
@@ -12,7 +13,6 @@ import {
   type TimeRange,
 } from '../domain/time-range';
 import { KpiCache } from '../ports/kpi-cache.port';
-import { WarehouseDirectory } from '../ports/warehouse-directory.port';
 
 /** What every KPI can be asked for. */
 export interface KpiQuery extends RangeRequest {
@@ -44,6 +44,8 @@ export type KpiAnswer<T> = T & {
   readonly asOf: Date | null;
   /** Whether that is longer ago than it should be. */
   readonly stale: boolean;
+  /** Whose clocks say when a day begins. */
+  readonly timeZone: string;
 };
 
 interface Kept<T> {
@@ -91,7 +93,7 @@ export class KpiAnswers {
     }
 
     const { asOf, lateAfter } = freshness;
-    return { ...figures, asOf, stale: lateAfter === null || now > lateAfter };
+    return { ...figures, asOf, stale: lateAfter === null || now > lateAfter, timeZone };
   }
 
   private async calculate<T>(

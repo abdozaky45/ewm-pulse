@@ -50,7 +50,11 @@ describe('reading', () => {
   it('GET /sync/status knows every entity, also before the first run', async () => {
     const { data } = await get<Status>('/api/v1/sync/status');
 
-    expect(data).toMatchObject({ isEnabled: false, isManualTriggerEnabled: false });
+    expect(data).toMatchObject({
+      isEnabled: false,
+      isManualTriggerEnabled: false,
+      timeZone: 'UTC',
+    });
     expect(data.entities.map(({ entity }) => entity)).toEqual(SYNC_ENTITIES);
     expect(data.entities[0]).toEqual({
       entity: 'warehouses',

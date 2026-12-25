@@ -16,6 +16,12 @@ export class KpiAnswerDto implements KpiAnswer<object> {
 
   @ApiProperty({ description: 'Whether the last sync is longer ago than it should be.' })
   stale!: boolean;
+
+  @ApiProperty({
+    example: 'Europe/Berlin',
+    description: 'When a day begins, and what to show times in.',
+  })
+  timeZone!: string;
 }
 
 export class TimeRangeDto implements TimeRange {

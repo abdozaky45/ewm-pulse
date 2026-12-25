@@ -20,11 +20,14 @@ export interface TimeRange extends Period {
   readonly timeZone: string;
 }
 
+/** Or the first moment of a day, such as `2026-03-18`. When that is depends on the time zone. */
+export type Moment = Date | string;
+
 /** What somebody asked for. Either a preset, or a time to begin with. */
 export interface RangeRequest {
   readonly preset?: RangePreset | undefined;
-  readonly from?: Date | undefined;
-  readonly to?: Date | undefined;
+  readonly from?: Moment | undefined;
+  readonly to?: Moment | undefined;
 }
 
 export interface RangeContext {
@@ -39,9 +42,11 @@ export interface RangeContext {
  * @throws a validation error that names the wrong parameter.
  */
 export function resolveRange(
-  { preset, from, to }: RangeRequest,
+  { preset, ...request }: RangeRequest,
   { now, timeZone, defaultPreset }: RangeContext,
 ): TimeRange {
+  const from = momentOf(request.from, timeZone);
+  const to = momentOf(request.to, timeZone);
   if (!from && !to) {
     return { from: startOf(preset ?? defaultPreset, now, timeZone), to: now, timeZone };
   }
@@ -72,6 +77,10 @@ export function isLongerThan({ from, to }: Period, days: number): boolean {
 export function invalid(path: string, code: string, message: string): Error {
   const detail: ErrorDetail = { path, code, message };
   return Errors.validation(undefined, { details: [detail] });
+}
+
+function momentOf(moment: Moment | undefined, timeZone: string): Date | undefined {
+  return typeof moment === 'string' ? startOfDay(moment, timeZone) : moment;
 }
 
 function startOf(preset: RangePreset, now: Date, timeZone: string): Date {

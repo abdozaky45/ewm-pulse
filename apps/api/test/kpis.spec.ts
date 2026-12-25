@@ -36,7 +36,9 @@ describe.each(KPIS)('GET /api/v1/kpis/%s answers 400 to', (kpi) => {
     ['more than a year', 'from=2020-01-01T00:00:00Z&to=2022-01-01T00:00:00Z'],
     ['an end without a beginning', 'to=2026-03-01T00:00:00Z'],
     ['a time without an offset', 'from=2026-03-01T00:00:00'],
-    ['a day that does not exist', 'from=2026-02-30T00:00:00Z'],
+    ['a day that does not exist', 'from=2026-02-30'],
+    ['a time on a day that does not exist', 'from=2026-02-30T00:00:00Z'],
+    ['a day in another format', 'from=01.03.2026'],
     ['an hour that does not exist', 'from=2026-02-20T25:00:00Z'],
   ])('%s', async (_, query) => {
     expect(await get(`${kpi}?${query}`)).toMatchObject({
@@ -75,8 +77,9 @@ it('says in words what is wrong', async () => {
   expect(details).toEqual([
     {
       path: 'from',
-      code: 'isDate',
-      message: 'from must be a time with an offset, such as 2026-03-01T00:00:00+01:00',
+      code: 'isMoment',
+      message:
+        'from must be a day, such as 2026-03-01, or a time with an offset, such as 2026-03-01T00:00:00+01:00',
     },
     {
       path: 'timeZone',

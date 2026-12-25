@@ -8,6 +8,8 @@ import { ErrorBodyDto, PaginatedMetaDto, ResponseMetaDto } from './response.dto'
 interface EnvelopeDocs {
   /** Defaults to 200. Use 201 with `created()`. */
   readonly status?: 200 | 201;
+  /** Set for a route that returns `ok()` with a whole list, which must be short. */
+  readonly list?: boolean;
   /** Set for a route that returns `paginated()`: `data` is then a list, and `meta` has the page. */
   readonly paginated?: boolean;
 }
@@ -15,7 +17,7 @@ interface EnvelopeDocs {
 /** Documents a successful response: the given DTO inside the envelope that clients receive. */
 export function ApiEnvelope(
   dto: Type,
-  { status = 200, paginated = false }: EnvelopeDocs = {},
+  { status = 200, list = false, paginated = false }: EnvelopeDocs = {},
 ): MethodDecorator {
   const item = { $ref: getSchemaPath(dto) };
   const meta = paginated ? PaginatedMetaDto : ResponseMetaDto;
@@ -29,7 +31,7 @@ export function ApiEnvelope(
         type: 'object',
         required: ['data', 'meta'],
         properties: {
-          data: paginated ? { type: 'array', items: item } : item,
+          data: list || paginated ? { type: 'array', items: item } : item,
           meta: { $ref: getSchemaPath(meta) },
         },
       },

@@ -62,6 +62,9 @@ export class SyncStatusDto implements SyncStatus {
   @ApiProperty({ description: 'Whether POST /sync/trigger is allowed.' })
   isManualTriggerEnabled!: boolean;
 
+  @ApiProperty({ example: 'Europe/Berlin', description: 'What to show times in.' })
+  timeZone!: string;
+
   @ApiProperty({ type: [EntitySyncStatusDto] })
   entities!: EntitySyncStatusDto[];
 }

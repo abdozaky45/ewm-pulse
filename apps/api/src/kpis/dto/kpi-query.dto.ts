@@ -1,11 +1,11 @@
 import { applyDecorators } from '@nestjs/common';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDate, IsIn, IsOptional, Length, ValidateBy } from 'class-validator';
+import { IsIn, IsOptional, Length, ValidateBy } from 'class-validator';
 
 import { findTimeZone } from '../../shared/time/local-time';
 import type { KpiQuery } from '../application/kpi-answers';
-import { RANGE_PRESETS, type RangePreset } from '../domain/time-range';
+import { type Moment, RANGE_PRESETS, type RangePreset } from '../domain/time-range';
 
 /** The query of every KPI, so that a page can send the same one everywhere. Extend it to add options. */
 export class KpiQueryDto implements KpiQuery {
@@ -27,21 +27,24 @@ export class KpiQueryDto implements KpiQuery {
 
   @ApiPropertyOptional({
     type: String,
-    format: 'date-time',
-    description: 'Instead of a preset. At most 366 days before `to`. Needs an offset.',
+    example: '2026-03-01',
+    description:
+      'Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at ' +
+      'midnight in `timeZone`. At most 366 days before `to`.',
   })
   @IsOptional()
   @IsMoment()
-  from?: Date;
+  from?: Moment;
 
   @ApiPropertyOptional({
     type: String,
-    format: 'date-time',
-    description: 'Not part of the range. Without it, now. Needs an offset.',
+    example: '2026-03-08',
+    description:
+      'Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now.',
   })
   @IsOptional()
   @IsMoment()
-  to?: Date;
+  to?: Moment;
 
   @ApiPropertyOptional({
     example: 'Europe/Berlin',
@@ -52,12 +55,22 @@ export class KpiQueryDto implements KpiQuery {
   timeZone?: string;
 }
 
-/** A time that means the same everywhere. Without an offset, it would be read in the time zone of the server. */
+/**
+ * A day, or a time that means the same everywhere. Without an offset, that would be read in the time zone of the
+ * server.
+ */
 function IsMoment(): PropertyDecorator {
   return applyDecorators(
     Transform(({ value }: { value: unknown }) => toMoment(value)),
-    IsDate({
-      message: '$property must be a time with an offset, such as 2026-03-01T00:00:00+01:00',
+    ValidateBy({
+      name: 'isMoment',
+      validator: {
+        validate: (value) =>
+          value instanceof Date ? !Number.isNaN(value.getTime()) : isRealDay(String(value)),
+        defaultMessage: () =>
+          '$property must be a day, such as 2026-03-01, or a time with an offset, such as ' +
+          '2026-03-01T00:00:00+01:00',
+      },
     }),
   );
 }
@@ -71,7 +84,10 @@ function toMoment(value: unknown): unknown {
 
 /** JavaScript takes 30 February for 2 March. */
 function isRealDay(day: string): boolean {
-  const midnight = Date.parse(`${day}T00:00:00Z`);
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) {
+    return false;
+  }
+  const midnight = Date.parse(day);
   return !Number.isNaN(midnight) && new Date(midnight).toISOString().startsWith(day);
 }
 

@@ -90,6 +90,7 @@ async runs(@Query() query: SyncRunQueryDto): Promise<Envelope<readonly SyncRun[]
 ```
 
 - Put `@ApiTags` on the controller and `@ApiProperty` on every DTO field.
+- A whole list that is always short, such as the warehouses, is `ok(list)` with `{ list: true }`.
 - Use `@ApiEnvelope(Dto, { status: 201 })` with `created()`, and `{ paginated: true }` with
   `paginated()`. Both decorators are in `apps/api/src/shared/openapi/api-envelope.decorator.ts`.
 - List every error the route can answer with in `@ApiErrors`.

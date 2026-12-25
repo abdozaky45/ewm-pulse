@@ -191,6 +191,23 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/warehouses": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** List all warehouses that SAP still has */
+        readonly get: operations["WarehousesController_list_api/v1"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/health/live": {
         readonly parameters: {
             readonly query?: never;
@@ -245,6 +262,11 @@ export interface components {
             readonly percent: number | null;
             /** @description Whether the last sync is longer ago than it should be. */
             readonly stale: boolean;
+            /**
+             * @description When a day begins, and what to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
             readonly totalBins: number;
         };
         /** @enum {string} */
@@ -281,6 +303,11 @@ export interface components {
             readonly range: components["schemas"]["TimeRangeDto"];
             /** @description Whether the last sync is longer ago than it should be. */
             readonly stale: boolean;
+            /**
+             * @description When a day begins, and what to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
         };
         readonly CycleTimeOfTypeDto: {
             /** @description How many tasks it is made from. */
@@ -302,6 +329,11 @@ export interface components {
             readonly outbound: components["schemas"]["OpenDeliveriesDto"];
             /** @description Whether the last sync is longer ago than it should be. */
             readonly stale: boolean;
+            /**
+             * @description When a day begins, and what to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
         };
         readonly EntitySyncStatusDto: {
             readonly entity: components["schemas"]["SyncEntity"];
@@ -354,8 +386,9 @@ export interface components {
             readonly status: "up";
         };
         readonly OpenDeliveriesByDirectionDto: {
+            /** @description Due when they should arrive. */
             readonly inbound: components["schemas"]["OpenDeliveriesSummaryDto"];
-            /** @description Their planned date is the arrival at the customer. */
+            /** @description Due when they should leave: the planned goods issue. */
             readonly outbound: components["schemas"]["OpenDeliveriesSummaryDto"];
         };
         readonly OpenDeliveriesByStatusDto: {
@@ -377,7 +410,7 @@ export interface components {
         };
         readonly OpenDeliveriesSummaryDto: {
             readonly open: number;
-            /** @description Planned for a time that has passed. */
+            /** @description Due at a time that has passed. */
             readonly overdue: number;
         };
         readonly OpenWarehouseOrdersDto: {
@@ -417,6 +450,11 @@ export interface components {
             /** @description Since midnight in the time zone of the range. */
             readonly tasksConfirmedToday: number;
             readonly throughput: components["schemas"]["ThroughputComparisonDto"];
+            /**
+             * @description When a day begins, and what to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
         };
         readonly PaginatedMetaDto: {
             readonly pagination: components["schemas"]["PaginationDto"];
@@ -487,6 +525,11 @@ export interface components {
             readonly range: components["schemas"]["TimeRangeDto"];
             /** @description Whether the last sync is longer ago than it should be. */
             readonly stale: boolean;
+            /**
+             * @description When a day begins, and what to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
             /** @description One for each unit, because their quantities can’t be added up. The most used first. */
             readonly units: readonly components["schemas"]["StockInUnitDto"][];
         };
@@ -600,6 +643,11 @@ export interface components {
             readonly isEnabled: boolean;
             /** @description Whether POST /sync/trigger is allowed. */
             readonly isManualTriggerEnabled: boolean;
+            /**
+             * @description What to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
         };
         readonly TaskAgingDto: {
             /**
@@ -614,6 +662,11 @@ export interface components {
             readonly oldestCreatedAt: string | null;
             /** @description Whether the last sync is longer ago than it should be. */
             readonly stale: boolean;
+            /**
+             * @description When a day begins, and what to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
             readonly total: number;
         };
         readonly TasksByTypeDto: {
@@ -674,6 +727,11 @@ export interface components {
             readonly range: components["schemas"]["TimeRangeDto"];
             /** @description Whether the last sync is longer ago than it should be. */
             readonly stale: boolean;
+            /**
+             * @description When a day begins, and what to show times in.
+             * @example Europe/Berlin
+             */
+            readonly timeZone: string;
             readonly total: number;
         };
         readonly TimeRangeDto: {
@@ -711,6 +769,10 @@ export interface components {
             readonly percent: number | null;
             readonly totalBins: number;
         };
+        readonly WarehouseDto: {
+            /** @example WH01 */
+            readonly warehouseCode: string;
+        };
         /** @enum {string} */
         readonly WarehouseTaskType: "putaway" | "picking" | "internalMovement" | "physicalInventory" | "postingChange" | "unknown";
     };
@@ -725,13 +787,13 @@ export interface operations {
     readonly "KpisController_binUtilization_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
+                /** @description Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at midnight in `timeZone`. At most 366 days before `to`. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
                 /** @description When a day begins. Without it, the time zone in the settings of the API. */
                 readonly timeZone?: string;
-                /** @description Not part of the range. Without it, now. Needs an offset. */
+                /** @description Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now. */
                 readonly to?: string;
                 /** @description Without it, all warehouses. */
                 readonly warehouseCode?: string;
@@ -777,13 +839,13 @@ export interface operations {
     readonly "KpisController_cycleTime_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
+                /** @description Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at midnight in `timeZone`. At most 366 days before `to`. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
                 /** @description When a day begins. Without it, the time zone in the settings of the API. */
                 readonly timeZone?: string;
-                /** @description Not part of the range. Without it, now. Needs an offset. */
+                /** @description Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now. */
                 readonly to?: string;
                 /** @description Without it, all warehouses. */
                 readonly warehouseCode?: string;
@@ -829,13 +891,13 @@ export interface operations {
     readonly "KpisController_deliveries_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
+                /** @description Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at midnight in `timeZone`. At most 366 days before `to`. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
                 /** @description When a day begins. Without it, the time zone in the settings of the API. */
                 readonly timeZone?: string;
-                /** @description Not part of the range. Without it, now. Needs an offset. */
+                /** @description Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now. */
                 readonly to?: string;
                 /** @description Without it, all warehouses. */
                 readonly warehouseCode?: string;
@@ -881,13 +943,13 @@ export interface operations {
     readonly "KpisController_overview_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
+                /** @description Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at midnight in `timeZone`. At most 366 days before `to`. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
                 /** @description When a day begins. Without it, the time zone in the settings of the API. */
                 readonly timeZone?: string;
-                /** @description Not part of the range. Without it, now. Needs an offset. */
+                /** @description Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now. */
                 readonly to?: string;
                 /** @description Without it, all warehouses. */
                 readonly warehouseCode?: string;
@@ -933,13 +995,13 @@ export interface operations {
     readonly "KpisController_stock_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
+                /** @description Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at midnight in `timeZone`. At most 366 days before `to`. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
                 /** @description When a day begins. Without it, the time zone in the settings of the API. */
                 readonly timeZone?: string;
-                /** @description Not part of the range. Without it, now. Needs an offset. */
+                /** @description Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now. */
                 readonly to?: string;
                 /** @description How many products to list for each unit. */
                 readonly top?: number;
@@ -987,13 +1049,13 @@ export interface operations {
     readonly "KpisController_taskAging_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
+                /** @description Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at midnight in `timeZone`. At most 366 days before `to`. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
                 /** @description When a day begins. Without it, the time zone in the settings of the API. */
                 readonly timeZone?: string;
-                /** @description Not part of the range. Without it, now. Needs an offset. */
+                /** @description Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now. */
                 readonly to?: string;
                 /** @description Without it, all warehouses. */
                 readonly warehouseCode?: string;
@@ -1041,13 +1103,13 @@ export interface operations {
             readonly query?: {
                 /** @description Hours are possible for up to 14 days. Without it, hours for up to two days, and days for more. */
                 readonly bucket?: components["schemas"]["BucketSize"];
-                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
+                /** @description Instead of a preset, a day or a moment, such as `2026-03-01T06:00:00+01:00`. A day begins at midnight in `timeZone`. At most 366 days before `to`. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
                 /** @description When a day begins. Without it, the time zone in the settings of the API. */
                 readonly timeZone?: string;
-                /** @description Not part of the range. Without it, now. Needs an offset. */
+                /** @description Like `from`. Not part of the range, so 8 March ends it with 7 March. Without it, now. */
                 readonly to?: string;
                 /** @description Without it, all warehouses. */
                 readonly warehouseCode?: string;
@@ -1223,6 +1285,29 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["ErrorBodyDto"];
+                };
+            };
+        };
+    };
+    readonly "WarehousesController_list_api/v1": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": {
+                        readonly data: readonly components["schemas"]["WarehouseDto"][];
+                        readonly meta: components["schemas"]["ResponseMetaDto"];
+                    };
                 };
             };
         };

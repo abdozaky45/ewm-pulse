@@ -77,6 +77,7 @@ Business routes are served under `/api/v1`:
 | `GET /api/v1/sync/status`   | How recent the copy of the data is, for each kind |
 | `GET /api/v1/sync/runs`     | What the sync has done, with filters and pages    |
 | `POST /api/v1/sync/trigger` | Sync now; off in production by default            |
+| `GET /api/v1/warehouses`    | The warehouses that SAP still has                 |
 | `GET /api/v1/kpis/overview` | How the warehouse is doing right now              |
 | `GET /api/v1/kpis/…`        | Six more KPIs, defined in [kpis.md](docs/kpis.md) |
 

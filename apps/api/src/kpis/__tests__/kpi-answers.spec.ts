@@ -82,7 +82,13 @@ describe('what is calculated', () => {
 
 describe('freshness', () => {
   it('is part of the answer', async () => {
-    expect(await ask()).toEqual({ number: 1, until: START, asOf: later(-60), stale: false });
+    expect(await ask()).toEqual({
+      number: 1,
+      until: START,
+      asOf: later(-60),
+      stale: false,
+      timeZone: 'Europe/Berlin',
+    });
   });
 
   it('is stale while something was never synced', async () => {
