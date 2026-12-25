@@ -11,8 +11,8 @@ default, so you don't need access to an SAP system.
 
 ![The overview page: eight numbers, the throughput of a week, open tasks by age and deliveries by due date](docs/screenshots/overview-light.png)
 
-> **Status:** All parts work: the sync, the [KPIs](docs/kpis.md) and the pages that show them. Phase 8, the
-> dashboard, is in progress until it has been reviewed.
+> **Status:** All eight phases are done: the sync, the [KPIs](docs/kpis.md) and the pages that show them, in English
+> and Arabic.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -217,16 +217,16 @@ API's Docker image, and looks for secrets in the whole history.
 
 ## Roadmap
 
-| Phase | Goal                   | Status      |
-| ----- | ---------------------- | ----------- |
-| 1     | Foundation             | Done        |
-| 2     | API skeleton           | Done        |
-| 3     | Web skeleton           | Done        |
-| 4     | CI                     | Done        |
-| 5     | EWM port + mock server | Done        |
-| 6     | Sync                   | Done        |
-| 7     | KPIs                   | Done        |
-| 8     | Dashboard              | In progress |
+| Phase | Goal                   | Status |
+| ----- | ---------------------- | ------ |
+| 1     | Foundation             | Done   |
+| 2     | API skeleton           | Done   |
+| 3     | Web skeleton           | Done   |
+| 4     | CI                     | Done   |
+| 5     | EWM port + mock server | Done   |
+| 6     | Sync                   | Done   |
+| 7     | KPIs                   | Done   |
+| 8     | Dashboard              | Done   |
 
 ## Contributing
 
