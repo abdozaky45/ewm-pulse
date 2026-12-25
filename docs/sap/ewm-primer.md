@@ -137,6 +137,9 @@ The Business Accelerator Hub offers a sandbox with SAP's test data.
 - **It accepts 30 requests per second, and only 3 at once.** Beyond that it answers 500, not 429, with the code
   `policies.ratelimit.SpikeArrestViolation`. The adapter
   never sends more than 2 at once. If it still gets this answer, it waits and tries again.
+- **Each key also has a quota over a longer time.** When it is used up, every request gets a 500 with the code
+  `policies.ratelimit.QuotaViolation`, and trying again doesn't help. We reached it on 2026-12-25, after two runs of
+  `pnpm test:sandbox` and several syncs in an hour. How large it is, and when it starts again, is not verified.
 
 This is what `pnpm test:sandbox` found on 2026-12-24. Every API is there and has data:
 
