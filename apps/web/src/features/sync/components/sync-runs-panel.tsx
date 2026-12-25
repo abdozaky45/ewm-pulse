@@ -144,11 +144,11 @@ function Runs({ query, timeZone, onPageChange }: RunsProps) {
             <TableHead>{t('syncRuns.warehouse')}</TableHead>
             <TableHead>{t('syncRuns.mode')}</TableHead>
             <TableHead>{t('syncRuns.result')}</TableHead>
-            <TableHead className="text-end">{t('syncRuns.fetched')}</TableHead>
-            <TableHead className="text-end">{t('syncRuns.stored')}</TableHead>
-            <TableHead className="text-end">{t('syncRuns.skipped')}</TableHead>
-            <TableHead className="text-end">{t('syncRuns.deleted')}</TableHead>
-            <TableHead className="text-end">{t('syncRuns.duration')}</TableHead>
+            <TableHead isNumber>{t('syncRuns.fetched')}</TableHead>
+            <TableHead isNumber>{t('syncRuns.stored')}</TableHead>
+            <TableHead isNumber>{t('syncRuns.skipped')}</TableHead>
+            <TableHead isNumber>{t('syncRuns.deleted')}</TableHead>
+            <TableHead isNumber>{t('syncRuns.duration')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -190,13 +190,11 @@ function RunRow({ run, timeZone }: { run: SyncRun; timeZone: string }) {
         )}
       </TableCell>
       {Object.entries({ fetched, stored, skipped, deleted }).map(([name, count]) => (
-        <TableCell key={name} className="text-end tabular-nums">
+        <TableCell key={name} isNumber>
           {status === 'running' ? '–' : formatNumber(count)}
         </TableCell>
       ))}
-      <TableCell className="text-end tabular-nums">
-        {durationMs === null ? '–' : formatDuration(durationMs)}
-      </TableCell>
+      <TableCell isNumber>{durationMs === null ? '–' : formatDuration(durationMs)}</TableCell>
     </TableRow>
   );
 }

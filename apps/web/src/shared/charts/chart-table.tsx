@@ -1,5 +1,3 @@
-import { cn } from 'cn';
-
 import { t } from '@/shared/i18n';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
@@ -33,7 +31,7 @@ export function ChartTable<Row>({ label, columns, rows }: ChartTableProps<Row>) 
       <TableHeader className="bg-card sticky top-0">
         <TableRow>
           {columns.map((column, index) => (
-            <TableHead key={column.label} className={cn(index > 0 && 'text-end')}>
+            <TableHead key={column.label} isNumber={index > 0}>
               {column.label}
             </TableHead>
           ))}
@@ -53,7 +51,7 @@ export function ChartTable<Row>({ label, columns, rows }: ChartTableProps<Row>) 
                   {column.value(row)}
                 </th>
               ) : (
-                <TableCell key={column.label} className="py-2 text-end tabular-nums">
+                <TableCell key={column.label} className="py-2" isNumber>
                   {column.value(row)}
                 </TableCell>
               ),

@@ -31,16 +31,16 @@ export function TopProductsCard({ unit, ...filters }: TopProductsCardProps) {
           <TableHeader>
             <TableRow>
               <TableHead>{t('products.product')}</TableHead>
-              <TableHead className="text-end">{t('products.quantity')}</TableHead>
-              <TableHead className="text-end">{t('products.bins')}</TableHead>
+              <TableHead isNumber>{t('products.quantity')}</TableHead>
+              <TableHead isNumber>{t('products.bins')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {stockIn(data, unit)?.topProducts.map(({ productCode, quantity, binCount }) => (
               <TableRow key={productCode}>
                 <TableCell className="font-medium">{productCode}</TableCell>
-                <TableCell className="text-end tabular-nums">{formatNumber(quantity)}</TableCell>
-                <TableCell className="text-end tabular-nums">{formatNumber(binCount)}</TableCell>
+                <TableCell isNumber>{formatNumber(quantity)}</TableCell>
+                <TableCell isNumber>{formatNumber(binCount)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

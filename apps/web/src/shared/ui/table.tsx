@@ -41,13 +41,26 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return <tr data-slot="table-row" className={cn('border-b', className)} {...props} />;
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
+interface CellProps {
+  /** For a column of numbers. The units then stand below each other. */
+  isNumber?: boolean;
+}
+
+/** On the right in both languages, because digits run from left to right in Arabic, too. */
+const NUMBER = 'text-end tabular-nums rtl:text-start';
+
+function TableHead({
+  className,
+  isNumber = false,
+  ...props
+}: React.ComponentProps<'th'> & CellProps) {
   return (
     <th
       data-slot="table-head"
       scope="col"
       className={cn(
         'h-10 px-3 text-start align-middle font-medium whitespace-nowrap text-muted-foreground',
+        isNumber && NUMBER,
         className,
       )}
       {...props}
@@ -55,11 +68,15 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
+function TableCell({
+  className,
+  isNumber = false,
+  ...props
+}: React.ComponentProps<'td'> & CellProps) {
   return (
     <td
       data-slot="table-cell"
-      className={cn('px-3 py-2.5 align-top whitespace-nowrap', className)}
+      className={cn('px-3 py-2.5 align-top whitespace-nowrap', isNumber && NUMBER, className)}
       {...props}
     />
   );

@@ -98,8 +98,8 @@ function PanelContent() {
           <TableHead>{t('syncStatus.status')}</TableHead>
           <TableHead>{t('syncStatus.lastSuccess')}</TableHead>
           <TableHead>{withZone(t('syncStatus.lastAttempt'), data.timeZone)}</TableHead>
-          <TableHead className="text-end">{t('syncStatus.interval')}</TableHead>
-          <TableHead className="text-end">{t('syncStatus.records')}</TableHead>
+          <TableHead isNumber>{t('syncStatus.interval')}</TableHead>
+          <TableHead isNumber>{t('syncStatus.records')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -128,8 +128,8 @@ function EntityRow({ status, timeZone }: { status: EntityStatus; timeZone: strin
       <TableCell className="tabular-nums">
         {lastAttemptAt ? formatDateTimeCell(lastAttemptAt, timeZone) : '–'}
       </TableCell>
-      <TableCell className="text-end">{formatDuration(intervalSeconds * 1_000)}</TableCell>
-      <TableCell className="text-end tabular-nums">{formatNumber(recordCount)}</TableCell>
+      <TableCell isNumber>{formatDuration(intervalSeconds * 1_000)}</TableCell>
+      <TableCell isNumber>{formatNumber(recordCount)}</TableCell>
     </TableRow>
   );
 }

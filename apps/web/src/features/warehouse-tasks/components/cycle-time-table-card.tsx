@@ -26,9 +26,9 @@ export function CycleTimeTableCard(filters: Filters) {
           <TableHeader>
             <TableRow>
               <TableHead>{t('cycleTime.type')}</TableHead>
-              <TableHead className="text-end">{t('cycleTime.tasks')}</TableHead>
-              <TableHead className="text-end">{t('cycleTime.median')}</TableHead>
-              <TableHead className="text-end">{t('cycleTime.p90')}</TableHead>
+              <TableHead isNumber>{t('cycleTime.tasks')}</TableHead>
+              <TableHead isNumber>{t('cycleTime.median')}</TableHead>
+              <TableHead isNumber>{t('cycleTime.p90')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -48,9 +48,9 @@ function TypeRow({ row }: { row: Schemas['CycleTimeOfTypeDto'] }) {
   return (
     <TableRow>
       <TableCell className="font-medium">{t(`taskType.${type}`)}</TableCell>
-      <TableCell className="text-end tabular-nums">{formatNumber(count)}</TableCell>
-      <TableCell className="text-end tabular-nums">{DURATION.format(medianSeconds)}</TableCell>
-      <TableCell className="text-end tabular-nums">{DURATION.format(p90Seconds)}</TableCell>
+      <TableCell isNumber>{formatNumber(count)}</TableCell>
+      <TableCell isNumber>{DURATION.format(medianSeconds)}</TableCell>
+      <TableCell isNumber>{DURATION.format(p90Seconds)}</TableCell>
     </TableRow>
   );
 }
