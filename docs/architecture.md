@@ -99,6 +99,7 @@ apps/web/src/
 │   ├── ui/         shadcn/ui components, and ours for errors, empty states and forms
 │   ├── api/        the API client and its error type
 │   ├── charts/     chart cards and the KPI tile
+│   ├── i18n/       the texts in English and Arabic, and the function that finds them
 │   ├── hooks/
 │   └── lib/
 └── test/           helpers for tests
@@ -122,6 +123,20 @@ reference example.
   as a toast by the mutation cache, so it can never appear twice. A form shows problems at their
   fields instead, and the toast then has only the ones without a field, if any.
 - Colours are CSS variables with a value per theme. ESLint rejects raw colour values in components.
+
+### Languages
+
+- **Every text comes from `t()`** (`shared/i18n`), which reads it from the message files in `messages/en` and
+  `messages/ar`. The type of the Arabic ones demands every key of the English ones. Call it only while rendering.
+- **The language is an attribute of `<html>`:** `lang` and `dir`, set by a script in `index.html` before the first paint
+  and by the switch in the header. The choice is in `localStorage`; without one, the language of the browser decides.
+- **The layout follows the direction by itself,** because all spacing and alignment is logical (`ms-*`, `text-start`).
+  ESLint rejects `ml-*` and `text-left`, as it rejects text without `t()`.
+- **Drawings of charts always run from left to right** (`shared/charts/plot.tsx`). What is around them follows the page.
+- **Problems are translated by their code.** `describe-error.ts` finds the text for a code of the API, and falls back to
+  its message.
+
+[Decision 9](decisions/0009-languages.md) gives the reasons.
 
 ### The dashboard
 
@@ -324,6 +339,10 @@ These apply from the phase in which the relevant code first appears.
 | Every card handles loading, empty, error, stale and "not synced yet"           | 8     |
 | Every chart can be read as a table                                             | 8     |
 | Numbers and dates are formatted in one place, in the time zone of the data     | 8     |
+| Every time names its zone                                                      | 8     |
+| Every text comes from the message files, in English and in Arabic              | 8     |
+| Classes for spacing and alignment are logical, so that they mirror by itself   | 8     |
+| Every problem has a code, and the web app a text for it in both languages      | 8     |
 
 All of these are in place. Two more apply everywhere: source files stay under 400 lines of
 code, which ESLint enforces, and a dependency is added only in the change that first uses it.
@@ -349,6 +368,5 @@ Authentication comes later. It will be a global guard, so every route is protect
 
 ## Out of scope
 
-- Internationalisation: the interface is English only
 - Turborepo or another build orchestrator, for now
 - Writing data back to SAP, for now

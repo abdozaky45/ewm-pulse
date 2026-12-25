@@ -45,6 +45,12 @@ A card takes the filters as props and calls the hook itself. The page reads the 
 Pass the result of the hook as `query`, as it is. The card then handles loading, errors with "Try again",
 "As of …", the "Stale" badge, and data that has not been synced yet. What is left for you:
 
+- **Texts.** Every one is a key in `src/shared/i18n/messages/en/` **and** `ar/`, read with `t()` while rendering, never
+  in a constant at the top of a file. Put numbers and names into gaps, `t('overview.overdue', { count })`, and don't
+  join parts of a sentence: the order is another one in Arabic. ESLint rejects text without `t()`.
+- **Direction.** Use `ms-*`, `pe-*`, `text-start` and `inset-e-*`, never left or right. Put a number or a code that
+  stands next to other text into `<bdi>`, or Arabic mixes them up. A column of numbers takes `isNumber` on its
+  `TableHead` and `TableCell`: it stays aligned at the units.
 - **Empty.** Say in `emptyMessage` why there is nothing, in plain words: "No open tasks right now:
   everything is done." For a period, use `describeRange(range)`: "No task was confirmed today."
 - **Description.** One sentence that says what is counted and for when. Whoever reads only this card must
@@ -86,13 +92,14 @@ it('counts open tasks by age and type', async () => {
 });
 ```
 
-Write the texts you expect by hand. Then add the title of the card to `CARDS` in
+Write the texts you expect by hand. `arabic.test.tsx` opens every page in Arabic and finds a forgotten text, but not a
+bad one. Then add the title of the card to `CARDS` in
 `e2e/tests/dashboard.spec.ts`, which checks that it gets real data.
 
 ## Done when
 
 - `pnpm check` passes.
-- You have looked at it with `pnpm demo`: both themes, 1280 and 768 pixels wide, one warehouse and all,
+- You have looked at it with `pnpm demo`: both languages, both themes, 1280 and 768 pixels wide, one warehouse and all,
   30 days, and as a table.
 - No text is cut off, no note wraps in a tile, and no card is mostly empty because its neighbour is higher.
 - `pnpm --filter e2e screenshots` has renewed the pictures in the README.

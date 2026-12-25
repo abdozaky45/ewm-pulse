@@ -74,6 +74,8 @@ throw Errors.forbidden('A sync cannot be started by hand here.', {
 
 - The message, `code` and `details` are sent to the client. Keep them free of internals.
 - `diagnostics` and `cause` are only logged.
+- A new `code` needs a text in both languages, as `error.<CODE>` in `apps/web/src/shared/i18n/messages/*/errors.ts`.
+  Without one, the web app shows your message, in English.
 - Anything else that is thrown becomes a 500 without an explanation.
 
 ## 6. OpenAPI

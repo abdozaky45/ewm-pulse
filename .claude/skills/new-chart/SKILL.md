@@ -26,13 +26,13 @@ Never draw two scales in one chart. Use two charts.
 
 ```tsx
 <BarChartCard
-  title="Open tasks by age"
-  description="Right now, by the time since they were created."
-  emptyMessage="No open tasks right now: everything is done."
+  title={t('aging.title')}
+  description={t('aging.description')}
+  emptyMessage={t('aging.empty')}
   query={useTaskAging({ warehouseCode })}
   rows={(data) => (data.total === 0 ? [] : data.groups.map(toRow))}
   xKey="age"
-  xLabel="Age"
+  xLabel={t('aging.age')}
   series={taskTypesWith((type) => (data?.byType[type] ?? 0) > 0)}
   stacked
 />
@@ -47,6 +47,9 @@ Never draw two scales in one chart. Use two charts.
 - `measure` says how to write the values: `AMOUNT` by default, `DURATION` for milliseconds.
 - "View as table" and the label for screen readers are there without your help. Both come from `rows`,
   `xLabel` and `series`.
+- `unfinished` marks a bar that still grows, such as today: `{ x, label: t('throughput.todaySoFar') }`. It gets a
+  lighter fill, and the label is in the legend, the tooltip and the table. Without it, today looks like a drop. The
+  API says with `isFinal` whether a part of a period is over.
 - `isZoomed` lets the axis of a line chart begin near the lowest value. Only for a total whose small
   changes matter, and the description must say it. A bar always begins at zero.
 
@@ -54,12 +57,12 @@ A `KpiTile` takes functions that find the number and what is said about it:
 
 ```tsx
 <KpiTile
-  label="Confirmed in 24 hours"
+  label={t('overview.confirmedIn24Hours')}
   query={useOverview(filters)}
   value={({ throughput }) => throughput.last24Hours}
   trend={({ throughput }) => ({
     change: throughput.changePercent,
-    period: 'vs the day before',
+    period: t('overview.vsDayBefore'),
     goodWhen: 'up',
   })}
   to={{ pathname: '/warehouse-tasks', search: useFilterSearch() }}
@@ -88,7 +91,9 @@ Only when none of the cards fits. Only `src/shared/charts` may import Recharts.
    `ChartLegend` and `ChartTooltip`, so it looks like the others. Give the drawing an `aria-label` with
    `describeChart`.
 2. Take colours from `seriesColor()`. Turn animation off, because it replays with every refresh.
-3. Add it to the showcase, with sample data from `src/app/showcase/sample-data.ts`.
+3. Put the drawing into `Plot`. It keeps the axes from left to right in Arabic, while title, legend and tooltip follow
+   the page. Wrap Arabic text on an axis in `isolate()`, or a number in it ends up on the wrong side.
+4. Add it to the showcase, with sample data from `src/app/showcase/sample-data.ts`.
 
 Numbers and dates that more than one chart needs are formatted in `src/shared/lib/format.ts`.
 
@@ -101,4 +106,5 @@ browser.
 ## Done when
 
 - `pnpm check` passes.
-- You have looked at the chart in both themes with `pnpm demo`, tried its tooltip, and read it as a table.
+- You have looked at the chart in both themes and both languages with `pnpm demo`, tried its tooltip, and read it as a
+  table.

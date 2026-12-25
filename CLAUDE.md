@@ -46,8 +46,7 @@ chart or table on a page), `new-chart` (how it is drawn) or `new-query-hook` (an
 - Unit tests sit next to the code and need no services. Most tests belong here. Integration tests
   (`apps/api/test/integration`, `*.integration.ts`) cover every repository. Keep e2e tests few.
 - `.github/workflows/ci.yml` runs one job per check. It fails when generated types or migrations are out of date.
-- Add a new check as a script first, then to CI. Job names are required checks on GitHub, so renaming one
-  also changes `docs/publishing.md`. Pin actions to a commit.
+- Add a new check as a script first, then to CI. Pin actions to a commit. Renaming a job changes `docs/publishing.md`.
 
 ## Backend layering
 
@@ -66,8 +65,8 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 
 - Routes are served under `/api/v1` by themselves: don't write the prefix. Health opts out with `VERSION_NEUTRAL`.
 - Controllers return `ok()`, `created()` or `paginated()` from `shared/http/envelope`.
-- Expected failures are thrown with `Errors.*` from `shared/errors/errors`, never as an
-  `HttpException`. `diagnostics` and `cause` are logged; everything else reaches the client.
+- Expected failures are thrown with `Errors.*` from `shared/errors/errors`, never as an `HttpException`. Only
+  `diagnostics` and `cause` stay in the log.
 - Route parameters called `id` or `<something>Id` must be UUIDs. Name others differently, such as `warehouseCode`.
 - Repositories use `DatabaseContext`. Use cases group writes with `TransactionRunner.run`. Settings come from
   `AppConfig`, never straight from `process.env`.
@@ -82,13 +81,14 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
   and `shared` never imports a feature.
 - Requests go through `shared/api/client`, in one TanStack Query hook per endpoint. Their types come from
   `@ewm-pulse/contracts`, never written by hand.
-- A failed query is shown inline, a failed mutation as a toast by `app/providers/query-client.ts` only,
-  unless a form shows the whole error at its fields.
+- A failed query is shown inline, a failed mutation as a toast by `app/providers/query-client.ts`, or by its form.
 - Colours come from `app/styles/tokens.css`, charts from `shared/charts`, and forms from `shared/ui/form` (zod).
 - No Redux and no global client store. Server state lives in TanStack Query, and what the user looks at in the
   address: `useFilters` for the warehouse and the range, `useSearchParam` for a choice on one page.
 - Every card is a `DataCard`, a chart card or a `KpiTile`, which handle all of its states, from loading to stale.
 - Write numbers and dates only with `shared/lib/format`, in the `timeZone` of the answer, which every time names.
+- Every text comes from `t()` in `shared/i18n`, in English **and** Arabic, also for a new error code of the API.
+  Classes are logical (`ms-2`, `text-start`), never `ml-2` or `text-left`.
 
 ## SAP rules
 
@@ -107,7 +107,7 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 
 - Files stay under 400 lines of code. Split them; don't disable the rule.
 - Fix type and lint errors. Don't hide them with `any`, casts or disable comments.
-- Add a dependency only in the change that first uses it. No i18n, and no authentication until asked.
+- Add a dependency only in the change that first uses it. No authentication until asked.
 
 ## Secrets and data
 
@@ -118,5 +118,5 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 ## Git workflow
 
 - `main` is the only branch. Commit to it directly, in small Conventional Commits, one logical change each.
-- Don't push or add a remote unless asked. Never skip the Git hooks with `--no-verify`.
-- No Co-authored-by trailers or other AI attribution in commit messages or pull requests.
+- Don't push or add a remote unless asked. Never skip the Git hooks with `--no-verify`. No Co-authored-by trailers or
+  other AI attribution in commit messages or pull requests.

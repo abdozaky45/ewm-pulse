@@ -18,7 +18,9 @@ they see. The project also needs a way to show itself to people who have neither
   - The last day of a custom range belongs to it, because that is what people mean. The API wants the day after. Only
     `toRangeQuery` knows about this.
   - Choices of a single card, such as hourly or daily, are in the address as well, but don't follow to other pages.
-  - The Sync page is about neither a warehouse nor a time, so it has no filters.
+  - Where a filter changes nothing, it stays in its place but is switched off, and says why: the range for deliveries,
+    and both on the Sync page. If it vanished, people would look for it. If it could be used, they would believe that
+    it does something.
 - **Days are those of the warehouse, not of the browser.** The web app sends plain days, and the API knows when they
   begin. Every answer says its time zone, and the app writes all times in it. Two people in two countries see the
   same.
