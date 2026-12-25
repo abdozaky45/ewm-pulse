@@ -18,13 +18,32 @@ updates:
       minor-and-patch:
         patterns: ['*']
         update-types: [minor, patch]
-    # Held back on purpose. The first three are explained in docs/decisions.
+    # New major versions of the frameworks are upgraded on purpose, not by Dependabot. docs/decisions
+    # explains why NestJS, Prisma and TypeScript are held back now. These rules don't stop security
+    # updates.
     ignore:
       - dependency-name: '@nestjs/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: fastify
+        update-types: ['version-update:semver-major']
+      # NestJS decides which versions fit. Neither NestJS 11 nor 12 accepts @fastify/static 11.
+      - dependency-name: '@fastify/*'
         update-types: ['version-update:semver-major']
       - dependency-name: prisma
         update-types: ['version-update:semver-major']
       - dependency-name: '@prisma/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: vite
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitejs/*'
         update-types: ['version-update:semver-major']
       # typescript-eslint supports each TypeScript release a little later.
       - dependency-name: typescript

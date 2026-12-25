@@ -26,6 +26,9 @@ browser. A mocked database client can't show that a transaction rolls back or th
 - **Coverage is reported, not enforced.** There is too little code yet for a sensible threshold.
 - **Actions are pinned to a commit,** because a tag can be moved to other code. The workflow can only read
   the repository. Dependabot updates the pins weekly.
+- **Dependabot groups minor and patch updates into one weekly pull request.** New major versions of the
+  frameworks (NestJS, Fastify, Prisma, React, Vite and TypeScript) are ignored, because they have to be
+  upgraded together and on purpose. Security updates still come.
 - **gitleaks scans the whole history in CI.** The Git hook runs it only where it is installed, as an early
   warning. It runs from its image, so there is no action in between that needs a token or a licence.
 - **The API image is built and started in CI, but not published.** It runs as a user without privileges
@@ -47,6 +50,8 @@ browser. A mocked database client can't show that a transaction rolls back or th
 - `pnpm check` passing doesn't mean that CI passes. The README lists the commands for the rest.
 - The names of the jobs are also the required checks on GitHub, so renaming one means changing
   [the settings](../publishing.md) too.
+- Dependabot can't fix a vulnerable package when the package that needs it allows no fixed version. Those
+  are overridden in `pnpm-workspace.yaml`, with a comment that says when to remove each one.
 - Dependabot doesn't update the version of gitleaks in `ci.yml`, because it is not an action.
 - The image has no Prisma CLI, so it can't apply migrations. Deployment will have to decide how to do that.
 - The image leaves out Prisma's query compilers for other databases. Changing the database means changing
