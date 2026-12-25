@@ -1,24 +1,32 @@
-import { ApiError } from '@/shared/api/api-error';
 import { BarChartCard } from '@/shared/charts/bar-chart-card';
+import { DURATION } from '@/shared/charts/chart-measure';
 import { KpiTile } from '@/shared/charts/kpi-tile';
 import { LineChartCard } from '@/shared/charts/line-chart-card';
+import { RankedBarsCard } from '@/shared/charts/ranked-bars-card';
+import {
+  CALENDAR,
+  formatDay,
+  formatNumber,
+  formatPercent,
+  formatWeekday,
+} from '@/shared/lib/format';
 import { PageHeader } from '@/shared/ui/page-header';
 
-import { dailyTasks, storageTypes } from './sample-data';
+import { queries, type Sample } from './sample-data';
 
-const dayFormat = new Intl.DateTimeFormat('en', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
-const formatDay = (day: string) => dayFormat.format(new Date(day));
+const STATES = Object.entries(queries);
 
-const sampleError = new ApiError('Something went wrong on our side.', {
-  code: 'INTERNAL_ERROR',
-  status: 500,
-  requestId: 'sample-request-id',
-});
-const nothing = () => undefined;
+const daily = {
+  rows: ({ days }: Sample) => days,
+  xKey: 'day',
+  xLabel: 'Day',
+  formatX: (day: string) => formatDay(day, CALENDAR),
+  formatXLong: (day: string) => formatWeekday(day, CALENDAR),
+  series: [
+    { key: 'created', label: 'Created' },
+    { key: 'confirmed', label: 'Confirmed' },
+  ],
+} as const;
 
 /** Every chart component in every state, with sample data. The route exists only in development. */
 export function ChartsPage() {
@@ -26,81 +34,76 @@ export function ChartsPage() {
     <>
       <PageHeader title="Chart showcase" description="Sample data. Only in development." />
       <div className="space-y-6">
-        <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiTile
             label="Open tasks"
-            value={1_284}
-            trend={{ change: 0.042, period: 'vs yesterday', goodWhen: 'down' }}
-            onRetry={nothing}
+            query={queries.loaded}
+            value={() => 1_284}
+            trend={() => ({ change: 4.2, period: 'vs yesterday', goodWhen: 'down' })}
+            to="/warehouse-tasks"
           />
           <KpiTile
             label="Tasks confirmed"
-            value={12_940}
-            trend={{ change: 0.118, period: 'vs last week', goodWhen: 'up' }}
-            onRetry={nothing}
+            query={queries.stale}
+            value={() => 12_940}
+            trend={() => ({ change: 11.8, period: 'vs last week', goodWhen: 'up' })}
           />
           <KpiTile
             label="Bins in use"
-            value={0.874}
-            format={(value) => `${(value * 100).toFixed(1)}%`}
-            trend={{ change: 0, period: 'vs yesterday', goodWhen: 'down' }}
-            onRetry={nothing}
+            query={queries.updating}
+            value={() => 87.4}
+            format={formatPercent}
+            note={() => ({ text: '1,748 of 2,000 bins' })}
           />
-          <KpiTile label="Late deliveries" value={undefined} onRetry={nothing} />
+          <KpiTile
+            label="Late deliveries"
+            query={queries.loaded}
+            value={() => 12}
+            note={() => ({ text: '3 overdue', isWarning: true })}
+          />
+          <KpiTile label="Loading" query={queries.loading} value={() => 0} />
+          <KpiTile label="Error" query={queries.failed} value={() => 0} to="/deliveries" />
+          <KpiTile
+            label="Nothing to divide"
+            query={queries.empty}
+            value={() => null}
+            trend={() => ({ change: null, period: 'vs yesterday', goodWhen: 'up' })}
+          />
         </section>
         <section className="grid gap-6 xl:grid-cols-2">
-          <LineChartCard
-            title="Warehouse tasks per day"
-            description="Created and confirmed"
-            data={dailyTasks}
-            xKey="day"
-            formatX={formatDay}
-            series={[
-              { key: 'created', label: 'Created' },
-              { key: 'confirmed', label: 'Confirmed' },
-            ]}
-            onRetry={nothing}
-          />
           <BarChartCard
-            title="Bins by storage type"
-            data={storageTypes}
-            xKey="name"
-            series={[
-              { key: 'occupied', label: 'Occupied' },
-              { key: 'empty', label: 'Empty' },
+            {...daily}
+            title="Bars on top of each other"
+            query={queries.loaded}
+            stacked
+          />
+          <BarChartCard {...daily} title="Bars side by side" query={queries.loaded} />
+          <LineChartCard
+            {...daily}
+            title="Lines with durations"
+            description="A gap where there is no value, and a dot for a value between two gaps"
+            query={queries.loaded}
+            measure={DURATION}
+          />
+          <RankedBarsCard
+            title="Ranked bars"
+            query={queries.loaded}
+            rows={({ storageTypes }) => storageTypes}
+            columns={[
+              { label: 'Storage type', value: ({ label }) => label },
+              { label: 'Occupied', value: ({ occupied }) => formatNumber(occupied) },
+              { label: 'Empty', value: ({ empty }) => formatNumber(empty) },
             ]}
-            onRetry={nothing}
           />
-          <BarChartCard
-            title="Occupied bins"
-            description="One series, so no legend"
-            data={storageTypes}
-            xKey="name"
-            series={[{ key: 'occupied', label: 'Occupied' }]}
-            onRetry={nothing}
-          />
-          <LineChartCard
-            title="Loading"
-            data={undefined as typeof dailyTasks | undefined}
-            xKey="day"
-            series={[{ key: 'created', label: 'Created' }]}
-            onRetry={nothing}
-          />
-          <LineChartCard
-            title="Empty"
-            data={dailyTasks.slice(0, 0)}
-            xKey="day"
-            series={[{ key: 'created', label: 'Created' }]}
-            onRetry={nothing}
-          />
-          <LineChartCard
-            title="Error"
-            data={undefined as typeof dailyTasks | undefined}
-            error={sampleError}
-            xKey="day"
-            series={[{ key: 'created', label: 'Created' }]}
-            onRetry={nothing}
-          />
+          {STATES.map(([state, query]) => (
+            <LineChartCard
+              key={state}
+              {...daily}
+              title={`Lines, ${state}`}
+              query={query}
+              emptyMessage="No tasks in this period."
+            />
+          ))}
         </section>
       </div>
     </>

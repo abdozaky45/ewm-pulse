@@ -15,9 +15,9 @@ export interface ChartSeries<Row> {
   readonly label: string;
   /**
    * Which `--chart-*` colour to use. By default the position in the list decides. Set it when series
-   * come and go, for example with a filter, so that each keeps its colour.
+   * come and go, for example with a filter, so that each keeps its colour. `none` is grey, for what has no name.
    */
-  readonly color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  readonly color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'none';
 }
 
 const COLOR_COUNT = 8;
@@ -25,5 +25,16 @@ const COLOR_COUNT = 8;
 /** The colour comes from the theme. After the eighth it stays grey, because repeating would mislead. */
 export function seriesColor(series: Pick<ChartSeries<never>, 'color'>, index: number): string {
   const slot = series.color ?? index + 1;
-  return slot <= COLOR_COUNT ? `var(--chart-${String(slot)})` : 'var(--muted-foreground)';
+  return slot === 'none' || slot > COLOR_COUNT
+    ? 'var(--muted-foreground)'
+    : `var(--chart-${String(slot)})`;
+}
+
+/** A column with numbers. The types allow no other key in a series. */
+export function valueOf<Row>(row: Row, { key }: ChartSeries<Row>): number | null {
+  return (row[key] as number | null | undefined) ?? null;
+}
+
+export function sumOf<Row>(row: Row, series: readonly ChartSeries<Row>[]): number {
+  return series.reduce((sum, item) => sum + (valueOf(row, item) ?? 0), 0);
 }

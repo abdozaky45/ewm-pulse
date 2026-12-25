@@ -7,13 +7,16 @@ interface QueryErrorProps {
   title: string;
   error: unknown;
   onRetry: () => void;
+  /** For a small card. */
+  isCompact?: boolean;
 }
 
 /** The inline error of a query: shown where its data would be, never as a toast. */
-export function QueryError({ title, error, onRetry }: QueryErrorProps) {
+export function QueryError({ title, error, onRetry, isCompact = false }: QueryErrorProps) {
   return (
     <ErrorState
       title={title}
+      isCompact={isCompact}
       {...describeError(error)}
       action={{ label: 'Try again', onClick: onRetry }}
     />

@@ -45,14 +45,14 @@ afterEach(() => {
 
 it('shows that it is checking until the first answer', () => {
   fetchMock.mockReturnValue(new Promise(() => undefined));
-  renderWithQuery(<SapStatusPanel />);
+  renderWithQuery(<SapStatusPanel timeZone="Europe/Berlin" />);
 
   expect(screen.getByRole('status', { name: 'Checking the SAP connection' })).toBeInTheDocument();
 });
 
 it('shows which system answers, and how fast', async () => {
   fetchMock.mockImplementation(answerWith(REACHABLE));
-  renderWithQuery(<SapStatusPanel />);
+  renderWithQuery(<SapStatusPanel timeZone="Europe/Berlin" />);
 
   expect(await screen.findByText('Reachable')).toBeInTheDocument();
   expect(valueOf('System')).toBe('Local mock');
@@ -63,7 +63,7 @@ it('shows which system answers, and how fast', async () => {
 
 it('says why SAP cannot be used', async () => {
   fetchMock.mockImplementation(answerWith(REFUSED));
-  renderWithQuery(<SapStatusPanel />);
+  renderWithQuery(<SapStatusPanel timeZone="Europe/Berlin" />);
 
   expect(await screen.findByText('Not reachable')).toBeInTheDocument();
   expect(screen.getByText('SAP refused the credentials.')).toBeInTheDocument();
@@ -77,7 +77,7 @@ it('notices a change without a reload', async () => {
   fetchMock
     .mockImplementationOnce(answerWith(REACHABLE))
     .mockImplementation(answerWith({ ...REFUSED, problem: 'SAP cannot be reached.' }));
-  renderWithQuery(<SapStatusPanel />);
+  renderWithQuery(<SapStatusPanel timeZone="Europe/Berlin" />);
   await act(() => vi.advanceTimersByTimeAsync(1_000));
   expect(screen.getByText('Reachable')).toBeInTheDocument();
 
@@ -92,7 +92,7 @@ it('shows a failure of our own API as an error, with a way to try again', async 
       errorResponse(500, { code: 'INTERNAL_ERROR', message: 'Something went wrong on our side.' }),
     )
     .mockImplementation(answerWith(REACHABLE));
-  renderWithQuery(<SapStatusPanel />);
+  renderWithQuery(<SapStatusPanel timeZone="Europe/Berlin" />);
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not check the SAP connection');
 
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));

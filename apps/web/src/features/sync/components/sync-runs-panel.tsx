@@ -3,7 +3,7 @@ import { CircleCheckIcon, CircleXIcon, LoaderCircleIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { useId, useState } from 'react';
 
-import { formatDateTime, formatDuration, formatNumber } from '@/shared/lib/format';
+import { formatDateTimeWithSeconds, formatDuration, formatNumber } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Label } from '@/shared/ui/label';
@@ -18,7 +18,7 @@ import { ENTITY_LABELS, MODE_LABELS, RUN_STATUS_LABELS } from './labels';
 
 type SyncRun = Schemas['SyncRunDto'];
 
-export function SyncRunsPanel() {
+export function SyncRunsPanel({ timeZone }: { timeZone: string }) {
   const [query, setQuery] = useState<SyncRunsQuery>({ page: 1 });
 
   return (
@@ -50,6 +50,7 @@ export function SyncRunsPanel() {
         </div>
         <Runs
           query={query}
+          timeZone={timeZone}
           onPageChange={(page) => {
             setQuery({ ...query, page });
           }}
@@ -94,10 +95,11 @@ function Filter<T extends string>({ label, options, value, onChange }: FilterPro
 
 interface RunsProps {
   query: SyncRunsQuery;
+  timeZone: string;
   onPageChange: (page: number) => void;
 }
 
-function Runs({ query, onPageChange }: RunsProps) {
+function Runs({ query, timeZone, onPageChange }: RunsProps) {
   const { data, error, refetch, isPlaceholderData } = useSyncRuns(query);
 
   if (error) {
@@ -136,7 +138,7 @@ function Runs({ query, onPageChange }: RunsProps) {
         </TableHeader>
         <TableBody>
           {data.items.map((run) => (
-            <RunRow key={run.id} run={run} />
+            <RunRow key={run.id} run={run} timeZone={timeZone} />
           ))}
         </TableBody>
       </Table>
@@ -145,13 +147,15 @@ function Runs({ query, onPageChange }: RunsProps) {
   );
 }
 
-function RunRow({ run }: { run: SyncRun }) {
+function RunRow({ run, timeZone }: { run: SyncRun; timeZone: string }) {
   const { entity, warehouseCode, mode, status, error, startedAt, durationMs, counts } = run;
   const { fetched, stored, skipped, deleted } = counts;
 
   return (
     <TableRow>
-      <TableCell className="tabular-nums">{formatDateTime(new Date(startedAt))}</TableCell>
+      <TableCell className="tabular-nums">
+        {formatDateTimeWithSeconds(startedAt, timeZone)}
+      </TableCell>
       <TableCell>{ENTITY_LABELS[entity]}</TableCell>
       <TableCell>{warehouseCode ?? '–'}</TableCell>
       <TableCell>{MODE_LABELS[mode]}</TableCell>

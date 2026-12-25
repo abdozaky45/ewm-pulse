@@ -9,7 +9,12 @@ import {
 } from 'lucide-react';
 import { cn } from 'cn';
 
-import { formatAgo, formatDateTime, formatDuration, formatNumber } from '@/shared/lib/format';
+import {
+  formatAgo,
+  formatDateTimeWithSeconds,
+  formatDuration,
+  formatNumber,
+} from '@/shared/lib/format';
 import {
   Card,
   CardAction,
@@ -101,14 +106,14 @@ function PanelContent() {
       </TableHeader>
       <TableBody>
         {data.entities.map((status) => (
-          <EntityRow key={status.entity} status={status} />
+          <EntityRow key={status.entity} status={status} timeZone={data.timeZone} />
         ))}
       </TableBody>
     </Table>
   );
 }
 
-function EntityRow({ status }: { status: EntityStatus }) {
+function EntityRow({ status, timeZone }: { status: EntityStatus; timeZone: string }) {
   const { entity, lagSeconds, lastSuccessAt, lastAttemptAt, intervalSeconds, recordCount } = status;
 
   return (
@@ -117,11 +122,13 @@ function EntityRow({ status }: { status: EntityStatus }) {
       <TableCell className="whitespace-normal">
         <Health status={status} />
       </TableCell>
-      <TableCell title={lastSuccessAt ? formatDateTime(new Date(lastSuccessAt)) : undefined}>
+      <TableCell
+        title={lastSuccessAt ? formatDateTimeWithSeconds(lastSuccessAt, timeZone) : undefined}
+      >
         {lagSeconds === null ? '–' : formatAgo(lagSeconds * 1_000)}
       </TableCell>
       <TableCell className="tabular-nums">
-        {lastAttemptAt ? formatDateTime(new Date(lastAttemptAt)) : '–'}
+        {lastAttemptAt ? formatDateTimeWithSeconds(lastAttemptAt, timeZone) : '–'}
       </TableCell>
       <TableCell className="text-right">{formatDuration(intervalSeconds * 1_000)}</TableCell>
       <TableCell className="text-right tabular-nums">{formatNumber(recordCount)}</TableCell>

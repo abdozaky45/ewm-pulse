@@ -52,6 +52,7 @@ function answer(
         : successResponse({
             isEnabled: true,
             isManualTriggerEnabled: true,
+            timeZone: 'Europe/Berlin',
             entities: [TASKS, BINS, STOCK],
             ...status,
           }),
@@ -73,6 +74,8 @@ it('shows for each kind of data how recent it is and how much there is', async (
   const tasks = row('Warehouse tasks');
   expect(tasks.getByText('Up to date')).toBeInTheDocument();
   expect(tasks.getByText('3 min ago')).toBeInTheDocument();
+  // On the clocks of the warehouses.
+  expect(tasks.getByText('Mar 18, 12:57:00')).toBeInTheDocument();
   expect(tasks.getByText('2 min')).toBeInTheDocument();
   expect(tasks.getByText('12,940')).toBeInTheDocument();
   expect(row('Physical stock').getByText('Not synced yet')).toBeInTheDocument();

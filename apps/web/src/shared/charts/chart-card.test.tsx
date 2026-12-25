@@ -1,52 +1,131 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
-import { ApiError } from '@/shared/api/api-error';
+import type { FreshData } from '@/shared/ui/freshness';
+import { failed, FRESH, loaded, loading, type QueryStub } from '@/test/queries';
 
-import { ChartCard, type ChartCardProps } from './chart-card';
+import { BarChartCard } from './bar-chart-card';
+import { ChartCard } from './chart-card';
+import { DURATION } from './chart-measure';
+import { LineChartCard } from './line-chart-card';
+import { RankedBarsCard } from './ranked-bars-card';
 
-const onRetry = vi.fn();
-const drawChart = vi.fn((rows: readonly number[]) => <p>{rows.length} rows drawn</p>);
-
-function renderCard(props: Pick<ChartCardProps<number>, 'data' | 'error' | 'emptyMessage'>) {
-  render(
-    <ChartCard title="Tasks per day" onRetry={onRetry} {...props}>
-      {drawChart}
-    </ChartCard>,
-  );
+interface Row {
+  readonly day: string;
+  readonly putaway: number;
+  readonly picking: number | null;
+}
+interface Answer extends FreshData {
+  readonly days: readonly Row[];
 }
 
-it('always shows its title, and a placeholder until the data arrives', () => {
-  renderCard({ data: undefined });
+const ANSWER: Answer = {
+  ...FRESH,
+  days: [
+    { day: '2026-03-17', putaway: 1_200, picking: 34 },
+    { day: '2026-03-18', putaway: 7, picking: null },
+  ],
+};
+const SERIES = [
+  { key: 'putaway', label: 'Putaway' },
+  { key: 'picking', label: 'Picking' },
+] as const;
+const common = {
+  title: 'Tasks per day',
+  rows: ({ days }: Answer) => days,
+  xKey: 'day',
+  xLabel: 'Day',
+  series: SERIES,
+} as const;
 
-  expect(screen.getByRole('heading', { name: 'Tasks per day' })).toBeInTheDocument();
-  expect(screen.getByRole('status', { name: 'Loading Tasks per day' })).toBeInTheDocument();
-});
+const viewAsTable = () => userEvent.click(screen.getByRole('button', { name: 'View as table' }));
+const cells = () =>
+  screen
+    .getAllByRole<HTMLTableRowElement>('row')
+    .map((row) => Array.from(row.cells, ({ textContent }) => textContent));
 
 it('draws the chart from its rows', () => {
-  renderCard({ data: [1, 2, 3] });
+  render(
+    <ChartCard title="Tasks" query={loaded(ANSWER)} rows={({ days }) => days} columns={() => []}>
+      {(rows) => <p>{rows.length} rows drawn</p>}
+    </ChartCard>,
+  );
 
-  expect(screen.getByText('3 rows drawn')).toBeInTheDocument();
-  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(screen.getByText('2 rows drawn')).toBeInTheDocument();
 });
 
-it('says so when there are no rows, instead of drawing an empty chart', () => {
-  drawChart.mockClear();
-  renderCard({ data: [], emptyMessage: 'No tasks this week.' });
+it.each<[string, QueryStub<Answer>]>([
+  ['while it loads', loading],
+  ['after an error', failed()],
+  ['without rows', loaded({ ...ANSWER, days: [] })],
+])('has no table %s', (_, query) => {
+  render(<LineChartCard {...common} query={query} emptyMessage="No tasks." />);
 
-  expect(screen.getByText('No tasks this week.')).toBeInTheDocument();
-  expect(drawChart).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'View as table' })).not.toBeInTheDocument();
 });
 
-it('shows an error with its request ID and a retry, even when older rows are there', async () => {
-  const error = new ApiError('It failed.', { code: 'X', status: 500, requestId: 'request-1' });
-  renderCard({ data: [1], error });
+it('shows its numbers as a table, and goes back to the chart', async () => {
+  render(<LineChartCard {...common} query={loaded(ANSWER)} />);
+  await viewAsTable();
 
-  expect(screen.getByRole('alert')).toHaveTextContent('It failed.');
-  expect(screen.getByText('request-1')).toBeInTheDocument();
-  expect(screen.queryByText('1 rows drawn')).not.toBeInTheDocument();
+  expect(screen.getByRole('table', { name: 'Tasks per day' })).toBeInTheDocument();
+  expect(cells()).toEqual([
+    ['Day', 'Putaway', 'Picking'],
+    ['2026-03-17', '1,200', '34'],
+    ['2026-03-18', '7', '–'],
+  ]);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(onRetry).toHaveBeenCalledTimes(1);
+  await userEvent.click(screen.getByRole('button', { name: 'View as chart' }));
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+});
+
+it('adds up what is stacked', async () => {
+  render(<BarChartCard {...common} stacked query={loaded(ANSWER)} />);
+  await viewAsTable();
+
+  expect(cells()).toEqual([
+    ['Day', 'Putaway', 'Picking', 'Total'],
+    ['2026-03-17', '1,200', '34', '1,234'],
+    ['2026-03-18', '7', '–', '7'],
+  ]);
+});
+
+it('writes the numbers as what they are, and the times in the time zone of the answer', async () => {
+  render(
+    <BarChartCard
+      {...common}
+      query={loaded(ANSWER)}
+      measure={DURATION}
+      formatX={(day, timeZone) => `${day} in ${timeZone}`}
+    />,
+  );
+  await viewAsTable();
+
+  expect(cells()[1]).toEqual(['2026-03-17 in Europe/Berlin', '20 min', '34 s']);
+});
+
+it('names bars that need more space than an axis has', async () => {
+  const bars = [
+    { key: 'a', label: 'WH01 · 0010', percent: 87.5, detail: '7 of 8 bins' },
+    { key: 'b', label: 'WH01 · 0020', percent: null, detail: 'No bins' },
+  ];
+  render(
+    <RankedBarsCard
+      title="How full"
+      query={loaded(FRESH as FreshData)}
+      rows={() => bars}
+      columns={[
+        { label: 'Storage type', value: ({ label }) => label },
+        { label: 'Bins', value: ({ detail }) => detail },
+      ]}
+    />,
+  );
+
+  expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    'WH01 · 001087.5%7 of 8 bins',
+    'WH01 · 0020–No bins',
+  ]);
+  await viewAsTable();
+  expect(cells()[1]).toEqual(['WH01 · 0010', '7 of 8 bins']);
 });

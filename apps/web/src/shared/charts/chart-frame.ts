@@ -1,15 +1,24 @@
+import type { FreshData } from '@/shared/ui/freshness';
+
 import type { ChartCardProps } from './chart-card';
-import type { ChartSeries, TextKey } from './chart-series';
+import type { Measure } from './chart-measure';
+import { type ChartSeries, sumOf, type TextKey, valueOf } from './chart-series';
+import type { ChartColumn } from './chart-table';
+
+/** Turns a value of the x-axis into text. The time zone is that of the answer. */
+export type FormatX = (value: string, timeZone: string) => string;
 
 /** What a chart with an x-axis takes, whatever it draws. */
-export interface CartesianChartProps<Row> extends ChartCardProps<Row> {
-  /** The column with the categories or dates. */
+export interface CartesianChartProps<T extends FreshData, Row> extends ChartCardProps<T, Row> {
+  /** The column with the categories or times. For a time, the moment itself: a label can happen twice. */
   xKey: TextKey<Row>;
+  /** What is on the x-axis, for the table, such as "Day". */
+  xLabel: string;
   series: readonly ChartSeries<Row>[];
-  /** Turns a value of `xKey` into text, for the axis and the tooltip. */
-  formatX?: (value: string) => string;
-  /** For the tooltip. The axis always uses the short form. */
-  formatValue?: (value: number) => string;
+  formatX?: FormatX;
+  /** For the tooltip and the table, which have more space than the axis. */
+  formatXLong?: FormatX;
+  measure?: Measure;
 }
 
 export const CHART_SIZE = { width: '100%', height: 256 };
@@ -23,7 +32,81 @@ export const xAxisProps = {
   tick,
   tickLine: false,
   tickMargin: 8,
-  minTickGap: 24,
+  minTickGap: 16,
+  // Every second or every third one, never some of them at random.
+  interval: 'equidistantPreserveStart',
   axisLine: { stroke: 'var(--chart-axis)' },
-};
-export const yAxisProps = { tick, tickLine: false, axisLine: false, width: 'auto' } as const;
+} as const;
+const yAxisProps = {
+  tick,
+  tickLine: false,
+  axisLine: false,
+  width: 'auto',
+  allowDecimals: false,
+} as const;
+
+/** The y-axis for numbers up to `max`. */
+export function yAxisFor({ formatTick, ticks }: Measure, max: number) {
+  const values = ticks?.(max);
+  return {
+    ...yAxisProps,
+    tickFormatter: formatTick,
+    ...(values && { ticks: values, domain: [0, values.at(-1) ?? 0] as [number, number] }),
+  };
+}
+
+export function maxOf<Row>(
+  rows: readonly Row[],
+  series: readonly ChartSeries<Row>[],
+  { stacked = false } = {},
+): number {
+  const highest = (row: Row) =>
+    stacked ? sumOf(row, series) : Math.max(...series.map((item) => valueOf(row, item) ?? 0));
+  return Math.max(0, ...rows.map(highest));
+}
+
+interface TableOptions<Row> {
+  readonly xKey: TextKey<Row>;
+  readonly xLabel: string;
+  readonly formatX: (value: string) => string;
+  readonly series: readonly ChartSeries<Row>[];
+  readonly measure: Measure;
+  readonly stacked?: boolean;
+}
+
+/** The table of a chart: one row per position on the x-axis, one column per series. */
+export function columnsOf<Row>({
+  xKey,
+  xLabel,
+  formatX,
+  series,
+  measure,
+  stacked = false,
+}: TableOptions<Row>): ChartColumn<Row>[] {
+  return [
+    { label: xLabel, value: (row) => formatX(String(row[xKey])) },
+    ...series.map((item) => ({
+      label: item.label,
+      value: (row: Row) => {
+        const value = valueOf(row, item);
+        return value === null ? '–' : measure.format(value);
+      },
+    })),
+    ...(stacked && series.length > 1
+      ? [{ label: 'Total', value: (row: Row) => measure.format(sumOf(row, series)) }]
+      : []),
+  ];
+}
+
+/** What a screen reader says about a chart, before its user goes through it with the arrow keys. */
+export function describeChart<Row>(
+  { title, kind }: { title: string; kind: string },
+  rows: readonly Row[],
+  labelOf: (row: Row) => string,
+): string {
+  const [first, last] = [rows[0], rows.at(-1)];
+  if (first === undefined || last === undefined || rows.length === 1) {
+    return `${title}: ${kind}${first === undefined ? '' : ` for ${labelOf(first)}`}.`;
+  }
+  return `${title}: ${kind} with ${String(rows.length)} positions, from ${labelOf(first)} to ${labelOf(last)}.`;
+}

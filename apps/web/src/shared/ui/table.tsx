@@ -1,10 +1,19 @@
 import type * as React from 'react';
 import { cn } from 'cn';
 
+interface TableProps extends React.ComponentProps<'table'> {
+  /** For the element that scrolls, for example to limit the height. */
+  containerProps?: React.ComponentProps<'div'>;
+}
+
 /** Scrolls sideways inside its container when the screen is too narrow for it. */
-function Table({ className, ...props }: React.ComponentProps<'table'>) {
+function Table({ className, containerProps, ...props }: TableProps) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      {...containerProps}
+      className={cn('relative w-full overflow-x-auto', containerProps?.className)}
+    >
       <table
         data-slot="table"
         className={cn('w-full caption-bottom text-sm', className)}

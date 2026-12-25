@@ -1,6 +1,6 @@
 import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from 'lucide-react';
 
-import { formatTime } from '@/shared/lib/format';
+import { formatTimeWithSeconds } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QueryError } from '@/shared/ui/query-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -13,7 +13,8 @@ const DEPENDENCIES: Readonly<Record<Dependency, string>> = {
   redis: 'Redis',
 };
 
-export function SystemStatusPanel() {
+/** The time zone is a parameter, because what this panel checks can be all that works. */
+export function SystemStatusPanel({ timeZone }: { timeZone: string }) {
   return (
     <Card>
       <CardHeader>
@@ -23,13 +24,13 @@ export function SystemStatusPanel() {
         <CardDescription>Whether the API can reach everything it depends on.</CardDescription>
       </CardHeader>
       <CardContent>
-        <PanelContent />
+        <PanelContent timeZone={timeZone} />
       </CardContent>
     </Card>
   );
 }
 
-function PanelContent() {
+function PanelContent({ timeZone }: { timeZone: string }) {
   const { data, isError, error, refetch, dataUpdatedAt } = useReadiness();
 
   // Before the data, because after a failed poll the data is what was true earlier.
@@ -52,10 +53,15 @@ function PanelContent() {
       </div>
     );
   }
-  return <ReadinessReport readiness={data} checkedAt={new Date(dataUpdatedAt)} />;
+  return (
+    <ReadinessReport
+      readiness={data}
+      checkedAt={formatTimeWithSeconds(new Date(dataUpdatedAt), timeZone)}
+    />
+  );
 }
 
-function ReadinessReport({ readiness, checkedAt }: { readiness: Readiness; checkedAt: Date }) {
+function ReadinessReport({ readiness, checkedAt }: { readiness: Readiness; checkedAt: string }) {
   const dependencies = Object.entries(DEPENDENCIES) as [Dependency, string][];
 
   return (
@@ -81,7 +87,7 @@ function ReadinessReport({ readiness, checkedAt }: { readiness: Readiness; check
           </li>
         ))}
       </ul>
-      <p className="text-muted-foreground text-xs">Checked at {formatTime(checkedAt)}</p>
+      <p className="text-muted-foreground text-xs">Checked at {checkedAt}</p>
     </div>
   );
 }

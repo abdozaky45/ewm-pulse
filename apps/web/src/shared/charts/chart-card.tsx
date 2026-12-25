@@ -1,58 +1,72 @@
-import type { ReactNode } from 'react';
+import { ChartColumnIcon, TableIcon } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
-import { EmptyState } from '@/shared/ui/empty-state';
-import { QueryError } from '@/shared/ui/query-error';
-import { Skeleton } from '@/shared/ui/skeleton';
+import { Button } from '@/shared/ui/button';
+import { DataCard, type DataCardProps } from '@/shared/ui/data-card';
+import type { FreshData } from '@/shared/ui/freshness';
 
-/** What every chart card takes. `data`, `error` and `onRetry` fit the result of a query. */
-export interface ChartCardProps<Row> {
-  title: string;
-  description?: string;
-  /** The rows, or `undefined` until they have loaded. */
-  data: readonly Row[] | undefined;
-  error?: unknown;
-  onRetry: () => void;
-  emptyMessage?: string;
+import { type ChartColumn, ChartTable } from './chart-table';
+
+/** What every chart card takes. `query` fits the result of `useQuery`. */
+export interface ChartCardProps<T extends FreshData, Row> extends Omit<
+  DataCardProps<T>,
+  'isEmpty'
+> {
+  /** Finds what to draw in the answer. No rows mean that there is nothing to show. */
+  rows: (data: T) => readonly Row[];
 }
 
-interface Props<Row> extends ChartCardProps<Row> {
+interface Props<T extends FreshData, Row> extends ChartCardProps<T, Row> {
+  /** For the view as a table. */
+  columns: (data: T) => readonly ChartColumn<Row>[];
   /** Draws the chart. Called only when there are rows to draw. */
-  children: (rows: readonly Row[]) => ReactNode;
+  children: (rows: readonly Row[], data: T) => ReactNode;
 }
 
-/** The frame of a chart, with its loading, empty and error states. */
-export function ChartCard<Row>({ title, description, children, ...content }: Props<Row>) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{title}</h2>
-        </CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent>{renderContent({ ...content, title, children })}</CardContent>
-    </Card>
-  );
-}
-
-function renderContent<Row>({
-  title,
-  data,
-  error,
-  onRetry,
-  emptyMessage = 'No data for this period.',
+/** The frame of a chart, which can also be read as a table. */
+export function ChartCard<T extends FreshData, Row>({
+  rows: rowsOf,
+  columns,
+  action,
   children,
-}: Props<Row>): ReactNode {
-  if (error) {
-    return <QueryError title={`Could not load “${title}”`} error={error} onRetry={onRetry} />;
-  }
-  if (!data) {
-    return (
-      <div role="status" aria-label={`Loading ${title}`}>
-        <Skeleton className="h-64" />
-      </div>
-    );
-  }
-  return data.length === 0 ? <EmptyState message={emptyMessage} /> : children(data);
+  ...card
+}: Props<T, Row>) {
+  const [isTable, setIsTable] = useState(false);
+  const { data, error } = card.query;
+  const hasRows = data !== undefined && !error && rowsOf(data).length > 0;
+  const Icon = isTable ? ChartColumnIcon : TableIcon;
+  const toggleLabel = isTable ? 'View as chart' : 'View as table';
+
+  return (
+    <DataCard
+      {...card}
+      isEmpty={(answer) => rowsOf(answer).length === 0}
+      action={
+        <>
+          {action}
+          {hasRows && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={toggleLabel}
+              title={toggleLabel}
+              onClick={() => {
+                setIsTable(!isTable);
+              }}
+            >
+              <Icon />
+            </Button>
+          )}
+        </>
+      }
+    >
+      {(answer) =>
+        isTable ? (
+          <ChartTable label={card.title} columns={columns(answer)} rows={rowsOf(answer)} />
+        ) : (
+          children(rowsOf(answer), answer)
+        )
+      }
+    </DataCard>
+  );
 }

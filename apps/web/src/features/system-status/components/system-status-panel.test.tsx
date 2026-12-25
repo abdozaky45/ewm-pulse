@@ -37,14 +37,14 @@ afterEach(() => {
 
 it('shows that it is checking until the first answer', () => {
   fetchMock.mockReturnValue(new Promise(() => undefined));
-  renderWithQuery(<SystemStatusPanel />);
+  renderWithQuery(<SystemStatusPanel timeZone="UTC" />);
 
   expect(screen.getByRole('status', { name: 'Checking the system status' })).toBeInTheDocument();
 });
 
 it('shows a healthy system', async () => {
   fetchMock.mockImplementation(healthy);
-  renderWithQuery(<SystemStatusPanel />);
+  renderWithQuery(<SystemStatusPanel timeZone="UTC" />);
 
   expect(await screen.findByText('Healthy')).toBeInTheDocument();
   expect(dependency('PostgreSQL')).toHaveTextContent('Up');
@@ -54,7 +54,7 @@ it('shows a healthy system', async () => {
 
 it('treats "not ready" as an answer and names what is down', async () => {
   fetchMock.mockImplementation(redisDown);
-  renderWithQuery(<SystemStatusPanel />);
+  renderWithQuery(<SystemStatusPanel timeZone="UTC" />);
 
   expect(await screen.findByText('Degraded')).toBeInTheDocument();
   expect(dependency('PostgreSQL')).toHaveTextContent('Up');
@@ -65,7 +65,7 @@ it('treats "not ready" as an answer and names what is down', async () => {
 it('notices a change without a reload', async () => {
   vi.useFakeTimers();
   fetchMock.mockImplementationOnce(healthy).mockImplementation(redisDown);
-  renderWithQuery(<SystemStatusPanel />);
+  renderWithQuery(<SystemStatusPanel timeZone="UTC" />);
   await act(() => vi.advanceTimersByTimeAsync(1_000));
   expect(screen.getByText('Healthy')).toBeInTheDocument();
 
@@ -76,7 +76,7 @@ it('notices a change without a reload', async () => {
 
 it('shows an unreachable API as an error and recovers with "Try again"', async () => {
   fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockImplementation(healthy);
-  renderWithQuery(<SystemStatusPanel />);
+  renderWithQuery(<SystemStatusPanel timeZone="UTC" />);
   expect(await screen.findByRole('alert')).toHaveTextContent('The server cannot be reached');
 
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));

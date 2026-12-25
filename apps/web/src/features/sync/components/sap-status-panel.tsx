@@ -1,7 +1,7 @@
 import type { Schemas } from '@ewm-pulse/contracts';
 import { CircleCheckIcon, CircleXIcon } from 'lucide-react';
 
-import { formatNumber, formatTime } from '@/shared/lib/format';
+import { formatNumber, formatTimeWithSeconds } from '@/shared/lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { QueryError } from '@/shared/ui/query-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -16,7 +16,7 @@ const ADAPTERS: Readonly<Record<string, string>> = {
   sandbox: 'SAP sandbox',
 };
 
-export function SapStatusPanel() {
+export function SapStatusPanel({ timeZone }: { timeZone: string }) {
   return (
     <Card>
       <CardHeader>
@@ -26,13 +26,13 @@ export function SapStatusPanel() {
         <CardDescription>Where the warehouse data comes from.</CardDescription>
       </CardHeader>
       <CardContent>
-        <PanelContent />
+        <PanelContent timeZone={timeZone} />
       </CardContent>
     </Card>
   );
 }
 
-function PanelContent() {
+function PanelContent({ timeZone }: { timeZone: string }) {
   const { data, isError, error, refetch } = useSapStatus();
 
   // Before the data, because after a failed poll the data is what was true earlier.
@@ -55,10 +55,10 @@ function PanelContent() {
       </div>
     );
   }
-  return <StatusReport status={data} />;
+  return <StatusReport status={data} timeZone={timeZone} />;
 }
 
-function StatusReport({ status }: { status: SapStatus }) {
+function StatusReport({ status, timeZone }: { status: SapStatus; timeZone: string }) {
   const { adapter, host, reachable, latencyMs, problem, checkedAt } = status;
   const facts = [
     ['System', ADAPTERS[adapter] ?? adapter],
@@ -87,7 +87,9 @@ function StatusReport({ status }: { status: SapStatus }) {
           </div>
         ))}
       </dl>
-      <p className="text-muted-foreground text-xs">Checked at {formatTime(new Date(checkedAt))}</p>
+      <p className="text-muted-foreground text-xs">
+        Checked at {formatTimeWithSeconds(checkedAt, timeZone)}
+      </p>
     </div>
   );
 }

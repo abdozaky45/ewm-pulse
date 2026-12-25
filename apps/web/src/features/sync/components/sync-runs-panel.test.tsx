@@ -51,11 +51,12 @@ const cellsOf = (row: HTMLElement | undefined) =>
     .map(({ textContent }) => textContent);
 
 it('shows what each run did', async () => {
-  renderWithQuery(<SyncRunsPanel />);
+  renderWithQuery(<SyncRunsPanel timeZone="Europe/Berlin" />);
 
   await screen.findByRole('table', { name: 'Sync runs' });
   const [, first, second] = screen.getAllByRole('row');
-  expect(cellsOf(first)?.slice(1)).toEqual([
+  expect(cellsOf(first)).toEqual([
+    'Mar 18, 13:00:00',
     'Warehouse tasks',
     'WH01',
     'Changes',
@@ -90,7 +91,7 @@ it('has no numbers yet for a run that is not over', async () => {
       ),
     ),
   );
-  renderWithQuery(<SyncRunsPanel />);
+  renderWithQuery(<SyncRunsPanel timeZone="Europe/Berlin" />);
 
   await screen.findByRole('table');
   expect(cellsOf(screen.getAllByRole('row')[1])?.slice(4)).toEqual([
@@ -100,7 +101,7 @@ it('has no numbers yet for a run that is not over', async () => {
 });
 
 it('goes through the pages', async () => {
-  renderWithQuery(<SyncRunsPanel />);
+  renderWithQuery(<SyncRunsPanel timeZone="Europe/Berlin" />);
   expect(await screen.findByText('Page 1 of 3 · 45 runs')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
 
@@ -110,7 +111,7 @@ it('goes through the pages', async () => {
 });
 
 it('filters, and then starts again at the first page', async () => {
-  renderWithQuery(<SyncRunsPanel />);
+  renderWithQuery(<SyncRunsPanel timeZone="Europe/Berlin" />);
   await userEvent.click(await screen.findByRole('button', { name: 'Next' }));
 
   await userEvent.selectOptions(screen.getByLabelText('Data'), 'Storage bins');
@@ -125,7 +126,7 @@ it('keeps the filters when there is nothing to show', async () => {
   fetchMock.mockImplementation(() =>
     Promise.resolve(paginatedResponse([], { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 })),
   );
-  renderWithQuery(<SyncRunsPanel />);
+  renderWithQuery(<SyncRunsPanel timeZone="Europe/Berlin" />);
 
   expect(await screen.findByText('There are no such runs.')).toBeInTheDocument();
   expect(screen.getByLabelText('Data')).toBeInTheDocument();
@@ -135,7 +136,7 @@ it('shows an error where the table would be', async () => {
   fetchMock.mockResolvedValue(
     errorResponse(500, { code: 'INTERNAL_ERROR', message: 'Something went wrong on our side.' }),
   );
-  renderWithQuery(<SyncRunsPanel />);
+  renderWithQuery(<SyncRunsPanel timeZone="Europe/Berlin" />);
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the runs');
 });
