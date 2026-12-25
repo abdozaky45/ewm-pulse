@@ -8,4 +8,9 @@ vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: fa
 
 afterEach(() => {
   cleanup();
+  // Whatever a test has chosen in the header.
+  localStorage.clear();
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  document.documentElement.classList.remove('dark');
 });

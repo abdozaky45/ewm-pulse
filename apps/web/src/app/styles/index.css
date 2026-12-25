@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import './tokens.css';
 
 @custom-variant dark (&:is(.dark *));
@@ -46,6 +49,14 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+  }
+
+  /* Only a page in Arabic loads the font. Its Latin letters and digits are used there, too, so that both fit. */
+  html[lang='ar'] {
+    --default-font-family: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    /* Joined letters must not move together, and their dots need more room above and below. */
+    --tracking-tight: 0;
+    --leading-tight: 1.5;
   }
 
   button:not(:disabled) {

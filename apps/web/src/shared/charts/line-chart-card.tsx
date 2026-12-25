@@ -28,6 +28,7 @@ import { ChartLegend } from './chart-legend';
 import { AMOUNT } from './chart-measure';
 import { type ChartSeries, seriesColor, valueOf } from './chart-series';
 import { ChartTooltip } from './chart-tooltip';
+import { Plot } from './plot';
 
 /** Room for half a label. Otherwise the first and the last one don't fit, and most others are left out with them. */
 const X_PADDING = { left: 20, right: 20 };
@@ -71,50 +72,52 @@ export function LineChartCard<T extends FreshData, Row extends object>({
       {(rows, { timeZone }) => (
         <>
           <ChartLegend series={series} />
-          <LineChart
-            responsive
-            style={CHART_SIZE}
-            margin={CHART_MARGIN}
-            data={rows}
-            aria-label={describeChart({ title: card.title, kind: 'line' }, rows, (row) =>
-              xTexts(timeZone).alone(String(row[xKey])),
-            )}
-          >
-            <CartesianGrid {...gridProps} />
-            <XAxis
-              {...xAxisProps}
-              dataKey={xKey}
-              padding={X_PADDING}
-              tickFormatter={xTexts(timeZone).short}
-            />
-            <YAxis
-              {...yAxisFor(measure, maxOf(rows, series))}
-              {...(isZoomed && { domain: ['auto', 'auto'] })}
-            />
-            <Tooltip
-              isAnimationActive={false}
-              cursor={{ stroke: 'var(--chart-axis)' }}
-              content={({ active, payload, label }) => (
-                <ChartTooltip
-                  {...{ active, payload, label }}
-                  formatLabel={xTexts(timeZone).alone}
-                  formatValue={measure.format}
-                />
+          <Plot>
+            <LineChart
+              responsive
+              style={CHART_SIZE}
+              margin={CHART_MARGIN}
+              data={rows}
+              aria-label={describeChart({ title: card.title, kind: 'line' }, rows, (row) =>
+                xTexts(timeZone).alone(String(row[xKey])),
               )}
-            />
-            {series.map((item, index) => (
-              <Line
-                key={item.key}
-                dataKey={item.key}
-                name={item.label}
-                stroke={seriesColor(item, index)}
-                strokeWidth={2}
-                dot={lonelyDot(rows, item)}
-                activeDot={{ r: 5, stroke: 'var(--card)', strokeWidth: 2 }}
-                isAnimationActive={false}
+            >
+              <CartesianGrid {...gridProps} />
+              <XAxis
+                {...xAxisProps}
+                dataKey={xKey}
+                padding={X_PADDING}
+                tickFormatter={xTexts(timeZone).short}
               />
-            ))}
-          </LineChart>
+              <YAxis
+                {...yAxisFor(measure, maxOf(rows, series))}
+                {...(isZoomed && { domain: ['auto', 'auto'] })}
+              />
+              <Tooltip
+                isAnimationActive={false}
+                cursor={{ stroke: 'var(--chart-axis)' }}
+                content={({ active, payload, label }) => (
+                  <ChartTooltip
+                    {...{ active, payload, label }}
+                    formatLabel={xTexts(timeZone).alone}
+                    formatValue={measure.format}
+                  />
+                )}
+              />
+              {series.map((item, index) => (
+                <Line
+                  key={item.key}
+                  dataKey={item.key}
+                  name={item.label}
+                  stroke={seriesColor(item, index)}
+                  strokeWidth={2}
+                  dot={lonelyDot(rows, item)}
+                  activeDot={{ r: 5, stroke: 'var(--card)', strokeWidth: 2 }}
+                  isAnimationActive={false}
+                />
+              ))}
+            </LineChart>
+          </Plot>
           {hasTimeAxis && <AxisTitle>{xTexts(timeZone).title}</AxisTitle>}
         </>
       )}

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { switchToArabic } from '@/test/arabic';
 
 import {
   CALENDAR,
@@ -135,5 +137,40 @@ describe('times', () => {
     expect(days('2026-03-01', '2026-03-08')).toBe('Mar 1 – 8, 2026');
     expect(days('2025-12-30', '2026-01-02')).toBe('Dec 30, 2025 – Jan 2, 2026');
     expect(days('2026-03-01', '2026-03-01')).toBe('Mar 1, 2026');
+  });
+});
+
+describe('in Arabic', () => {
+  /** The browser adds marks that nobody sees, to keep signs beside their numbers. */
+  const plain = (text: string) =>
+    text.replaceAll(/[\u200e\u200f\u061c]/g, '').replaceAll('\u00a0', ' ');
+
+  beforeEach(switchToArabic);
+
+  it('numbers have the same digits as in English', () => {
+    expect([formatNumber(1_234.5), formatPercent(59.6)].map(plain)).toEqual(['1,234.5', '59.6%']);
+    expect([formatChange(4.2), formatChange(-4.2)].map(plain)).toEqual(['+4.2%', '-4.2%']);
+    expect(plain(formatCompact(12_900))).toBe('12.9 ألف');
+  });
+
+  it('times are in the calendar that everybody uses, and name their zone', () => {
+    expect(formatDateTime('2026-12-25T11:15:00Z', 'UTC')).toBe('25 ديسمبر، 11:15 بتوقيت UTC');
+    expect(formatTimeWithSeconds('2026-12-25T11:15:07Z', 'UTC')).toBe('11:15:07 بتوقيت UTC');
+    expect(withZone('اليوم', 'UTC')).toBe('اليوم (بتوقيت UTC)');
+  });
+
+  it('durations use the right form of each word', () => {
+    expect([1, 2, 5, 30].map((count) => formatDuration(count * MINUTE))).toEqual([
+      'دقيقة واحدة',
+      'دقيقتان',
+      '5 دقائق',
+      '30 دقيقة',
+    ]);
+    expect(formatPreciseDuration(117 * MINUTE)).toBe('1 س 57 د');
+    expect([formatGroup(0, 1, 'hours'), formatGroup(1, 4, 'hours')]).toEqual([
+      'أقل من ساعة',
+      'من 1 إلى 4 ساعات',
+    ]);
+    expect(formatAgo(2 * MINUTE)).toBe('قبل دقيقتين');
   });
 });

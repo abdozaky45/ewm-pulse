@@ -33,7 +33,7 @@ export function ChartTable<Row>({ label, columns, rows }: ChartTableProps<Row>) 
       <TableHeader className="bg-card sticky top-0">
         <TableRow>
           {columns.map((column, index) => (
-            <TableHead key={column.label} className={cn(index > 0 && 'text-right')}>
+            <TableHead key={column.label} className={cn(index > 0 && 'text-end')}>
               {column.label}
             </TableHead>
           ))}
@@ -48,12 +48,12 @@ export function ChartTable<Row>({ label, columns, rows }: ChartTableProps<Row>) 
                 <th
                   key={column.label}
                   scope="row"
-                  className="px-3 py-2 text-left font-normal whitespace-nowrap"
+                  className="px-3 py-2 text-start font-normal whitespace-nowrap"
                 >
                   {column.value(row)}
                 </th>
               ) : (
-                <TableCell key={column.label} className="py-2 text-right tabular-nums">
+                <TableCell key={column.label} className="py-2 text-end tabular-nums">
                   {column.value(row)}
                 </TableCell>
               ),

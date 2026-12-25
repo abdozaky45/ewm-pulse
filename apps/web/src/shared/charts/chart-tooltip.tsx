@@ -1,6 +1,6 @@
 import type { TooltipContentProps } from 'recharts';
 
-import { t } from '@/shared/i18n';
+import { currentLanguage, directionOf, t } from '@/shared/i18n';
 
 type Props = Pick<TooltipContentProps, 'active' | 'payload' | 'label'> & {
   formatLabel: (label: string) => string;
@@ -26,7 +26,10 @@ export function ChartTooltip({
   );
 
   return (
-    <div className="bg-card text-card-foreground rounded-md border px-3 py-2 text-xs shadow-md">
+    <div
+      dir={directionOf(currentLanguage())}
+      className="bg-card text-card-foreground rounded-md border px-3 py-2 text-xs shadow-md"
+    >
       <p className="text-muted-foreground mb-1">{formatLabel(String(label))}</p>
       <ul className="space-y-1">
         {payload.map(({ dataKey, name, value, color, fill }) => (

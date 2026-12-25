@@ -146,7 +146,7 @@ function Trend({ change, period, goodWhen }: KpiTrend) {
           direction !== 'flat' && (isGood ? 'text-good-text' : 'text-critical-text'),
         )}
       >
-        <Icon aria-hidden className="size-4" />
+        <Icon aria-hidden className="size-4 rtl:-scale-x-100" />
         {formatChange(change)}
       </span>
       {period}

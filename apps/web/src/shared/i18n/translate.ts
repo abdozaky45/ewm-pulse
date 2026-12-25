@@ -33,7 +33,7 @@ export function t<Key extends MessageKey>(key: Key, ...[values]: Arguments<Key>)
 
 /** For a key that was put together from data, such as the code of an error. */
 export function hasMessage(key: string): boolean {
-  return key in en;
+  return Object.hasOwn(en, key);
 }
 
 function fill(message: Message, values: Readonly<Record<string, string | number>>): string {

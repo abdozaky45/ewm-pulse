@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,17 +10,26 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ewm-pulse</title>
     <script>
-      // Runs before the first paint, so the page never flashes in the wrong theme. The rest of the
-      // theme logic is in src/shared/hooks/use-theme.ts.
+      // Runs before the first paint, so the page never flashes in the wrong theme or language. The rest
+      // of that logic is in src/shared/hooks/use-theme.ts and use-language.ts.
       (function () {
-        var saved = null;
-        try {
-          saved = localStorage.getItem('theme');
-        } catch (error) {
-          // The browser blocks storage: follow the system.
+        function read(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch (error) {
+            return null; // The browser blocks storage: follow the system.
+          }
         }
-        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', dark);
+        var root = document.documentElement;
+        var theme = read('theme');
+        var systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        root.classList.toggle('dark', theme ? theme === 'dark' : systemIsDark);
+
+        var language = read('language') || navigator.language;
+        if (/^ar\b/i.test(language)) {
+          root.lang = 'ar';
+          root.dir = 'rtl';
+        }
       })();
     </script>
   </head>

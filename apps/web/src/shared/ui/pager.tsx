@@ -33,7 +33,7 @@ export function Pager({ pagination, label, total, onPageChange }: PagerProps) {
             onPageChange(page - 1);
           }}
         >
-          <ChevronLeftIcon aria-hidden />
+          <ChevronLeftIcon aria-hidden className="rtl:-scale-x-100" />
           {t('pager.previous')}
         </Button>
         <Button
@@ -45,7 +45,7 @@ export function Pager({ pagination, label, total, onPageChange }: PagerProps) {
           }}
         >
           {t('pager.next')}
-          <ChevronRightIcon aria-hidden />
+          <ChevronRightIcon aria-hidden className="rtl:-scale-x-100" />
         </Button>
       </div>
     </nav>

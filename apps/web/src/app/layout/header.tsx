@@ -7,6 +7,7 @@ import { FilterBar, useFilterSearch } from '@/features/filters';
 
 import { lazyPage } from '../router/lazy-page';
 import { pages } from '../router/pages';
+import { LanguageSwitch } from './language-switch';
 import { MobileNav } from './mobile-nav';
 import { ThemeToggle } from './theme-toggle';
 
@@ -34,13 +35,14 @@ export function Header() {
           <FilterBar />
         </div>
       )}
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ms-auto flex shrink-0 items-center gap-2">
         {/* The app works without it. */}
         <ErrorBoundary fallback={null}>
           <Suspense>
             <LastSynced search={search} />
           </Suspense>
         </ErrorBoundary>
+        <LanguageSwitch />
         <ThemeToggle />
       </div>
     </header>

@@ -1,13 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { ThemeToggle } from './theme-toggle';
-
-afterEach(() => {
-  localStorage.clear();
-  document.documentElement.classList.remove('dark');
-});
 
 it('switches the theme and remembers the choice', async () => {
   render(<ThemeToggle />);

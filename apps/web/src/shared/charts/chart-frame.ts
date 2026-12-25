@@ -1,4 +1,4 @@
-import { t } from '@/shared/i18n';
+import { isolate, t } from '@/shared/i18n';
 import type { FreshData } from '@/shared/ui/freshness';
 
 import { withZone } from '../lib/format';
@@ -62,7 +62,7 @@ export function xTextsOf(
   return {
     title: alone(xLabel),
     /** For the axis. */
-    short: (value: string) => formatX(value, timeZone),
+    short: (value: string) => isolate(formatX(value, timeZone)),
     /** For the table, under the title. */
     long: (value: string) => formatXLong(value, timeZone),
     /** For the tooltip, and for whoever only hears the chart. */
@@ -75,7 +75,7 @@ export function yAxisFor({ formatTick, ticks }: Measure, max: number) {
   const values = ticks?.(max);
   return {
     ...yAxisProps,
-    tickFormatter: formatTick,
+    tickFormatter: (value: number) => isolate(formatTick(value)),
     ...(values && { ticks: values, domain: [0, values.at(-1) ?? 0] as [number, number] }),
   };
 }

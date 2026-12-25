@@ -1,6 +1,7 @@
 export {
   currentLanguage,
   directionOf,
+  isolate,
   type Language,
   LANGUAGE_NAMES,
   LANGUAGES,

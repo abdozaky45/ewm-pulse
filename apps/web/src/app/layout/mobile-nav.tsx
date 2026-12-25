@@ -25,7 +25,7 @@ export function MobileNav() {
           <MenuIcon />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left">
+      <SheetContent side="start">
         <SheetHeader>
           <SheetTitle>ewm-pulse</SheetTitle>
           <SheetDescription className="sr-only">{t('app.menuDescription')}</SheetDescription>

@@ -39,21 +39,21 @@ export function RankedBarsCard<T extends FreshData, Row extends RankedBar>({
           aria-label={t('card.scrollable', { title: card.title })}
           className="focus-visible:ring-ring max-h-96 overflow-y-auto rounded-md outline-none focus-visible:ring-2"
         >
-          <ul className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 pr-3 text-sm">
+          <ul className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 pe-3 text-sm">
             {rows.map(({ key, label, percent, detail }) => (
               <li key={key} className="col-span-3 grid grid-cols-subgrid items-center">
                 <span className="whitespace-nowrap">{label}</span>
                 <span aria-hidden className="bg-muted h-3 rounded-xs">
                   <span
-                    className="block h-full rounded-r-xs"
+                    className="block h-full rounded-e-xs"
                     style={{ width: `${String(percent ?? 0)}%`, background: 'var(--chart-1)' }}
                   />
                 </span>
-                <span className="text-right whitespace-nowrap tabular-nums">
+                <span className="text-end whitespace-nowrap tabular-nums">
                   <span className="font-medium">
                     {percent === null ? '–' : formatPercent(percent)}
                   </span>
-                  <span className="text-muted-foreground ml-2 hidden text-xs sm:inline">
+                  <span className="text-muted-foreground ms-2 hidden text-xs sm:inline">
                     {detail}
                   </span>
                 </span>
