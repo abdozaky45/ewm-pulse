@@ -51,11 +51,11 @@ export interface Inbound {
   readonly partner: string;
   readonly announcedAt: number;
   readonly plannedAt: number;
-  readonly receivedAt: number;
   readonly items: readonly {
     readonly number: string;
     readonly product: Product;
     readonly quantity: number;
+    readonly receivedAt: number;
     readonly pallets: readonly Pallet[];
   }[];
 }
@@ -73,8 +73,11 @@ export interface Outbound {
   readonly plannedIssueAt: number;
   readonly departureAt: number;
   readonly arrivalAt: number;
-  readonly issuedAt: number;
-  readonly items: readonly { readonly number: string; readonly pick: Pick }[];
+  readonly items: readonly {
+    readonly number: string;
+    readonly pick: Pick;
+    readonly issuedAt: number;
+  }[];
 }
 
 /** Everything that a day brings. It never changes, whenever it is generated. */

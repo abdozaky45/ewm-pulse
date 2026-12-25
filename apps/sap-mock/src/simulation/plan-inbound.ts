@@ -1,8 +1,9 @@
 import { BIN_GROUPS, type Catalog, GOODS_RECEIPT, type Place, type Warehouse } from './catalog.ts';
+import { daysLate } from './delays.ts';
 import { Numbering } from './numbering.ts';
 import { planOrders, tasksToDo } from './plan-orders.ts';
 import { randomFor } from './random.ts';
-import { HOUR, MINUTE, startOf, timeOfDay, weekdayOf, wholeSecond } from './time.ts';
+import { DAY, HOUR, MINUTE, startOf, timeOfDay, weekdayOf, wholeSecond } from './time.ts';
 import type { Inbound, Order, Pallet, Task } from './work.ts';
 
 /** Share of a normal day's work, from Sunday to Saturday. */
@@ -30,8 +31,8 @@ export function planInbound(
   const orders: Order[] = [];
 
   while (remaining > 0) {
-    const plannedAt = startOf(day) + timeOfDay(random, 6, 15);
-    const receivedAt = wholeSecond(plannedAt + random.between(-20, 90) * MINUTE);
+    const appointment = startOf(day) + timeOfDay(random, 6, 15);
+    const arrivedAt = wholeSecond(appointment + random.between(-20, 90) * MINUTE);
     const number = numbering.delivery();
     const itemCount = random.integer(1, 4);
     const items = [];
@@ -58,16 +59,26 @@ export function planInbound(
       });
     }
 
-    const putaway = planOrders(
-      {
-        tasks: items.flatMap(({ tasks }) => tasks),
-        createdAt: receivedAt + random.between(2, 10) * MINUTE,
-        queue: 'INBOUND',
-        area: 'RACK',
-        delays: 0.05,
-      },
-      numbering,
-      random,
+    const late = daysLate(randomFor(catalog.seed, 'late', number), items.length);
+    // The first goods come on this day, whenever they should have come. Goods that are later have a truck of their own.
+    const daysTooLate = Math.min(...late);
+    const arrivals = items.map((item, index) => ({
+      ...item,
+      receivedAt: arrivedAt + ((late[index] ?? 0) - daysTooLate) * DAY,
+    }));
+    const trucks = Map.groupBy(arrivals, ({ receivedAt }) => receivedAt);
+    const putaway = [...trucks].flatMap(([receivedAt, goods]) =>
+      planOrders(
+        {
+          tasks: goods.flatMap(({ tasks }) => tasks),
+          createdAt: receivedAt + random.between(2, 10) * MINUTE,
+          queue: 'INBOUND',
+          area: 'RACK',
+          delays: 0.05,
+        },
+        numbering,
+        random,
+      ),
     );
     orders.push(...putaway);
     const done = tasksToDo(putaway);
@@ -75,20 +86,21 @@ export function planInbound(
     deliveries.push({
       number,
       partner: `SUPP-${String(random.integer(1, 12)).padStart(2, '0')}`,
-      announcedAt: wholeSecond(startOf(day - 1) + random.between(8, 16) * HOUR),
-      plannedAt,
-      receivedAt,
-      items: items.map(({ tasks, ...item }) => ({
+      announcedAt: wholeSecond(startOf(day - daysTooLate - 1) + random.between(8, 16) * HOUR),
+      plannedAt: appointment - daysTooLate * DAY,
+      items: arrivals.map(({ tasks, ...item }) => ({
         ...item,
         pallets: done.splice(0, tasks.length).map((task): Pallet => {
-          const target = random.chance(0.15) ? spare.shift() : undefined;
+          // What comes later than the rest is not there yet when the others are moved.
+          const canMove = item.receivedAt === arrivedAt && random.chance(0.15);
+          const target = canMove ? spare.shift() : undefined;
           const moving = target ? planMove(task, target) : [];
           orders.push(...moving);
           return {
             handlingUnit: task.handlingUnit,
             product: task.product,
             quantity: task.quantity,
-            receivedAt,
+            receivedAt: item.receivedAt,
             putaway: task,
             move: tasksToDo(moving)[0],
           };

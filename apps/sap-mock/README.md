@@ -30,6 +30,8 @@ It needs no build, because Node runs TypeScript directly.
   goods receipt and goods issue.
 - Goods arrive with inbound deliveries, are put away, and leave with outbound deliveries a week later.
   Stock, bins, tasks and deliveries always agree with each other.
+- One delivery in eight is late, by one to nine days: all of it, or only some of its items, so that it is partly done
+  for a while. A few deliveries are overdue at any time.
 - There are 30 days of history. It goes on with the clock: open tasks get confirmed and new ones appear.
 - Each day is generated from the seed and its date alone. So a restart changes nothing, and a document
   keeps its number.

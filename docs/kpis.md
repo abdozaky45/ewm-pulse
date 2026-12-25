@@ -218,8 +218,8 @@ The sandbox has SAP's test data from 2019 to 2025, and none of its tasks or orde
 | Stock           | Works, with two units. The trend begins with the first sync, and nothing changes                                                                          |
 | Deliveries      | 5 inbound and 1 outbound delivery are open. The inbound ones have been overdue for years. Not checked: whether the outbound one has a planned goods issue |
 
-[The mock](../apps/sap-mock) shows all of them. During the day, a few deliveries are always overdue: inbound ones until
-they are put away, and outbound ones until the goods issue is posted.
+[The mock](../apps/sap-mock) shows all of them. A few deliveries are always overdue, some by hours and some by days, and
+of some, only a part has arrived or left.
 
 ## What we can't measure
 

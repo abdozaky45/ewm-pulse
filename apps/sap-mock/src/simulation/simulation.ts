@@ -1,5 +1,6 @@
 import { type Bin, binsOf } from './bins.ts';
 import { type Catalog, createCatalog, DAYS_IN_RACK, type Size, type Warehouse } from './catalog.ts';
+import { MAX_DAYS_LATE } from './delays.ts';
 import { planInbound } from './plan-inbound.ts';
 import { planOutbound } from './plan-outbound.ts';
 import { movingStock, shelfStock, type Stock } from './stock.ts';
@@ -8,8 +9,8 @@ import type { Day, Inbound, Order, Outbound } from './work.ts';
 
 /** How far back the documents go. */
 const DAYS_OF_HISTORY = 30;
-/** Some documents are created up to two days before or after the day they are planned with. */
-const MARGIN_DAYS = 2;
+/** Some documents are created up to two days before or after the day they belong to, and even more when it is late. */
+const MARGIN_DAYS = 2 + MAX_DAYS_LATE;
 
 /** One warehouse at one moment. Documents contain their future, so compare their times with `now`. */
 export interface Snapshot {

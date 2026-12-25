@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type Size, SIZES } from './catalog.ts';
+import { MAX_DAYS_LATE } from './delays.ts';
 import { Simulation, type Snapshot } from './simulation.ts';
 import { DAY, HOUR } from './time.ts';
 import type { Order } from './work.ts';
@@ -27,27 +28,25 @@ describe('the same seed', () => {
 
   it('keeps every document as it is while time passes, whenever the simulation was started', () => {
     const later = WEDNESDAY + 5 * DAY;
+    const documentsOf = (snapshots: Snapshot[]) =>
+      snapshots.flatMap(({ warehouse, orders, inbound, outbound }) =>
+        [
+          ...orders,
+          ...outbound,
+          ...inbound.map((delivery) => ({ ...delivery, createdAt: delivery.announcedAt })),
+        ].map((document) => [`${warehouse.code}/${document.number}`, document] as const),
+      );
     const running = new Simulation(7, 'small');
     running.at(WEDNESDAY);
-    const known = new Map(
-      running
-        .at(later)
-        .flatMap(({ warehouse, orders }) =>
-          orders.map((order) => [`${warehouse.code}/${order.number}`, order]),
-        ),
+    const known = new Map(documentsOf(running.at(later)));
+
+    const documents = documentsOf(new Simulation(7, 'small').at(WEDNESDAY)).filter(
+      ([, { createdAt }]) => createdAt > later - 29 * DAY,
     );
 
-    const orders = new Simulation(7, 'small')
-      .at(WEDNESDAY)
-      .flatMap(({ warehouse, orders }) =>
-        orders
-          .filter(({ createdAt }) => createdAt > later - 30 * DAY)
-          .map((order) => [`${warehouse.code}/${order.number}`, order] as const),
-      );
-
-    expect(orders.length).toBeGreaterThan(200);
-    for (const [key, order] of orders) {
-      expect(known.get(key)).toEqual(order);
+    expect(documents.length).toBeGreaterThan(400);
+    for (const [key, document] of documents) {
+      expect(known.get(key)).toEqual(document);
     }
   });
 
@@ -113,6 +112,44 @@ it('replaces a canceled order by another one with the same tasks', () => {
     const replacements = orders.filter((it) => !it.isCanceled && it.createdAt === order.finishedAt);
     expect(replacements.map(contentOf)).toContainEqual(contentOf(order));
   }
+});
+
+describe('late deliveries', () => {
+  const snapshots = new Simulation(1, 'medium').at(WEDNESDAY);
+  /** Of each delivery that is not finished: when it was due, and how many of its items are done. */
+  const open = {
+    inbound: snapshots.flatMap(({ inbound }) =>
+      inbound.map(({ plannedAt, items }) => ({
+        dueAt: plannedAt,
+        items: items.map(({ pallets }) =>
+          pallets.every(({ putaway }) => putaway.finishedAt <= WEDNESDAY),
+        ),
+      })),
+    ),
+    outbound: snapshots.flatMap(({ outbound }) =>
+      outbound.map(({ plannedIssueAt, items }) => ({
+        dueAt: plannedIssueAt,
+        items: items.map(({ issuedAt }) => issuedAt <= WEDNESDAY),
+      })),
+    ),
+  };
+
+  it.each(['inbound', 'outbound'] as const)(
+    '%s: some are overdue, by hours, days and a week, and some are partly done',
+    (direction) => {
+      const unfinished = open[direction].filter(({ items }) => items.includes(false));
+      const overdueFor = unfinished
+        .map(({ dueAt }) => (WEDNESDAY - dueAt) / DAY)
+        .filter((days) => days > 0);
+
+      expect(overdueFor.filter((days) => days > 1).length).toBeGreaterThan(2);
+      expect(overdueFor.filter((days) => days > 3).length).toBeGreaterThan(0);
+      expect(Math.max(...overdueFor)).toBeLessThan(MAX_DAYS_LATE + 1);
+      expect(unfinished.filter(({ items }) => items.includes(true)).length).toBeGreaterThan(0);
+      // Most of the work is still on time.
+      expect(overdueFor.length).toBeLessThan(open[direction].length * 0.1);
+    },
+  );
 });
 
 describe.each(Object.keys(SIZES) as Size[])('the %s size', (size) => {

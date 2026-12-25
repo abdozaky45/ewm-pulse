@@ -28,8 +28,8 @@ export function movingStock(days: readonly Day[], now: number): Stock[] {
   const picked = new Map<string, number>();
   const readyToLeave: Stock[] = [];
 
-  for (const { number, issuedAt, items } of days.flatMap(({ outbound }) => outbound)) {
-    for (const { pick, number: item } of items) {
+  for (const { number, items } of days.flatMap(({ outbound }) => outbound)) {
+    for (const { pick, number: item, issuedAt } of items) {
       const { task, pallet } = pick;
       if (task.finishedAt > now) {
         continue;

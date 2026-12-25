@@ -1,8 +1,9 @@
 import { type Catalog, GOODS_ISSUE, type Warehouse } from './catalog.ts';
+import { daysLate } from './delays.ts';
 import { Numbering } from './numbering.ts';
 import { planOrders, tasksToDo } from './plan-orders.ts';
 import { randomFor } from './random.ts';
-import { HOUR, MINUTE, startOf, timeOfDay, wholeSecond } from './time.ts';
+import { DAY, HOUR, MINUTE, startOf, timeOfDay, wholeSecond } from './time.ts';
 import type { Order, Outbound, Pallet, Pick } from './work.ts';
 
 /** What leaves on a day: all goods on the given pallets, spread over several deliveries. */
@@ -60,6 +61,10 @@ export function planOutbound(
 
     const picked = tasksToDo(picking);
     const lastPick = Math.max(...picked.map(({ finishedAt }) => finishedAt));
+    // The truck waits for goods that are late.
+    const issuedAt = wholeSecond(Math.max(lastPick, departureAt - 40 * MINUTE) + 20 * MINUTE);
+    // Sometimes the truck itself is late, or has no room for everything. The goods then wait at the gate.
+    const late = daysLate(randomFor(catalog.seed, 'late', number), content.length);
     deliveries.push({
       number,
       partner: `CUST-${String(random.integer(1, 40)).padStart(2, '0')}`,
@@ -67,11 +72,10 @@ export function planOutbound(
       plannedIssueAt: departureAt - 30 * MINUTE,
       departureAt,
       arrivalAt: departureAt + random.integer(12, 36) * HOUR,
-      // The truck waits for goods that are late.
-      issuedAt: wholeSecond(Math.max(lastPick, departureAt - 40 * MINUTE) + 20 * MINUTE),
       items: content.map(({ pallet }, index) => ({
         number: String((index + 1) * 10),
         pick: { pallet, task: picked[index] } as Pick,
+        issuedAt: issuedAt + (late[index] ?? 0) * DAY,
       })),
     });
   }

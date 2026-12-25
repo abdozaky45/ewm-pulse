@@ -139,9 +139,9 @@ export function outboundDeliveryService(snapshotsAt: SnapshotsAt): Service {
 }
 
 function toInboundItems(warehouse: string, delivery: Inbound, now: number): Row[] {
-  const { number, announcedAt, receivedAt } = delivery;
+  const { number, announcedAt } = delivery;
 
-  return delivery.items.map(({ number: item, product, quantity, pallets }) => {
+  return delivery.items.map(({ number: item, product, quantity, receivedAt, pallets }) => {
     const putaways = pallets.map(({ putaway }) => putaway.finishedAt);
     const done = putaways.filter((time) => time <= now).length;
     const putawayStatus =
@@ -163,10 +163,9 @@ function toInboundItems(warehouse: string, delivery: Inbound, now: number): Row[
 }
 
 function toOutboundItems(warehouse: string, delivery: Outbound, now: number): Row[] {
-  const { number, createdAt, plannedIssueAt, issuedAt } = delivery;
-  const leftStatus = issuedAt <= now ? COMPLETED : NOT_STARTED;
+  const { number, createdAt, plannedIssueAt } = delivery;
 
-  return delivery.items.map(({ number: item, pick: { task } }) => ({
+  return delivery.items.map(({ number: item, pick: { task }, issuedAt }) => ({
     EWMOutboundDeliveryOrder: number,
     EWMOutboundDeliveryOrderItem: item,
     EWMWarehouse: warehouse,
@@ -175,8 +174,8 @@ function toOutboundItems(warehouse: string, delivery: Outbound, now: number): Ro
     ProductQuantity: task.quantity,
     QuantityUnit: 'PC',
     PickingStatus: task.finishedAt <= now ? COMPLETED : NOT_STARTED,
-    GoodsIssueStatus: leftStatus,
-    CompletionStatus: leftStatus,
+    GoodsIssueStatus: issuedAt <= now ? COMPLETED : NOT_STARTED,
+    CompletionStatus: issuedAt <= now ? COMPLETED : NOT_STARTED,
     PlndGoodsIssueStartUTCDateTime: dateTime(plannedIssueAt),
     ActlGoodsIssueStartUTCDateTime: dateTimeIfPast(issuedAt, now),
     EWMDelivLastChangeUTCDateTime: latestPast([createdAt, task.finishedAt, issuedAt], now),
