@@ -35,8 +35,8 @@ and numbers, codes and units inside a sentence still run from left to right.
   on labels in the warehouse. Codes and units stay as SAP has them.
 - **The API answers in English, with a code for every problem.** The web app has a text per code in both languages, and
   falls back to the message of the API. For this, the runs of the sync now keep a code next to their message.
-- **IBM Plex Sans Arabic, from our own server.** It has the same proportions as the font of the English pages, and
-  digits that stand in line in a table. English pages don't load it.
+- **IBM Plex Sans Arabic, from our own server,** for the Arabic pages only. It is there in all the weights
+  that we use, its licence allows us to serve it, and no other server learns who opens the dashboard.
 
 ## Consequences
 

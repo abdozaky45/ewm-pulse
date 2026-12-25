@@ -104,9 +104,7 @@ Every failed call is an `ApiError` (`src/shared/api/api-error.ts`) with `code`, 
 
 ```tsx
 if (error) {
-  return (
-    <QueryError title="Could not load the sync runs" error={error} onRetry={() => void refetch()} />
-  );
+  return <QueryError title={t('syncRuns.failed')} error={error} onRetry={() => void refetch()} />;
 }
 if (!data) {
   return <Skeleton className="h-64" />;
