@@ -112,6 +112,29 @@ describe.each(['warehouseOrders', 'warehouseTasks', 'deliveryOrders'] as const)(
   },
 );
 
+it.each(['warehouseOrders', 'warehouseTasks', 'deliveryOrders'] as const)(
+  'notices on Sunday night which %s SAP has deleted',
+  async (entity) => {
+    const deletions = () => lastCounts(entity).then(({ deleted }) => deleted);
+    // The mock forgets its oldest day every midnight.
+    await sync(entity);
+
+    sap.now = new Date('2026-03-22T01:59:00Z');
+    await sync(entity);
+    expect(await deletions()).toBe(0);
+
+    pass(MINUTE);
+    await sync(entity);
+    expect(await deletions()).toBeGreaterThan(0);
+    await expectSameAsSap(entity);
+
+    pass(2 * MINUTE);
+    await sync(entity);
+    const { mode } = await database.client.syncRun.findFirstOrThrow({ orderBy: { id: 'desc' } });
+    expect(mode).toBe('delta');
+  },
+);
+
 describe('a task that SAP confirms long after its last change', () => {
   let task: WarehouseTask;
 

@@ -1,4 +1,5 @@
 import type { Pages } from '../../ewm';
+import type { FullSyncRule } from '../domain/full-sync-rule';
 import { latestOf } from '../domain/watermark';
 import type { RecordStore } from '../ports/record-stores.port';
 
@@ -16,7 +17,7 @@ export interface EntitySync {
   /** Whether SAP can tell what has changed. If not, every run is a full one. */
   readonly hasChanges: boolean;
   /** For entities whose changes don't tell everything. */
-  readonly fullSyncEveryMs?: number | undefined;
+  readonly needsFullSync?: FullSyncRule | undefined;
   /**
    * Reads and writes page by page.
    *
@@ -44,18 +45,18 @@ interface PerWarehouse<T> {
   readonly read: (query: WarehouseQuery) => Pages<T>;
   /** Every time in a record that says that it has changed. Leave it out if SAP can't list changes. */
   readonly changesOf?: (record: T) => readonly (Date | null)[];
-  readonly fullSyncEveryMs?: number;
+  readonly needsFullSync?: FullSyncRule;
   readonly complete?: (warehouseCode: string, seenAt: Date) => Promise<void>;
   readonly cleanUp?: (warehouseCode: string, now: Date) => Promise<void>;
 }
 
 /** For everything that belongs to a warehouse. */
 export function perWarehouse<T>(definition: PerWarehouse<T>): EntitySync {
-  const { store, read, changesOf, fullSyncEveryMs, complete, cleanUp } = definition;
+  const { store, read, changesOf, needsFullSync, complete, cleanUp } = definition;
 
   return {
     hasChanges: changesOf !== undefined,
-    fullSyncEveryMs,
+    needsFullSync,
     transfer: ({ warehouseCode, changedSince }, seenAt) => {
       const query = { warehouseCode: known(warehouseCode), ...(changedSince && { changedSince }) };
       return transferPages(read(query), store, seenAt, changesOf);

@@ -58,7 +58,7 @@ export class RunSyncUseCase {
       watermark,
       now: startedAt,
       overlapMs: this.config.sync.overlapMs,
-      fullSyncEveryMs: sync.fullSyncEveryMs,
+      needsFullSync: sync.needsFullSync,
     });
     const run = await this.runs.start({ ...target, mode: plan.mode, startedAt });
 

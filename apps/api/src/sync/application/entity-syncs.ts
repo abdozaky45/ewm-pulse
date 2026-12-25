@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { SapEwmPort } from '../../ewm';
 import { AppConfig } from '../../shared/config/app-config';
+import { afterAtMost, onSchedule } from '../domain/full-sync-rule';
 import type { SyncEntity } from '../domain/sync-run';
 import { RecordStores } from '../ports/record-stores.port';
 import { type EntitySync, perWarehouse, transferPages } from './entity-sync';
@@ -15,6 +16,9 @@ export class EntitySyncs {
   private readonly byEntity: Readonly<Record<SyncEntity, EntitySync>>;
 
   constructor(sap: SapEwmPort, stores: RecordStores, { sync }: AppConfig) {
+    // SAP doesn't list what it has deleted. Only reading everything shows that.
+    const toNoticeDeletions = onSchedule(sync.fullSyncSchedule);
+
     this.byEntity = {
       warehouses: {
         hasChanges: false,
@@ -30,17 +34,19 @@ export class EntitySyncs {
         read: (query) => sap.listStorageBins(query),
         changesOf: ({ changedAt }) => [changedAt],
         // A bin doesn't change for SAP when only its stock does.
-        fullSyncEveryMs: sync.storageBinsFullEveryMs,
+        needsFullSync: afterAtMost(sync.storageBinsFullEveryMs),
       }),
       warehouseOrders: perWarehouse({
         store: stores.warehouseOrders,
         read: (query) => sap.listWarehouseOrders(query),
         changesOf: ({ changedAt, confirmedAt, canceledAt }) => [changedAt, confirmedAt, canceledAt],
+        needsFullSync: toNoticeDeletions,
       }),
       warehouseTasks: perWarehouse({
         store: stores.warehouseTasks,
         read: (query) => sap.listWarehouseTasks(query),
         changesOf: ({ changedAt, confirmedAt, canceledAt }) => [changedAt, confirmedAt, canceledAt],
+        needsFullSync: toNoticeDeletions,
       }),
       physicalStock: perWarehouse({
         store: stores.physicalStock,
@@ -59,6 +65,7 @@ export class EntitySyncs {
           yield* sap.listDeliveryOrders({ ...query, direction: 'outbound' });
         },
         changesOf: ({ changedAt }) => [changedAt],
+        needsFullSync: toNoticeDeletions,
       }),
     };
   }

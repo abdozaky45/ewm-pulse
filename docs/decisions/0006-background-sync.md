@@ -20,6 +20,9 @@ requests at once, not every record says when it has changed, and some say it wro
 - **Writes that can be repeated.** SAP's key is unique in our tables, and a hash of the content decides whether
   anything is written. Every retry, overlap or full sync is therefore harmless.
 - **Deleted records are only marked,** and only by a full sync that has read everything.
+- **A full sync of orders, tasks and deliveries once a week,** on Sunday at 2:00 by default. SAP doesn't list what it
+  has deleted. Every run compares the time of the last full sync with this schedule, so a turn that was missed is
+  made up for by the next run. Added on 2026-12-25, after the first version left it to be started by hand.
 - **A history only for the stock.** Orders, tasks and deliveries have the times that a KPI needs in
   themselves. The stock doesn't, so each run adds its sum per product and bin to a history. It is kept for 30 days
   by default: with 30 minutes between two runs, 10,000 products in bins already make 14 million rows.
@@ -44,8 +47,10 @@ requests at once, not every record says when it has changed, and some say it wro
 - **One overlap that is long enough,** instead of a second query. Rejected: we have seen 83 minutes, and don't know
   the longest. It would also read hours of work every two minutes.
 - **Our own time as the watermark.** Rejected: if our clock is ahead of SAP's, changes are lost without a trace.
-- **A schedule of its own for the daily full sync of the bins.** Rejected: it could meet the other one, and would have
-  to be caught up after a pause. Instead, every run looks at when the last full sync was.
+- **A schedule of its own for full syncs.** Rejected: it could meet the other one, and would have to be caught up after
+  a pause. Instead, every run looks at when the last full sync was.
+- **A full sync every seven days,** counted from the last one. Rejected: it would come at the hour of the first sync,
+  probably in the middle of a working day.
 - **Events of SAP.** Not possible here: they need a system and an event broker of our own. They would also not
   replace the sync, because an event can get lost.
 - **Storing SAP's answers as they are,** and mapping them later. Rejected: we would keep fields we don't need, among
@@ -59,8 +64,8 @@ requests at once, not every record says when it has changed, and some say it wro
 - Redis is now needed for the sync, but not for reading. If it loses its data, the API registers the schedule
   again.
 - The limit of two requests holds per process. Whoever runs several APIs lets only one of them sync.
-- Orders, tasks and deliveries that SAP deletes are noticed only by a full sync, which nothing starts by itself.
-  That suits the KPIs, which look back anyway.
+- Orders, tasks and deliveries that SAP deletes are noticed up to a week later. Until then an open one still counts
+  as open.
 - A new column stays empty in old records until a full sync. The `sync-entity` skill says how to start one.
 - The time in `sync_runs` includes waiting for the other entities, because all of them share the two requests.
 - Two systems must not share a database. After a change of `SAP_ADAPTER`, the sync would ask the new system for the

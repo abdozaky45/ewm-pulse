@@ -1,3 +1,4 @@
+import type { FullSyncRule } from './full-sync-rule';
 import type { SyncMode } from './sync-run';
 
 /** How far one entity of one warehouse is synced. */
@@ -15,7 +16,7 @@ export interface RunRequest {
   /** How much to read again. SAP may store a change a little later than the time in it says. */
   readonly overlapMs: number;
   /** For entities whose changes don't tell everything. */
-  readonly fullSyncEveryMs?: number | undefined;
+  readonly needsFullSync?: FullSyncRule | undefined;
 }
 
 export interface RunPlan {
@@ -30,13 +31,9 @@ export function planRun({
   watermark,
   now,
   overlapMs,
-  fullSyncEveryMs = Infinity,
+  needsFullSync = () => false,
 }: RunRequest): RunPlan {
-  if (requestedMode === 'full' || !watermark) {
-    return { mode: 'full' };
-  }
-  const sinceFullSync = now.getTime() - watermark.lastFullSyncAt.getTime();
-  if (sinceFullSync >= fullSyncEveryMs) {
+  if (requestedMode === 'full' || !watermark || needsFullSync(watermark.lastFullSyncAt, now)) {
     return { mode: 'full' };
   }
   return {

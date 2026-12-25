@@ -8,6 +8,8 @@ export class AppConfig {
   readonly isProduction: boolean;
   readonly http: { readonly host: string; readonly port: number };
   readonly logLevel: Env['LOG_LEVEL'];
+  /** Of the warehouses. It says when a day begins and when it is night. */
+  readonly timeZone: string;
   readonly databaseUrl: string;
   readonly redisUrl: string;
   readonly sap: SapConfig;
@@ -17,6 +19,7 @@ export class AppConfig {
     this.isProduction = env.NODE_ENV === 'production';
     this.http = { host: env.API_HOST, port: env.API_PORT };
     this.logLevel = env.LOG_LEVEL;
+    this.timeZone = env.TIME_ZONE;
     this.databaseUrl = env.DATABASE_URL;
     this.redisUrl = env.REDIS_URL;
     this.sap = toSapConfig(env);

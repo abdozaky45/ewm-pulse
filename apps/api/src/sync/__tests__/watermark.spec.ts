@@ -27,11 +27,12 @@ describe('planRun', () => {
     expect(planRun({ ...REQUEST, requestedMode: 'full' })).toEqual({ mode: 'full' });
   });
 
-  it('reads everything once the last full sync is too long ago, and not before', () => {
-    const fullSyncEveryMs = 11 * 60 * MINUTE;
+  it('reads everything when the rule of the entity says so, and otherwise not', () => {
+    const needsFullSync = jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
 
-    expect(planRun({ ...REQUEST, fullSyncEveryMs }).mode).toBe('full');
-    expect(planRun({ ...REQUEST, fullSyncEveryMs: fullSyncEveryMs + 1 }).mode).toBe('delta');
+    expect(planRun({ ...REQUEST, needsFullSync })).toEqual({ mode: 'full' });
+    expect(planRun({ ...REQUEST, needsFullSync }).mode).toBe('delta');
+    expect(needsFullSync).toHaveBeenCalledWith(WATERMARK.lastFullSyncAt, REQUEST.now);
   });
 });
 

@@ -6,15 +6,17 @@ reasons for the parts that are not about SAP.
 
 ## Per entity
 
-| Entity           | Each run reads                                                 | Interval | Full sync             | Notices that a record is gone |
-| ---------------- | -------------------------------------------------------------- | -------- | --------------------- | ----------------------------- |
-| Warehouses       | Everything                                                     | 60 min   | Each run              | Each run                      |
-| Storage types    | Everything                                                     | 60 min   | Each run              | Each run                      |
-| Storage bins     | What has changed                                               | 10 min   | Once a day            | Once a day                    |
-| Warehouse orders | What has changed, **and** what was finished without a change   | 2 min    | The first, or by hand | Only in a full sync           |
-| Warehouse tasks  | The same                                                       | 2 min    | The first, or by hand | Only in a full sync           |
-| Physical stock   | Everything, and adds it to the history                         | 30 min   | Each run              | Each run                      |
-| Deliveries       | What has changed, on the header or on an item; both directions | 5 min    | The first, or by hand | Only in a full sync           |
+| Entity           | Each run reads                                                 | Interval | Full sync, which notices what is gone |
+| ---------------- | -------------------------------------------------------------- | -------- | ------------------------------------- |
+| Warehouses       | Everything                                                     | 60 min   | Each run                              |
+| Storage types    | Everything                                                     | 60 min   | Each run                              |
+| Storage bins     | What has changed                                               | 10 min   | Once a day                            |
+| Warehouse orders | What has changed, **and** what was finished without a change   | 2 min    | Once a week, on Sunday at 2:00        |
+| Warehouse tasks  | The same                                                       | 2 min    | The same                              |
+| Physical stock   | Everything, and adds it to the history                         | 30 min   | Each run                              |
+| Deliveries       | What has changed, on the header or on an item; both directions | 5 min    | Once a week, on Sunday at 2:00        |
+
+The first sync of an entity is always a full one, and one can be started by hand at any time.
 
 All of it happens for one warehouse after the other. The warehouses come from our own copy, or from SAP while
 that is empty.
@@ -59,8 +61,18 @@ that is empty.
   records and the list of warehouses are still those of the old system, though, so
   [start with an empty database](../../README.md#use-the-sap-sandbox).
 
-Records come in pages, sorted by their key. A list is not a snapshot: when the stock moves while it is read, a
-record can be missed. It is then marked as deleted, and the next run brings it back.
+Records come in pages, sorted by their key. A list is not a snapshot: when a record disappears while the list is
+read, the next one can be missed. A full sync then marks it as deleted, although SAP still has it. The next run that
+reads it brings it back: for the stock that is the next one, for an order, a task or a delivery the next one after
+it changes, or the next full sync. Only the stock loses records all the time, so this is rare for the others.
+
+## When orders, tasks and deliveries are read in full
+
+SAP lists what has changed, but not what it has deleted, for example when old documents are archived. So these
+three are read in full once a week, on Sunday at 2:00 in `TIME_ZONE`. The weekdays and the hour can be set.
+
+There is no second schedule for it. Every run asks whether there was such an hour since the last full sync, and if so,
+it becomes a full one. When the API was off at that hour, the first run after it makes up for it.
 
 ## Why a second query
 
@@ -99,7 +111,8 @@ a quirk of SAP, and the sync only wants to know what is new.
 
 - `deletedAt` means "SAP has it no more", not "it never happened". A system can archive old
   tasks, and a KPI about last month still needs them. For the present, ask for `deletedAt: null`.
-- Orders, tasks and deliveries that SAP removes stay without a `deletedAt` until the next full sync.
+- Orders, tasks and deliveries that SAP removes stay without a `deletedAt` until the next full sync, so for up to a
+  week.
 - When a warehouse disappears, nothing is synced for it any more, and its other records keep their last
   state. Start from the warehouses that are not deleted.
 
@@ -113,6 +126,8 @@ All of them are in [`.env.example`](../../.env.example).
 | `SYNC_MANUAL_TRIGGER_ENABLED`        | on, except in production | Whether the API may start a sync                     |
 | `SYNC_<ENTITY>_EVERY_MINUTES`        | the table above          | 1 minute to 1 day                                    |
 | `SYNC_STORAGE_BINS_FULL_EVERY_HOURS` | `24`                     | How old the state of a bin can get                   |
+| `SYNC_FULL_WEEKDAYS`                 | `sunday`                 | When orders, tasks and deliveries are read in full   |
+| `SYNC_FULL_HOUR`                     | `2`                      | The same: the hour, in `TIME_ZONE`                   |
 | `SYNC_OVERLAP_MINUTES`               | `5`                      | How far a delta goes back behind the high-water mark |
 | `SYNC_STOCK_RETENTION_DAYS`          | `30`                     | How long the history of the stock is kept            |
 

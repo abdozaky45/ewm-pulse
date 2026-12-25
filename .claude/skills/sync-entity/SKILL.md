@@ -19,11 +19,12 @@ knows nothing about OData or SAP's names.
 
 Read `docs/sap/sync-strategy.md`, and answer these from the primer and the sandbox, not from memory:
 
-| Question                                                | If yes                                                       |
-| ------------------------------------------------------- | ------------------------------------------------------------ |
-| Can SAP list what has changed?                          | Pass `changesOf`. If not, leave it out: every run is full    |
-| Can a record change without its time of change?         | Let the port ask a second question, or set `fullSyncEveryMs` |
-| Does a KPI need the past, and SAP only has the present? | Keep a history in `complete`, and trim it in `cleanUp`       |
+| Question                                                | If yes                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------- |
+| Can SAP list what has changed?                          | Pass `changesOf`. If not, leave it out: every run is full     |
+| Can a record change without its time of change?         | Let the port ask a second question, or set `needsFullSync`    |
+| Can SAP delete one?                                     | Set `needsFullSync`; `domain/full-sync-rule.ts` has two rules |
+| Does a KPI need the past, and SAP only has the present? | Keep a history in `complete`, and trim it in `cleanUp`        |
 
 `changesOf` returns **every** time in a record that the port filters by. The watermark is the latest of them.
 Only a full sync notices that SAP has a record no more.
@@ -83,7 +84,8 @@ The number of entities is in `e2e/tests/smoke.spec.ts`.
 2. Add the column in a migration. It must be nullable, or have a default for the rows that exist.
 3. The field is part of the content hash, so the next **full** sync writes every row again. Changes alone would
    leave it empty in old records. After the deployment, start one with
-   `POST /api/v1/sync/trigger` and `{ "entity": "…", "mode": "full" }`, or wait for the daily one of the bins.
+   `POST /api/v1/sync/trigger` and `{ "entity": "…", "mode": "full" }`, or wait for the next one: the table in
+   `docs/sap/sync-strategy.md` says when.
 
 ## Done when
 

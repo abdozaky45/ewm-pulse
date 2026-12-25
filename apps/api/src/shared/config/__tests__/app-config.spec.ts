@@ -50,6 +50,21 @@ describe('AppConfig.fromEnv', () => {
     expect(error.message).not.toContain('hunter2');
   });
 
+  describe('the time zone', () => {
+    it('is UTC unless another one is set', () => {
+      expect(AppConfig.fromEnv(VALID).timeZone).toBe('UTC');
+      expect(AppConfig.fromEnv({ ...VALID, TIME_ZONE: 'africa/cairo' }).timeZone).toBe(
+        'Africa/Cairo',
+      );
+    });
+
+    it('has to exist', () => {
+      expect(problemsOf({ ...VALID, TIME_ZONE: 'Berlin' }).problems).toEqual([
+        { variable: 'TIME_ZONE', problem: 'must be a time zone such as Europe/Berlin' },
+      ]);
+    });
+  });
+
   describe('the sync', () => {
     const MINUTE = 60_000;
 
@@ -58,6 +73,26 @@ describe('AppConfig.fromEnv', () => {
 
       expect(everyMs).toMatchObject({ warehouseTasks: 2 * MINUTE, physicalStock: 30 * MINUTE });
       expect(overlapMs).toBe(5 * MINUTE);
+    });
+
+    it('reads orders, tasks and deliveries in full on Sundays at two, or when you like', () => {
+      expect(AppConfig.fromEnv(VALID).sync.fullSyncSchedule).toEqual({
+        weekdays: ['sunday'],
+        hour: 2,
+        timeZone: 'UTC',
+      });
+
+      const env = {
+        ...VALID,
+        TIME_ZONE: 'Asia/Tokyo',
+        SYNC_FULL_WEEKDAYS: 'Monday, thursday',
+        SYNC_FULL_HOUR: '0',
+      };
+      expect(AppConfig.fromEnv(env).sync.fullSyncSchedule).toEqual({
+        weekdays: ['monday', 'thursday'],
+        hour: 0,
+        timeZone: 'Asia/Tokyo',
+      });
     });
 
     it.each([
@@ -83,6 +118,9 @@ describe('AppConfig.fromEnv', () => {
       ['SYNC_WAREHOUSE_TASKS_EVERY_MINUTES', '0'],
       ['SYNC_OVERLAP_MINUTES', '-1'],
       ['SYNC_STOCK_RETENTION_DAYS', '1.5'],
+      ['SYNC_FULL_WEEKDAYS', 'sunday,someday'],
+      ['SYNC_FULL_WEEKDAYS', ','],
+      ['SYNC_FULL_HOUR', '24'],
     ])('rejects a wrong %s', (variable, value) => {
       const { problems } = problemsOf({ ...VALID, [variable]: value });
 
