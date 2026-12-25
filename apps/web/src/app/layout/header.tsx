@@ -17,7 +17,7 @@ const LastSynced = lazyPage(async () => (await import('@/features/sync')).LastSy
 export function Header() {
   const { pathname } = useLocation();
   const search = useFilterSearch();
-  const hasFilters = pages.some((page) => page.path === pathname && page.hasFilters);
+  const page = pages.find(({ path }) => path === pathname);
 
   return (
     // One line where there is a sidebar, which begins right below it. On a phone the filters have a line of their own.
@@ -30,9 +30,9 @@ export function Header() {
         <ActivityIcon aria-hidden className="text-primary size-5 shrink-0" />
         <span className="truncate">ewm-pulse</span>
       </Link>
-      {hasFilters && (
+      {page && (
         <div className="order-last w-full min-w-0 md:order-none md:w-auto">
-          <FilterBar />
+          <FilterBar unused={page.unusedFilters} />
         </div>
       )}
       <div className="ms-auto flex shrink-0 items-center gap-2">

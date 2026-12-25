@@ -57,13 +57,53 @@ it('keeps the filters on the way to another page', () => {
   );
 });
 
-it('has filters only where they change something', () => {
+it('switches off the filters that change nothing on a page, and says why', async () => {
+  const filters = () => within(screen.getByRole('group', { name: 'Filters' }));
   renderAt('/stock');
-  expect(screen.getByRole('group', { name: 'Filters' })).toBeInTheDocument();
+  expect(filters().getByRole('combobox', { name: 'Warehouse' })).toBeEnabled();
+  expect(filters().getByRole('button', { name: /^Date range/ })).toHaveAttribute(
+    'aria-haspopup',
+    'dialog',
+  );
   cleanup();
 
-  renderAt('/sync');
+  renderAt('/deliveries?range=today');
+  expect(filters().getByRole('combobox', { name: 'Warehouse' })).toBeEnabled();
+  const range = filters().getByRole('button', { name: 'Date range: Today' });
+  expect(range).toHaveAttribute('aria-disabled', 'true');
+  await userEvent.click(range);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(range).toHaveAccessibleDescription(/what is open right now/);
+  cleanup();
+
+  renderAt('/sync?warehouse=WH01');
+  const [warehouse] = filters().getAllByRole('button');
+  expect(warehouse).toHaveAccessibleName('Warehouse: WH01');
+  expect(warehouse).toHaveAttribute('aria-disabled', 'true');
+  await userEvent.tab();
+  while (!warehouse?.matches(':focus')) {
+    await userEvent.tab();
+  }
+  expect(warehouse).toHaveAccessibleDescription(/always about all warehouses/);
+  cleanup();
+
+  renderAt('/nope');
   expect(screen.queryByRole('group', { name: 'Filters' })).not.toBeInTheDocument();
+});
+
+it('begins every page at its top, but stays where it is when a filter changes', async () => {
+  renderAt('/stock');
+  await screen.findByRole('heading', { level: 1, name: 'Stock & Bins' });
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockReturnValue(undefined);
+
+  await userEvent.click(screen.getByRole('button', { name: /^Date range/ }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Today' }));
+  expect(await screen.findByRole('button', { name: 'Date range: Today' })).toBeInTheDocument();
+  expect(scrollTo).not.toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole('link', { name: 'Deliveries' }));
+  await screen.findByRole('heading', { level: 1, name: 'Deliveries' });
+  expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
 });
 
 it('answers an unknown address with the 404 page and a way back', async () => {

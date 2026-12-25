@@ -1,6 +1,5 @@
 export const deliveries = {
-  'deliveries.description':
-    'What still has to come in or go out, and what is late. All of it is about now, so the date range changes nothing here.',
+  'deliveries.description': 'What still has to come in or go out right now, and what is late.',
 
   'deliveries.inbound': 'Inbound',
   'deliveries.outbound': 'Outbound',

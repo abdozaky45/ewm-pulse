@@ -6,6 +6,9 @@ import { afterEach, vi } from 'vitest';
 // jsdom has no matchMedia. In tests the system prefers the light theme and never changes.
 vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
 
+// jsdom has no layout, so nothing can scroll.
+vi.stubGlobal('scrollTo', () => undefined);
+
 afterEach(() => {
   cleanup();
   // Whatever a test has chosen in the header.

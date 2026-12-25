@@ -9,31 +9,36 @@ import { Skeleton } from '@/shared/ui/skeleton';
 
 import { useFilters } from '../hooks/use-filters';
 import { type DateRange, labelOf, RANGE_PRESETS } from '../lib/filter-params';
+import { UnusedFilter } from './unused-filter';
 
 /** Loaded later, because it asks the sync feature for the time zone, which would then be in the first chunk. */
 const CustomRangeForm = lazy(async () => ({
   default: (await import('./custom-range-form')).CustomRangeForm,
 }));
 
-export function RangePicker() {
+interface RangePickerProps {
+  /** On a page that doesn't depend on it. */
+  unusedBecause?: string | undefined;
+}
+
+export function RangePicker({ unusedBecause }: RangePickerProps) {
   const { range, setRange } = useFilters();
   const [isOpen, setIsOpen] = useState(false);
   const label = labelOf(range);
+  const name = t('filters.rangeIs', { range: label });
 
   const choose = (next: DateRange) => {
     setRange(next);
     setIsOpen(false);
   };
 
+  if (unusedBecause !== undefined) {
+    return <UnusedFilter name={name} value={label} reason={unusedBecause} />;
+  }
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={t('filters.rangeIs', { range: label })}
-          className="border-input font-normal"
-        >
+        <Button variant="outline" size="sm" aria-label={name} className="border-input font-normal">
           <CalendarIcon aria-hidden className="text-muted-foreground" />
           <span className="max-w-44 truncate lg:max-w-none">{label}</span>
           <ChevronDownIcon aria-hidden className="opacity-50" />

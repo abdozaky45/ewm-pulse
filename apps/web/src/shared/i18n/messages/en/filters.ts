@@ -2,6 +2,7 @@
 export const filters = {
   'filters.label': 'Filters',
   'filters.warehouse': 'Warehouse',
+  'filters.warehouseIs': 'Warehouse: {warehouse}',
   'filters.allWarehouses': 'All warehouses',
   'filters.warehouseNotFound': '{code} (not found)',
   'filters.warehousesFailed': 'The warehouses could not be loaded',
@@ -18,6 +19,13 @@ export const filters = {
   'filters.inFuture': 'The first day is in the future.',
 
   // For a button or a heading.
+  'unusedFilter.onlyNow':
+    'This page shows what is open right now, so the date range changes nothing here.',
+  'unusedFilter.syncAllWarehouses':
+    'The sync is always about all warehouses, so the choice of one changes nothing here.',
+  'unusedFilter.syncLast30Days':
+    'This page always shows the sync as it is now, and what it did in the last 30 days.',
+
   'range.today': 'Today',
   'range.last7Days': 'Last 7 days',
   'range.last30Days': 'Last 30 days',

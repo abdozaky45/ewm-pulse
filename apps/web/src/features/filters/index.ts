@@ -9,3 +9,4 @@ export {
   MAX_DAYS_HOURLY,
   toRangeQuery,
 } from './lib/filter-params';
+export type { UnusedFilters } from './lib/unused-filters';

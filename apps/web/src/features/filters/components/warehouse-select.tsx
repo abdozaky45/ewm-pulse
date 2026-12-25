@@ -3,12 +3,23 @@ import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select';
 
 import { useWarehouses } from '../api/use-warehouses';
 import { useFilters } from '../hooks/use-filters';
+import { UnusedFilter } from './unused-filter';
 
-export function WarehouseSelect() {
+interface WarehouseSelectProps {
+  /** On a page that doesn't depend on it. */
+  unusedBecause?: string | undefined;
+}
+
+export function WarehouseSelect({ unusedBecause }: WarehouseSelectProps) {
   const { warehouseCode, setWarehouseCode } = useFilters();
   const { data: warehouses, isError } = useWarehouses();
   const isKnown = warehouses?.some((warehouse) => warehouse.warehouseCode === warehouseCode);
 
+  if (unusedBecause !== undefined) {
+    const value = warehouseCode ?? t('filters.allWarehouses');
+    const name = t('filters.warehouseIs', { warehouse: value });
+    return <UnusedFilter name={name} value={value} reason={unusedBecause} />;
+  }
   return (
     <NativeSelect
       size="sm"

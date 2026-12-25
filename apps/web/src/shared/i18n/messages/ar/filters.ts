@@ -1,6 +1,7 @@
 export const filters = {
   'filters.label': 'عوامل التصفية',
   'filters.warehouse': 'المستودع',
+  'filters.warehouseIs': 'المستودع: {warehouse}',
   'filters.allWarehouses': 'كل المستودعات',
   'filters.warehouseNotFound': '{code} (غير موجود)',
   'filters.warehousesFailed': 'تعذّر تحميل المستودعات',
@@ -21,6 +22,13 @@ export const filters = {
     other: 'اختر {count} يوم على الأكثر.',
   },
   'filters.inFuture': 'أول يوم يقع في المستقبل.',
+
+  'unusedFilter.onlyNow':
+    'تعرض هذه الصفحة ما هو مفتوح في هذه اللحظة، لذلك لا تؤثر فيها الفترة الزمنية.',
+  'unusedFilter.syncAllWarehouses':
+    'تشمل المزامنة كل المستودعات دائمًا، لذلك لا يؤثر اختيار أحدها في هذه الصفحة.',
+  'unusedFilter.syncLast30Days':
+    'تعرض هذه الصفحة دائمًا حالة المزامنة الآن، وما أنجزته خلال آخر 30 يومًا.',
 
   'range.today': 'اليوم',
   'range.last7Days': 'آخر 7 أيام',

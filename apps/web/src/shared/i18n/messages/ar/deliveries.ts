@@ -1,6 +1,5 @@
 export const deliveries = {
-  'deliveries.description':
-    'ما ينتظر الوصول أو الإرسال، وما تأخر منه. كل ما هنا عن هذه اللحظة، لذلك لا تغيّر الفترة الزمنية شيئًا.',
+  'deliveries.description': 'ما ينتظر الوصول أو الإرسال في هذه اللحظة، وما تأخر منه.',
 
   'deliveries.inbound': 'الواردة',
   'deliveries.outbound': 'الصادرة',
