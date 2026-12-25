@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 import { addStockHistory, forgetLastDemo } from './demo-data.ts';
 import { binOf, checkIsFree, run, start, stopAll, waitFor } from './processes.ts';
 import { API_ADDRESS, readSettings, SAP_MOCK_ADDRESS, WEB_ADDRESS, WEB_PORT } from './settings.ts';
@@ -56,14 +58,26 @@ try {
 
 /** Syncs once more when the mock has caught up. Otherwise the last hours would be missing for up to a minute. */
 async function showThePresent(): Promise<void> {
+  const caughtUpAt = Date.now();
   try {
     await fetch(`${API_ADDRESS}/api/v1/sync/trigger`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
     });
+    while ((await lastSyncedAt()) < caughtUpAt) {
+      await delay(500);
+    }
   } catch {
-    // The API syncs every minute anyway.
+    // The demo is being stopped, or it says itself what is wrong. The API syncs every minute anyway.
+    return;
   }
   say('The warehouses have caught up. From now on, new work appears every few minutes.');
+}
+
+/** How recent the numbers of the overview are. */
+async function lastSyncedAt(): Promise<number> {
+  const answer = await fetch(`${API_ADDRESS}/api/v1/kpis/overview`);
+  const { data } = (await answer.json()) as { data: { asOf: string | null } };
+  return data.asOf === null ? 0 : Date.parse(data.asOf);
 }
