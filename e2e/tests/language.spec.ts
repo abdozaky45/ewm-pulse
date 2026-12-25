@@ -73,3 +73,25 @@ test.describe('in a browser that is in Arabic', () => {
     });
   }
 });
+
+for (const locale of ['en', 'ar']) {
+  test.describe(`on a phone in ${locale}`, () => {
+    test.use({ locale, viewport: { width: 390, height: 800 } });
+
+    test('every group of a chart has its name, and none covers another', async ({ page }) => {
+      await page.goto('/warehouse-tasks');
+      // The only chart of this page with groups instead of days: under 1 hour, 1 to 4, 4 to 24, and more.
+      const names = page.locator('.recharts-xAxis-tick-labels').nth(1).locator('text');
+      await expect(names).toHaveCount(4, { timeout: 40_000 });
+
+      const boxes = await Promise.all((await names.all()).map((name) => name.boundingBox()));
+      const edges = boxes.map((box) => ({
+        start: box?.x ?? 0,
+        end: (box?.x ?? 0) + (box?.width ?? 0),
+      }));
+      for (const [index, { start }] of edges.entries()) {
+        expect(start).toBeGreaterThan(edges[index - 1]?.end ?? 0);
+      }
+    });
+  });
+}

@@ -6,6 +6,7 @@ import {
   Rectangle,
   Tooltip,
   XAxis,
+  type XAxisTickContentProps,
   YAxis,
 } from 'recharts';
 
@@ -29,12 +30,19 @@ import { ChartLegend } from './chart-legend';
 import { AMOUNT } from './chart-measure';
 import { type ChartSeries, lighter, seriesColor, valueOf } from './chart-series';
 import { ChartTooltip } from './chart-tooltip';
+import { GroupLabel } from './group-label';
 import { Plot } from './plot';
 
 const MAX_BAR_WIDTH = 24;
 /** Rounded where the value ends, square where the bar starts. */
 const BAR_RADIUS: [number, number, number, number] = [4, 4, 0, 0];
 const GAP = 2;
+/** A day without a name is clear from its neighbours. A group isn't, so all of them have one. */
+const GROUP_AXIS = {
+  interval: 0,
+  height: 44,
+  tick: (props: XAxisTickContentProps) => <GroupLabel {...props} />,
+} as const;
 
 interface BarChartCardProps<T extends FreshData, Row> extends CartesianChartProps<T, Row> {
   /** Puts the series on top of each other, for parts whose sum means something. */
@@ -88,7 +96,12 @@ export function BarChartCard<T extends FreshData, Row extends object>({
               )}
             >
               <CartesianGrid {...gridProps} />
-              <XAxis {...xAxisProps} dataKey={xKey} tickFormatter={xTexts(timeZone).short} />
+              <XAxis
+                {...xAxisProps}
+                {...(!hasTimeAxis && GROUP_AXIS)}
+                dataKey={xKey}
+                tickFormatter={xTexts(timeZone).short}
+              />
               <YAxis {...yAxisFor(measure, maxOf(rows, series, { stacked }))} />
               <Tooltip
                 isAnimationActive={false}

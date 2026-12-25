@@ -41,6 +41,8 @@ Never draw two scales in one chart. Use two charts.
 - `rows` makes one row per point or category. No rows mean that there is nothing to show.
 - `null` leaves a gap in a line. Don't replace a missing value with 0.
 - `xKey` must name a text column and the `key` of a series a number column. The compiler checks both.
+- Groups always have their name below them, on two lines where one is too short. Keep it short all the same, and look at
+  it on a phone, in Arabic too.
 - For times, `xKey` is the moment itself, and `formatX` writes it. The function gets the time zone.
   `formatXLong` is for the tooltip and the table, which have more space. Add `hasTimeAxis`: the chart then says in
   which time zone its days or hours are.
