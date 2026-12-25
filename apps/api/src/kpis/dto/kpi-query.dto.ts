@@ -28,7 +28,7 @@ export class KpiQueryDto implements KpiQuery {
   @ApiPropertyOptional({
     type: String,
     format: 'date-time',
-    description: 'Instead of a preset. At most 366 days ago from `to`. Needs an offset.',
+    description: 'Instead of a preset. At most 366 days before `to`. Needs an offset.',
   })
   @IsOptional()
   @IsMoment()

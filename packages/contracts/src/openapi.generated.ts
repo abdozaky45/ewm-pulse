@@ -724,7 +724,7 @@ export interface operations {
     readonly "KpisController_binUtilization_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
@@ -776,7 +776,7 @@ export interface operations {
     readonly "KpisController_cycleTime_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
@@ -828,7 +828,7 @@ export interface operations {
     readonly "KpisController_deliveries_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
@@ -880,7 +880,7 @@ export interface operations {
     readonly "KpisController_overview_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
@@ -932,7 +932,7 @@ export interface operations {
     readonly "KpisController_stock_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
@@ -986,7 +986,7 @@ export interface operations {
     readonly "KpisController_taskAging_api/v1": {
         readonly parameters: {
             readonly query?: {
-                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
@@ -1040,7 +1040,7 @@ export interface operations {
             readonly query?: {
                 /** @description Hours are possible for up to 14 days. Without it, hours for up to two days, and days for more. */
                 readonly bucket?: components["schemas"]["BucketSize"];
-                /** @description Instead of a preset. At most 366 days ago from `to`. Needs an offset. */
+                /** @description Instead of a preset. At most 366 days before `to`. Needs an offset. */
                 readonly from?: string;
                 /** @description The time to look at. Without a preset or `from`, `last7Days`, and `last30Days` for the stock. Has no effect on KPIs about now. */
                 readonly preset?: components["schemas"]["RangePreset"];
