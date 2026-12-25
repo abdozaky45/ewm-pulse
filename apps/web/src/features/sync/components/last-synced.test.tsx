@@ -22,7 +22,7 @@ function renderWith(...entities: Pick<Schemas['EntitySyncStatusDto'], 'health' |
 function render() {
   renderWithQuery(
     <MemoryRouter>
-      <LastSynced />
+      <LastSynced search="?warehouse=WH01" />
     </MemoryRouter>,
   );
 }
@@ -32,7 +32,7 @@ it('shows the most recent sync and leads to the Sync page', async () => {
 
   expect(await screen.findByRole('link', { name: 'Synced 2 min ago' })).toHaveAttribute(
     'href',
-    '/sync',
+    '/sync?warehouse=WH01',
   );
 });
 

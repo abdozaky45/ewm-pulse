@@ -9,7 +9,9 @@ export class PageLoadError extends Error {
 }
 
 /** Splits a page into its own chunk, which loads when the page is first opened. */
-export function lazyPage(load: () => Promise<ComponentType>): LazyExoticComponent<ComponentType> {
+export function lazyPage<Props = object>(
+  load: () => Promise<ComponentType<Props>>,
+): LazyExoticComponent<ComponentType<Props>> {
   return lazy(async () => {
     try {
       return { default: await load() };

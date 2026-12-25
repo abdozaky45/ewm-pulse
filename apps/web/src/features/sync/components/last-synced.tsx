@@ -6,8 +6,8 @@ import { formatAgo } from '@/shared/lib/format';
 
 import { useSyncStatus } from '../api/use-sync-status';
 
-/** For the header: how recent the newest data is, and whether something is wrong. */
-export function LastSynced() {
+/** For the header: how recent the newest data is, and whether something is wrong. `search` is what the link keeps. */
+export function LastSynced({ search }: { search: string }) {
   const { data, isError } = useSyncStatus();
   if (!data && !isError) {
     return null;
@@ -20,7 +20,7 @@ export function LastSynced() {
 
   return (
     <Link
-      to="/sync"
+      to={{ pathname: '/sync', search }}
       className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex items-center gap-1.5 rounded-md px-2 py-1 text-sm whitespace-nowrap outline-none focus-visible:ring-2"
     >
       {hasProblem && <TriangleAlertIcon aria-hidden className="text-warning size-4 shrink-0" />}

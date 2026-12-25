@@ -1,16 +1,20 @@
 import { cn } from 'cn';
 import { NavLink } from 'react-router';
 
+import { useFilterSearch } from '@/features/filters';
+
 import { pages } from '../router/pages';
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const search = useFilterSearch();
+
   return (
     <nav aria-label="Main">
       <ul className="space-y-1">
         {pages.map(({ path, label, icon: Icon }) => (
           <li key={path}>
             <NavLink
-              to={path}
+              to={{ pathname: path, search }}
               end={path === '/'}
               onClick={onNavigate}
               className={({ isActive }) =>

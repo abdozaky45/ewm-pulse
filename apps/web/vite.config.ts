@@ -14,6 +14,21 @@ export default defineConfig({
   envDir: false,
   define: { 'import.meta.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL) },
   resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
+  build: {
+    rolldownOptions: {
+      output: {
+        // What every page needs and what rarely changes, so that a browser can keep it when the app is updated.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: { proxy: { '/api': localApi, '/health': localApi } },
   test: {
     environment: 'jsdom',

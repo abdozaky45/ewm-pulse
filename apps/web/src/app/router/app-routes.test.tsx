@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -39,6 +39,29 @@ it('goes to a page from the sidebar', async () => {
   await userEvent.click(sidebar.getByRole('link', { name: 'Deliveries' }));
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Deliveries' })).toBeInTheDocument();
+});
+
+it('keeps the filters on the way to another page', () => {
+  renderAt('/?warehouse=WH01&range=today&other=1');
+  const sidebar = within(screen.getByRole('navigation', { name: 'Main' }));
+
+  expect(sidebar.getByRole('link', { name: 'Stock & Bins' })).toHaveAttribute(
+    'href',
+    '/stock?warehouse=WH01&range=today',
+  );
+  expect(screen.getByRole('link', { name: 'ewm-pulse' })).toHaveAttribute(
+    'href',
+    '/?warehouse=WH01&range=today',
+  );
+});
+
+it('has filters only where they change something', () => {
+  renderAt('/stock');
+  expect(screen.getByRole('group', { name: 'Filters' })).toBeInTheDocument();
+  cleanup();
+
+  renderAt('/sync');
+  expect(screen.queryByRole('group', { name: 'Filters' })).not.toBeInTheDocument();
 });
 
 it('answers an unknown address with the 404 page and a way back', async () => {
