@@ -10,8 +10,8 @@ This is a learning-focused project built to professional standards. It runs on s
 default, so you don't need access to an SAP system.
 
 > **Status:** The API copies warehouses, bins, tasks, stock and deliveries from SAP's sandbox or from a mock into
-> its database, and the Sync page shows how that is going. Phase 7 is in progress: the API answers with
-> [KPIs](docs/kpis.md), such as throughput and bin utilization. The dashboard that shows them comes after that.
+> its database, and answers with [KPIs](docs/kpis.md), such as throughput and bin utilization. Phase 8, the pages that
+> show them, is in progress.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
@@ -164,8 +164,8 @@ API's Docker image, and looks for secrets in the whole history.
 | 4     | CI                     | Done        |
 | 5     | EWM port + mock server | Done        |
 | 6     | Sync                   | Done        |
-| 7     | KPIs                   | In progress |
-| 8     | Dashboard              | Planned     |
+| 7     | KPIs                   | Done        |
+| 8     | Dashboard              | In progress |
 
 ## Contributing
 

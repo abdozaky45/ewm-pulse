@@ -37,8 +37,8 @@ and the [primer](sap/ewm-primer.md) explains the terms.
 ### Which records count
 
 - **Now:** only records that SAP still has (`deletedAt` is empty).
-- **The past:** a task that was confirmed or canceled also counts when SAP has it no more. Systems archive old
-  documents, and last month's throughput must not shrink because of that.
+- **The past:** throughput, cycle time and the canceled-task rate **keep tasks that SAP has deleted since**
+  (`deletedAt` is set). Systems archive old documents, and last month's throughput must not shrink because of that.
 - **Open** means neither confirmed nor canceled. A code that we don't know counts as open, too: we know the
   codes for confirmed and canceled, so whatever it is, it isn't finished.
 - **Canceled work** never counts as done. It only appears in the canceled-task rate.
@@ -85,6 +85,7 @@ without any work.
 - **Source:** `warehouse_tasks` (status, type, confirmed_at, canceled_at), `warehouse_orders` (status), and those of
   the KPIs below.
 - **Range:** only `canceledTasks` uses it.
+- `tasksConfirmedToday`, `throughput` and `canceledTasks` keep tasks that SAP has deleted since. The others don't.
 - **`asOf`** is that of the oldest data behind it, usually the stock, which is synced every 30 minutes. Tasks are newer.
 - The last 24 hours end now, but the last sync was a little earlier. When it is a while ago, they look
   worse than they were. `stale` warns about that.
@@ -95,7 +96,7 @@ without any work.
 
 - **Formula:** the number of tasks with status confirmed, by the hour or day of `confirmed_at`, and by type.
 - **Parameter:** `bucket` is `hour` or `day`. By default, hours for up to two days, and days for more.
-- **Source:** `warehouse_tasks`: status, type, confirmed_at.
+- **Source:** `warehouse_tasks`: status, type, confirmed_at. Tasks that SAP has deleted since still count.
 - Hours and days without any task are there, with zeros.
 - **Caveats**
   - It counts movements, not pieces: one task can move a screw or a full pallet.
@@ -120,7 +121,8 @@ without any work.
   range, and for each day of `confirmed_at`. Nine out of ten tasks took no longer than the 90th percentile.
 - **Percentiles** are interpolated between the two nearest values (`percentile_cont` in PostgreSQL). So the median
   of 10 and 20 is 15.
-- **Source:** `warehouse_tasks`: status, type, created_at, confirmed_at. SAP always sends the time of creation.
+- **Source:** `warehouse_tasks`: status, type, created_at, confirmed_at. SAP always sends the time of creation. Tasks
+  that SAP has deleted since still count.
 - A day or a type without a confirmed task is not listed with a zero, because there is no value.
 - **Caveats**
   - It includes the time a task waits for somebody. SAP doesn't say when the work on a single task began.
