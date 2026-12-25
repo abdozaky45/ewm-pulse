@@ -121,7 +121,11 @@ function Runs({ query, timeZone, onPageChange }: RunsProps) {
   }
   return (
     <div className={cn('space-y-4', isPlaceholderData && 'opacity-60')}>
-      <Table aria-label="Sync runs">
+      {/* Ten columns, which need to stand closer than usual to fit. */}
+      <Table
+        aria-label="Sync runs"
+        className="**:data-[slot=table-cell]:px-2 **:data-[slot=table-head]:px-2"
+      >
         <TableHeader>
           <TableRow>
             <TableHead>Started</TableHead>

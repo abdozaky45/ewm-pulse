@@ -51,7 +51,7 @@ describe('the tiles', () => {
     ['Open tasks', '15', 'Right now', '/warehouse-tasks'],
     ['Tasks confirmed today', '9', 'Since midnight', '/warehouse-tasks'],
     ['Confirmed in 24 hours', '302', '+3.8%', '/warehouse-tasks'],
-    ['Canceled tasks', '5.4%', '83 of 1,549 in the last 7 days', '/warehouse-tasks'],
+    ['Canceled tasks', '5.4%', '83 of 1,549 · Last 7 days', '/warehouse-tasks'],
     ['Open warehouse orders', '6', '1 in process', '/warehouse-tasks'],
     ['Bins in use', '59.6%', '1,710 of 2,868 bins', '/stock'],
     ['Open inbound deliveries', '28', '1 overdue', '/deliveries'],

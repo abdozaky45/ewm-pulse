@@ -4,6 +4,7 @@ export {
   type DateRange,
   describeRange,
   type Filters,
+  labelOf,
   lengthOf,
   MAX_DAYS_HOURLY,
   toRangeQuery,

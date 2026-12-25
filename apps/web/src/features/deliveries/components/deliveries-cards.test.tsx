@@ -82,7 +82,7 @@ it('counts what is open and what is late, and warns only about the latter', () =
   expect(cardNamed('Open inbound deliveries').getByText('28')).toBeInTheDocument();
   expect(cardNamed('Overdue inbound deliveries').getByText('5')).toBeInTheDocument();
   expect(
-    cardNamed('Overdue inbound deliveries').getByText('Should have arrived already'),
+    cardNamed('Overdue inbound deliveries').getByText('Should be here already'),
   ).toBeInTheDocument();
   expect(cardNamed('Open outbound deliveries').getByText('60')).toBeInTheDocument();
   expect(cardNamed('Overdue outbound deliveries').getByText('Nothing is late')).toBeInTheDocument();

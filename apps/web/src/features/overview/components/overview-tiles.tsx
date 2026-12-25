@@ -1,6 +1,6 @@
 import type { Schemas } from '@ewm-pulse/contracts';
 
-import { describeRange, type Filters, useFilterSearch } from '@/features/filters';
+import { type Filters, labelOf, useFilterSearch } from '@/features/filters';
 import { type KpiNote, KpiTile } from '@/shared/charts/kpi-tile';
 import { formatNumber, formatPercent } from '@/shared/lib/format';
 
@@ -43,7 +43,7 @@ export function OverviewTiles(filters: Filters) {
         value={({ canceledTasks }) => canceledTasks.percent}
         format={formatPercent}
         note={({ canceledTasks: { canceled, confirmed } }) => ({
-          text: `${formatNumber(canceled)} of ${formatNumber(canceled + confirmed)} ${describeRange(filters.range)}`,
+          text: `${formatNumber(canceled)} of ${formatNumber(canceled + confirmed)} · ${labelOf(filters.range)}`,
         })}
       />
       <KpiTile

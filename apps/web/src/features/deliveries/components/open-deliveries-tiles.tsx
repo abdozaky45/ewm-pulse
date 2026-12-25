@@ -5,7 +5,7 @@ import { useDeliveries } from '../api/use-deliveries';
 import { DIRECTIONS } from '../lib/directions';
 
 const TEXTS = {
-  inbound: { open: 'To be put away', overdue: 'Should have arrived already' },
+  inbound: { open: 'To be put away', overdue: 'Should be here already' },
   outbound: { open: 'To be sent', overdue: 'Should have left already' },
 } as const;
 
