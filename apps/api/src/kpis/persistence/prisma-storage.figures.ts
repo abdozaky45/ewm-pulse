@@ -15,21 +15,26 @@ export class PrismaStorageFigures extends StorageFigures {
     super();
   }
 
-  /** Asks the stock and not `storage_bins.is_empty`, which can be a day old. */
+  /**
+   * Asks the stock and not `storage_bins.is_empty`, which can be a day old. Not with a join: right after the first
+   * sync, PostgreSQL has no statistics yet, and would compare every bin with every stock record.
+   */
   countBins(warehouseCodes: readonly string[]): Promise<BinCounts[]> {
     return this.database.client.$queryRaw<BinCounts[]>`
       SELECT
-        bins.warehouse_code AS "warehouseCode",
-        bins.storage_type_code AS "storageTypeCode",
+        warehouse_code AS "warehouseCode",
+        storage_type_code AS "storageTypeCode",
         count(*)::int AS "totalBins",
-        count(occupied.bin_code)::int AS "occupiedBins"
-      FROM storage_bins AS bins
-      LEFT JOIN (
-        SELECT DISTINCT warehouse_code, bin_code
-        FROM physical_stock
-        WHERE warehouse_code = ANY(${warehouseCodes}) AND deleted_at IS NULL AND quantity > 0
-      ) AS occupied USING (warehouse_code, bin_code)
-      WHERE bins.warehouse_code = ANY(${warehouseCodes}) AND bins.deleted_at IS NULL
+        (count(*) FILTER (WHERE (warehouse_code, bin_code) IN (
+          SELECT warehouse_code, bin_code
+          FROM physical_stock
+          WHERE warehouse_code = ANY(${warehouseCodes})
+            AND bin_code IS NOT NULL
+            AND deleted_at IS NULL
+            AND quantity > 0
+        )))::int AS "occupiedBins"
+      FROM storage_bins
+      WHERE warehouse_code = ANY(${warehouseCodes}) AND deleted_at IS NULL
       GROUP BY 1, 2
       ORDER BY 1, 2`;
   }

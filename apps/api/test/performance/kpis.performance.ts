@@ -29,7 +29,10 @@ let sap: TestSapMock;
 let app: NestFastifyApplication;
 const report: string[] = [];
 
-/** With everything that the mock has by default: three warehouses, and 30 days of work. */
+/**
+ * With everything that the mock has by default: three warehouses, and 30 days of work. Without `ANALYZE`, because
+ * PostgreSQL has no statistics after a first sync either, for up to a minute. That is when bad plans show.
+ */
 beforeAll(async () => {
   sap = await startSapMock(new Date(), { size: 'medium', maxPageSize: 500 });
   app = await startIntegrationApp({ SAP_BASE_URL: sap.baseUrl, KPI_CACHE_SECONDS: '0' });
@@ -37,7 +40,6 @@ beforeAll(async () => {
     await app.get(SyncEntityUseCase).execute({ entity, mode: 'full' });
   }
   const { client } = app.get(DatabaseContext);
-  await client.$executeRaw`ANALYZE`;
   const counts = await Promise.all([
     client.warehouseTask.count(),
     client.storageBin.count(),

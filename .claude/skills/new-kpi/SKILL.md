@@ -56,6 +56,8 @@ Add a method to the port of its data, `ports/task-figures.port.ts`, `storage-fig
   zone rules then exist twice.
 - Filter by `warehouse_code = ANY(${warehouseCodes})`. The list has only warehouses that SAP still has.
 - Include the first moment of a range, and exclude the last: `>= from AND < to`.
+- Avoid joining two large tables. For up to a minute after the first sync, PostgreSQL has no statistics and chooses a
+  slow plan. `countBins` in `persistence/prisma-storage.figures.ts` shows a way without a join.
 
 ## 4. Use case
 
