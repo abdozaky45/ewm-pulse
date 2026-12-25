@@ -56,6 +56,8 @@ export function readSettings(): Settings {
     catchesUpAfterMs: Number(timeScale) > 1 ? DAY_MS / (Number(timeScale) - 1) : 0,
     env: {
       ...process.env,
+      // .env says development, with which Vite would build the slower React that asks for everything twice.
+      NODE_ENV: 'production',
       DATABASE_URL: databaseUrl,
       REDIS_URL: redisUrl,
       LOG_LEVEL: 'warn',
