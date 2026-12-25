@@ -69,6 +69,8 @@ export interface Outbound {
   readonly number: string;
   readonly partner: string;
   readonly createdAt: number;
+  /** When the goods should be booked out: before the truck leaves. */
+  readonly plannedIssueAt: number;
   readonly departureAt: number;
   readonly arrivalAt: number;
   readonly issuedAt: number;

@@ -180,37 +180,40 @@ without any work.
 | --------------- | ---------------------------------------------------------------------- |
 | `open`          | Deliveries that are not completed                                      |
 | `byStatus`      | Those by status: not started, partial, or a code that we don't know    |
-| `overdue`       | Open deliveries with `planned_at` before now                           |
+| `overdue`       | Open deliveries whose due date is before now                           |
 | `overdueByDays` | Those by how long: less than 1 day, 1 to 3, 3 to 7, and 7 days or more |
-| `notDue`        | Open deliveries with `planned_at` still to come                        |
-| `withoutDate`   | Open deliveries without a planned date                                 |
+| `notDue`        | Open deliveries whose due date is still to come                        |
+| `withoutDate`   | Open deliveries without a due date                                     |
 
-- **Source:** `delivery_orders`: direction, completion_status, planned_at, deleted_at. The status is
-  combined from the items. A delivery without a relevant item is not open.
-- **Aging is about the planned date.** SAP's API doesn't say when a delivery was created, so we can't say how long
+- **Source:** `delivery_orders`: direction, completion_status, planned_at, planned_goods_issue_at, deleted_at. The status
+  is combined from the items. A delivery without a relevant item is not open.
+- **The due date is what the warehouse has to achieve.** An inbound delivery is due when it should arrive (`planned_at`),
+  an outbound one when the goods should leave (`planned_goods_issue_at`). When it should arrive at the customer doesn't
+  matter here.
+- SAP plans the goods issue of each item. For the delivery, we take the earliest one of the items that haven't left yet.
+- **Aging is about the due date.** SAP's API doesn't say when a delivery was created, so we can't say how long
   one has been open.
 - **Caveats**
-  - **Overdue outbound deliveries are too few.** Their planned date is the arrival **at the customer**. One that
-    should have left yesterday to arrive tomorrow is not overdue here. SAP also has a planned goods issue, which we don't
-    sync yet.
+  - Outbound deliveries that were synced before 25 December 2026 have no due date until the next full sync, and are
+    counted in `withoutDate`. The [README](../README.md#update-an-existing-database) says how to start one.
   - An inbound delivery is open until everything is put away, not only until the truck has arrived.
 
 ## What the sandbox can show
 
 The sandbox has SAP's test data from 2019 to 2025, and none of its tasks or orders is open. Checked on 2026-12-25:
 
-| KPI             | In the sandbox                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| Overview        | Bins and deliveries. Everything about tasks and orders is 0, and its percentages are `null` |
-| Throughput      | Only with a range in the past, such as August 2024                                          |
-| Task aging      | Nothing: there is no open task                                                              |
-| Cycle time      | Only with a range in the past                                                               |
-| Bin utilization | Works: 194 of 2,108 bins are occupied                                                       |
-| Stock           | Works, with two units. The trend begins with the first sync, and nothing changes            |
-| Deliveries      | 5 inbound and 1 outbound delivery are open, and all have been overdue for years             |
+| KPI             | In the sandbox                                                                                                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview        | Bins and deliveries. Everything about tasks and orders is 0, and its percentages are `null`                                                               |
+| Throughput      | Only with a range in the past, such as August 2024                                                                                                        |
+| Task aging      | Nothing: there is no open task                                                                                                                            |
+| Cycle time      | Only with a range in the past                                                                                                                             |
+| Bin utilization | Works: 194 of 2,108 bins are occupied                                                                                                                     |
+| Stock           | Works, with two units. The trend begins with the first sync, and nothing changes                                                                          |
+| Deliveries      | 5 inbound and 1 outbound delivery are open. The inbound ones have been overdue for years. Not checked: whether the outbound one has a planned goods issue |
 
-[The mock](../apps/sap-mock) shows all of them. A few inbound deliveries become overdue during the day, until they are
-put away, but outbound ones never do.
+[The mock](../apps/sap-mock) shows all of them. During the day, a few deliveries are always overdue: inbound ones until
+they are put away, and outbound ones until the goods issue is posted.
 
 ## What we can't measure
 
@@ -219,7 +222,6 @@ Checked in the `$metadata` of the sandbox on 2026-12-25.
 | Question                               | What is missing                                                           |
 | -------------------------------------- | ------------------------------------------------------------------------- |
 | How long has this delivery been open?  | SAP's API has no time of creation for deliveries, only of the last change |
-| Do trucks leave on time?               | The planned goods issue exists, but we don't sync it                      |
 | How long do goods wait to be put away? | SAP has the time of the goods receipt on the task, but we don't sync it   |
 | How much does each person do?          | We don't read the names of people, on purpose                             |
 | How many tasks were open last Tuesday? | We store the present state of a task, not each of its changes             |

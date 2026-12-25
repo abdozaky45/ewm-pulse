@@ -37,12 +37,16 @@ export class PrismaDeliveryFigures extends DeliveryFigures {
       SELECT
         direction::text,
         completion_status::text AS status,
-        planned_at IS NOT NULL AS "hasDate",
-        CASE WHEN planned_at < ${now} THEN width_bucket(
-          extract(epoch FROM ${now}::timestamptz - planned_at), ${seconds}::numeric[]
+        due_at IS NOT NULL AS "hasDate",
+        CASE WHEN due_at < ${now} THEN width_bucket(
+          extract(epoch FROM ${now}::timestamptz - due_at), ${seconds}::numeric[]
         ) END AS "overdueGroup",
         count(*)::int AS count
       FROM delivery_orders
+      CROSS JOIN LATERAL (
+        -- What the warehouse is responsible for. The arrival at the customer is not.
+        SELECT CASE direction WHEN 'outbound' THEN planned_goods_issue_at ELSE planned_at END AS due_at
+      ) AS plan
       WHERE warehouse_code = ANY(${warehouseCodes})
         AND completion_status = ANY(${OPEN_LABELS}::progress_status[])
         AND deleted_at IS NULL

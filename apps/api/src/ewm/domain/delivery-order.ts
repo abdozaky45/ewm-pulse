@@ -34,6 +34,8 @@ export interface DeliveryOrder {
   readonly partnerName: string | null;
   /** When the goods should arrive, here or at the customer. */
   readonly plannedAt: Date | null;
+  /** When the goods should leave the warehouse. SAP has it only for outbound deliveries. */
+  readonly plannedGoodsIssueAt: Date | null;
   /** Combined from the items. */
   readonly completionStatus: ProgressStatus;
   /** The latest change of the header or of any item. */

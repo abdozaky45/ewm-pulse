@@ -232,6 +232,16 @@ const delivery = (
   ...ours(isDeleted),
 });
 
+/** It is late when it should have left. When the customer expects it makes no difference. */
+const outbound = (
+  completionStatus: Prisma.DeliveryOrderCreateManyInput['completionStatus'],
+  plan: { readonly leaves: Date | null; readonly arrives: Date },
+  extras?: Extras,
+) => ({
+  ...delivery('outbound', completionStatus, plan.arrives, extras),
+  plannedGoodsIssueAt: plan.leaves,
+});
+
 const DELIVERIES = [
   delivery('inbound', 'notStarted', ago(MINUTE)),
   delivery('inbound', 'partial', ago(DAY)),
@@ -242,7 +252,10 @@ const DELIVERIES = [
   delivery('inbound', 'completed', ago(5 * DAY)),
   delivery('inbound', 'notRelevant', ago(5 * DAY)),
   delivery('inbound', 'notStarted', ago(5 * DAY), { isDeleted: true }),
-  delivery('outbound', 'notStarted', ago(3 * DAY), { in: 'WH02' }),
+  outbound('notStarted', { leaves: ago(3 * DAY), arrives: ago(-DAY) }, { in: 'WH02' }),
+  outbound('notStarted', { leaves: ago(-MINUTE), arrives: ago(5 * DAY) }),
+  outbound('partial', { leaves: null, arrives: ago(5 * DAY) }),
+  outbound('completed', { leaves: ago(5 * DAY), arrives: ago(4 * DAY) }),
   delivery('inbound', 'notStarted', ago(5 * DAY), { in: 'WH99' }),
 ];
 

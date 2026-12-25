@@ -62,7 +62,7 @@ describe('overview', () => {
       throughput: { last24Hours: 6, previous24Hours: 4, changePercent: 50 },
       openWarehouseOrders: { total: 5, open: 2, inProcess: 2, unknown: 1 },
       binUtilization: { occupiedBins: 4, totalBins: 9, percent: 44.4 },
-      openDeliveries: { inbound: { open: 6, overdue: 3 }, outbound: { open: 1, overdue: 1 } },
+      openDeliveries: { inbound: { open: 6, overdue: 3 }, outbound: { open: 3, overdue: 1 } },
       canceledTasks: { canceled: 2, confirmed: 12, percent: 14.3 },
     });
   });
@@ -331,10 +331,10 @@ describe('deliveries', () => {
         overdueByDays: overdue(1, 1, 0, 1),
       },
       outbound: {
-        open: 1,
-        byStatus: { notStarted: 1, partial: 0, unknown: 0 },
-        withoutDate: 0,
-        notDue: 0,
+        open: 3,
+        byStatus: { notStarted: 2, partial: 1, unknown: 0 },
+        withoutDate: 1,
+        notDue: 1,
         overdue: 1,
         overdueByDays: overdue(0, 0, 1, 0),
       },

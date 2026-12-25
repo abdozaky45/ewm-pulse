@@ -99,6 +99,19 @@ Answers for KPIs are kept in Redis until the next sync of their data, but not lo
 There is no sign-in yet, so in production nobody can start a sync over the API unless
 `SYNC_MANUAL_TRIGGER_ENABLED=true`.
 
+## Update an existing database
+
+After pulling a new version, run `pnpm --filter api db:deploy`. A column that is new stays empty in old rows until SAP is
+read in full, which happens by itself on Sunday. To fill it now, start the API and send:
+
+```bash
+curl -X POST http://localhost:3100/api/v1/sync/trigger \
+  -H 'Content-Type: application/json' -d '{ "entity": "deliveryOrders", "mode": "full" }'
+```
+
+This is needed once for databases from before the planned goods issue was added. Until then, their open outbound
+deliveries count as "without a due date" and not as overdue.
+
 ## Use the SAP sandbox
 
 By default all data comes from [apps/sap-mock](apps/sap-mock) on port 3110, and you need no SAP access. To

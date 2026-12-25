@@ -120,6 +120,10 @@ fails a sync.
   one of their items. To find changed deliveries, look at both.
 - **"Nothing" is not `null`.** References that are not set arrive as an empty string or as `"0"`. Only
   dates use `null`.
+- **The planned goods issue is on the items.** The header of an outbound delivery has the planned departure from the yard
+  (`PlannedOutOfYardUTCDateTime`) and the arrival at the customer (`PlannedDeliveryUTCDateTime`). When the goods should
+  be booked out is `PlndGoodsIssueStartUTCDateTime` on each item, which can be `null`. The names are from the `$metadata`
+  of the sandbox, read on 2026-12-25.
 - **Only outbound headers have statuses,** and SAP can't filter by them. We use the statuses of the items in
   both directions.
 - **Names of people.** Orders and tasks contain user names. We don't read them, because no KPI needs

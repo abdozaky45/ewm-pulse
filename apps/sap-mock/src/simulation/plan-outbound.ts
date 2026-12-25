@@ -64,6 +64,7 @@ export function planOutbound(
       number,
       partner: `CUST-${String(random.integer(1, 40)).padStart(2, '0')}`,
       createdAt: wholeSecond(startOf(day - 1) + random.between(12, 20) * HOUR),
+      plannedIssueAt: departureAt - 30 * MINUTE,
       departureAt,
       arrivalAt: departureAt + random.integer(12, 36) * HOUR,
       // The truck waits for goods that are late.

@@ -56,6 +56,7 @@ export const sapOutboundItem = z.object({
   EWMOutboundDeliveryOrderItem: z.string(),
   PickingStatus: z.string(),
   GoodsIssueStatus: z.string(),
+  PlndGoodsIssueStartUTCDateTime: sapDateTime.nullable(),
   ActlGoodsIssueStartUTCDateTime: sapDateTime.nullable(),
 });
 
@@ -82,6 +83,7 @@ export function fromInboundDelivery(sap: z.infer<typeof sapInboundDelivery>): De
     partnerCode: textOrNull(sap.ShipFromParty),
     partnerName: textOrNull(sap.ShipFromPartyName),
     ...summarize(sap, items),
+    plannedGoodsIssueAt: null,
     items: items.map((item) => ({
       ...toItem(item),
       itemNumber: item.EWMInboundDeliveryItem,
@@ -100,6 +102,7 @@ export function fromOutboundDelivery(sap: z.infer<typeof sapOutboundDelivery>): 
     partnerCode: textOrNull(sap.ShipToParty),
     partnerName: textOrNull(sap.ShipToPartyName),
     ...summarize(sap, items),
+    plannedGoodsIssueAt: nextGoodsIssue(items),
     items: items.map((item) => ({
       ...toItem(item),
       itemNumber: item.EWMOutboundDeliveryOrderItem,
@@ -108,6 +111,20 @@ export function fromOutboundDelivery(sap: z.infer<typeof sapOutboundDelivery>): 
       postedAt: dateOrNull(item.ActlGoodsIssueStartUTCDateTime),
     })),
   };
+}
+
+/**
+ * SAP plans the goods issue of each item, and they can leave on different days. What counts is the earliest one that
+ * is still to come, or of all items when everything has left.
+ */
+function nextGoodsIssue(items: readonly z.infer<typeof sapOutboundItem>[]): Date | null {
+  const toLeave = items.filter(
+    ({ GoodsIssueStatus }) => !['completed', 'notRelevant'].includes(toProgress(GoodsIssueStatus)),
+  );
+  const times = (toLeave.length > 0 ? toLeave : items)
+    .map((item) => dateOrNull(item.PlndGoodsIssueStartUTCDateTime)?.getTime())
+    .filter((time) => time !== undefined);
+  return times.length > 0 ? new Date(Math.min(...times)) : null;
 }
 
 type Head = z.infer<typeof sapInboundHead> | z.infer<typeof sapOutboundHead>;

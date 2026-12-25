@@ -45,7 +45,7 @@ export class OpenDeliveriesDto implements OpenDeliveries {
   @ApiProperty({ type: 'integer' })
   notDue!: number;
 
-  @ApiProperty({ type: 'integer', description: 'Planned for a time that has passed.' })
+  @ApiProperty({ type: 'integer', description: 'Due at a time that has passed.' })
   overdue!: number;
 
   @ApiProperty({ type: [OverdueGroupDto], description: 'The overdue ones, by how long.' })
@@ -53,9 +53,9 @@ export class OpenDeliveriesDto implements OpenDeliveries {
 }
 
 export class DeliveriesDto extends KpiAnswerDto implements KpiAnswer<Deliveries> {
-  @ApiProperty()
+  @ApiProperty({ description: 'Due when they should arrive.' })
   inbound!: OpenDeliveriesDto;
 
-  @ApiProperty({ description: 'Their planned date is the arrival at the customer.' })
+  @ApiProperty({ description: 'Due when they should leave: the planned goods issue.' })
   outbound!: OpenDeliveriesDto;
 }

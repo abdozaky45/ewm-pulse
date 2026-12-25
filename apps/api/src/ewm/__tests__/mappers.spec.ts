@@ -153,6 +153,7 @@ describe('records as SAP sends them', () => {
       partnerCode: 'CUST-07',
       partnerName: 'Customer 07',
       plannedAt: new Date('2026-03-13T16:00:00Z'),
+      plannedGoodsIssueAt: new Date('2026-03-13T11:00:00Z'),
       completionStatus: 'notStarted',
       changedAt: new Date('2026-03-13T09:45:10Z'),
       items: [
@@ -171,6 +172,24 @@ describe('records as SAP sends them', () => {
     });
   });
 
+  it.each([
+    ['the earliest that is still to come', ['9', '10'], ['1', '12'], ['2', '11'], '11'],
+    ['the earliest of all when everything has left', ['9', '12'], ['9', '10'], ['0', '09'], '09'],
+    ['nothing when SAP has no date', ['1', null], ['1', null], ['9', '08'], null],
+  ] as const)('takes as the planned goods issue %s', (_, first, second, third, expected) => {
+    const [item] = outboundDelivery._WhseOutbDeliveryOrderItem;
+    const time = (hour: string | null) => hour && `2026-03-13T${hour}:00:00Z`;
+    const items = [first, second, third].map(([GoodsIssueStatus, hour]) => ({
+      ...item,
+      GoodsIssueStatus,
+      PlndGoodsIssueStartUTCDateTime: time(hour),
+    }));
+
+    const delivery = { ...outboundDelivery, _WhseOutbDeliveryOrderItem: items };
+    const { plannedGoodsIssueAt } = fromOutboundDelivery(sapOutboundDelivery.parse(delivery));
+    expect(plannedGoodsIssueAt).toEqual(expected && new Date(time(expected) ?? ''));
+  });
+
   it('maps an inbound delivery', () => {
     expect(fromInboundDelivery(sapInboundDelivery.parse(inboundDelivery))).toEqual({
       direction: 'inbound',
@@ -180,6 +199,7 @@ describe('records as SAP sends them', () => {
       partnerCode: 'SUPP-05',
       partnerName: 'Supplier 05',
       plannedAt: new Date('2026-03-10T06:00:00Z'),
+      plannedGoodsIssueAt: null,
       completionStatus: 'completed',
       changedAt: new Date('2026-03-10T07:31:46Z'),
       items: [

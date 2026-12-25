@@ -296,8 +296,9 @@ export interface components {
              * @description The data is at least as recent as this. Null when some of it was never synced.
              */
             readonly asOf: string | null;
+            /** @description Due when they should arrive. */
             readonly inbound: components["schemas"]["OpenDeliveriesDto"];
-            /** @description Their planned date is the arrival at the customer. */
+            /** @description Due when they should leave: the planned goods issue. */
             readonly outbound: components["schemas"]["OpenDeliveriesDto"];
             /** @description Whether the last sync is longer ago than it should be. */
             readonly stale: boolean;
@@ -367,7 +368,7 @@ export interface components {
             readonly byStatus: components["schemas"]["OpenDeliveriesByStatusDto"];
             readonly notDue: number;
             readonly open: number;
-            /** @description Planned for a time that has passed. */
+            /** @description Due at a time that has passed. */
             readonly overdue: number;
             /** @description The overdue ones, by how long. */
             readonly overdueByDays: readonly components["schemas"]["OverdueGroupDto"][];

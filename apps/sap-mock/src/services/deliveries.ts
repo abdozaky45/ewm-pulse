@@ -92,6 +92,7 @@ export function outboundDeliveryService(snapshotsAt: SnapshotsAt): Service {
       PickingStatus: 'string',
       GoodsIssueStatus: 'string',
       CompletionStatus: 'string',
+      PlndGoodsIssueStartUTCDateTime: 'dateTime',
       ActlGoodsIssueStartUTCDateTime: 'dateTime',
       EWMDelivLastChangeUTCDateTime: 'dateTime',
     },
@@ -162,7 +163,7 @@ function toInboundItems(warehouse: string, delivery: Inbound, now: number): Row[
 }
 
 function toOutboundItems(warehouse: string, delivery: Outbound, now: number): Row[] {
-  const { number, createdAt, issuedAt } = delivery;
+  const { number, createdAt, plannedIssueAt, issuedAt } = delivery;
   const leftStatus = issuedAt <= now ? COMPLETED : NOT_STARTED;
 
   return delivery.items.map(({ number: item, pick: { task } }) => ({
@@ -176,6 +177,7 @@ function toOutboundItems(warehouse: string, delivery: Outbound, now: number): Ro
     PickingStatus: task.finishedAt <= now ? COMPLETED : NOT_STARTED,
     GoodsIssueStatus: leftStatus,
     CompletionStatus: leftStatus,
+    PlndGoodsIssueStartUTCDateTime: dateTime(plannedIssueAt),
     ActlGoodsIssueStartUTCDateTime: dateTimeIfPast(issuedAt, now),
     EWMDelivLastChangeUTCDateTime: latestPast([createdAt, task.finishedAt, issuedAt], now),
   }));

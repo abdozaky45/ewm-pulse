@@ -1,23 +1,26 @@
 /// An inbound delivery or an outbound delivery order. Its contentHash covers the items, too.
 model DeliveryOrder {
-  id               String              @id @default(uuid(7)) @db.Uuid
-  warehouseCode    String              @map("warehouse_code") @db.VarChar(4)
-  direction        DeliveryDirection
-  deliveryNumber   String              @map("delivery_number") @db.VarChar(35)
-  documentTypeCode String              @map("document_type_code") @db.VarChar(4)
+  id                  String              @id @default(uuid(7)) @db.Uuid
+  warehouseCode       String              @map("warehouse_code") @db.VarChar(4)
+  direction           DeliveryDirection
+  deliveryNumber      String              @map("delivery_number") @db.VarChar(35)
+  documentTypeCode    String              @map("document_type_code") @db.VarChar(4)
   /// The supplier of an inbound delivery, the customer of an outbound one.
-  partnerCode      String?             @map("partner_code") @db.VarChar(10)
-  partnerName      String?             @map("partner_name") @db.VarChar(40)
-  plannedAt        DateTime?           @map("planned_at") @db.Timestamptz(3)
+  partnerCode         String?             @map("partner_code") @db.VarChar(10)
+  partnerName         String?             @map("partner_name") @db.VarChar(40)
+  /// When the goods should arrive, here or at the customer.
+  plannedAt           DateTime?           @map("planned_at") @db.Timestamptz(3)
+  /// When the goods should leave. Empty for inbound deliveries, and in rows from before this column until a full sync.
+  plannedGoodsIssueAt DateTime?           @map("planned_goods_issue_at") @db.Timestamptz(3)
   /// Combined from the items.
-  completionStatus ProgressStatus      @map("completion_status")
+  completionStatus    ProgressStatus      @map("completion_status")
   /// The latest change of the header or of any item.
-  changedAt        DateTime            @map("changed_at") @db.Timestamptz(3)
-  contentHash      String              @map("content_hash") @db.Char(64)
-  firstSeenAt      DateTime            @map("first_seen_at") @db.Timestamptz(3)
-  lastSeenAt       DateTime            @map("last_seen_at") @db.Timestamptz(3)
-  deletedAt        DateTime?           @map("deleted_at") @db.Timestamptz(3)
-  items            DeliveryOrderItem[]
+  changedAt           DateTime            @map("changed_at") @db.Timestamptz(3)
+  contentHash         String              @map("content_hash") @db.Char(64)
+  firstSeenAt         DateTime            @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt          DateTime            @map("last_seen_at") @db.Timestamptz(3)
+  deletedAt           DateTime?           @map("deleted_at") @db.Timestamptz(3)
+  items               DeliveryOrderItem[]
 
   @@unique([warehouseCode, direction, deliveryNumber])
   @@index([warehouseCode, direction, completionStatus])
