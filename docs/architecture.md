@@ -1,9 +1,8 @@
 # Architecture
 
-ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. This document describes
-the agreed target. The API copies SAP EWM data into its database in the background and calculates KPIs from it. The
-web app shows how the sync is going; the dashboard does not exist yet. The [roadmap](../README.md#roadmap) shows
-which phase delivers each part.
+ewm-pulse is a warehouse operations dashboard built on SAP EWM OData APIs. The API copies SAP EWM data into its
+database in the background and calculates KPIs from it. The web app shows them, and how the sync is going. The
+[roadmap](../README.md#roadmap) shows which phase delivered each part.
 
 ## Overview
 
@@ -34,7 +33,8 @@ A monorepo using pnpm workspaces.
 | `apps/sap-mock`      | A local stand-in for the SAP EWM APIs, with invented data                         |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration                                |
 | `packages/contracts` | API types generated from OpenAPI                                                  |
-| `e2e`                | Playwright tests of the whole application                                         |
+| `demo`               | `pnpm demo`: starts everything with the mock, in a database of its own            |
+| `e2e`                | Playwright tests of the whole application, and the pictures for the README        |
 
 ## Backend layout
 
@@ -104,7 +104,7 @@ apps/web/src/
 └── test/           helpers for tests
 ```
 
-As in the API, a folder exists only when it has a file to hold. `features/system-status` is the
+As in the API, a folder exists only when it has a file to hold. `features/warehouse-tasks` is the
 reference example.
 
 - `app` imports features, features import `shared`, and never the other way round. A feature imports
@@ -122,6 +122,33 @@ reference example.
   as a toast by the mutation cache, so it can never appear twice. A form shows problems at their
   fields instead, and the toast then has only the ones without a field, if any.
 - Colours are CSS variables with a value per theme. ESLint rejects raw colour values in components.
+
+### The dashboard
+
+```
+address ──► useFilters() ──► page ──► card ──► hook ──► GET /api/v1/kpis/…
+  ▲                                    │
+  └── header: warehouse, date range    └──► DataCard: loading, empty, error, "As of …", "Stale"
+```
+
+| Page            | Address            | Shows                                                                           |
+| --------------- | ------------------ | ------------------------------------------------------------------------------- |
+| Overview        | `/`                | Eight numbers, throughput of a week, open tasks by age, deliveries by due date  |
+| Warehouse Tasks | `/warehouse-tasks` | Throughput per hour or day, open tasks by age, median and p90 of the cycle time |
+| Stock & Bins    | `/stock`           | Bins in use, in total and per storage type, stock over time, top products       |
+| Deliveries      | `/deliveries`      | Open and overdue, by status, by due date and by how late                        |
+| Sync            | `/sync`            | How recent each kind of data is, the runs, and whether SAP answers              |
+
+- **`features/filters` owns the address.** It reads and writes the warehouse and the range, and turns the range into
+  what the API takes. A page reads them once and passes them on to its cards.
+- **Every card is a `DataCard`,** a chart card or a `KpiTile`. They take the result of a query as it is, and handle all
+  of its states. Each answer brings `asOf`, `stale` and `timeZone`, which they show or use.
+- **`LIVE_DATA`** (`shared/api/live-data.ts`) makes a query ask again every minute and on focus, but not in a hidden tab.
+- **Numbers, durations and dates** are written only by `shared/lib/format.ts`, in the time zone of the answer.
+- **Charts share their colours and their table.** The colours of task types and of delivery directions are fixed in one
+  place per feature. "View as table" shows the rows that the chart draws.
+
+[Decision 8](decisions/0008-dashboard.md) gives the reasons.
 
 ## Requests and responses
 
@@ -252,6 +279,8 @@ GET /api/v1/kpis/… ──► a use case per KPI ──► KpiAnswers ──►
 | `GET /api/v1/kpis/stock`           | What do we have, where is it, and is it getting more or less?       |
 | `GET /api/v1/kpis/deliveries`      | What still has to come in or go out, and what is late?              |
 
+`GET /api/v1/warehouses` (`apps/api/src/warehouses`) lists the warehouses to choose from: those that SAP still has.
+
 [Decision 7](decisions/0007-kpis.md) gives the reasons, and how fast they are.
 
 ## Engineering rules
@@ -290,8 +319,12 @@ These apply from the phase in which the relevant code first appears.
 | KPIs read only PostgreSQL, and add up in SQL                                   | 7     |
 | Every KPI says how recent its data is                                          | 7     |
 | Every KPI has a test with exact numbers that were calculated by hand           | 7     |
+| What a page shows can be shared as a link                                      | 8     |
+| Every card handles loading, empty, error and stale, and tests prove it         | 8     |
+| Every chart can be read as a table                                             | 8     |
+| Numbers and dates are formatted in one place, in the time zone of the data     | 8     |
 
-The rules of phases 2 to 7 are in place. Two more apply everywhere: source files stay under 400 lines of
+All of these are in place. Two more apply everywhere: source files stay under 400 lines of
 code, which ESLint enforces, and a dependency is added only in the change that first uses it.
 
 ## Tests

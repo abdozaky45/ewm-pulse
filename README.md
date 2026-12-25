@@ -9,13 +9,59 @@ background, turns it into KPIs and shows them on a fast web dashboard.
 This is a learning-focused project built to professional standards. It runs on synthetic data by
 default, so you don't need access to an SAP system.
 
-> **Status:** The API copies warehouses, bins, tasks, stock and deliveries from SAP's sandbox or from a mock into
-> its database, and answers with [KPIs](docs/kpis.md), such as throughput and bin utilization. Phase 8, the pages that
-> show them, is in progress.
+![The overview page: eight numbers, the throughput of a week, open tasks by age and deliveries by due date](docs/screenshots/overview-light.png)
+
+> **Status:** All parts work: the sync, the [KPIs](docs/kpis.md) and the pages that show them. Phase 8, the
+> dashboard, is in progress until it has been reviewed.
 
 > **Disclaimer:** ewm-pulse is an independent project. It is not affiliated with, endorsed by or
 > sponsored by SAP SE. SAP and other SAP product names are trademarks or registered trademarks of
 > SAP SE or its affiliates in Germany and other countries.
+
+## See it in two minutes
+
+You need [Node.js 24](https://nodejs.org) with corepack, which comes with it, and
+[Docker](https://docs.docker.com/get-started/get-docker/).
+
+```bash
+git clone https://github.com/abdozaky45/ewm-pulse.git
+cd ewm-pulse
+corepack enable
+pnpm install
+pnpm demo
+```
+
+Then open <http://localhost:4180>. Three invented warehouses begin yesterday and catch up within a minute. Until the
+demo says so, most numbers look odd. After that, new work appears every few minutes.
+
+- The demo needs no `.env` and no SAP access, and never calls SAP.
+- It has a database of its own, `ewm_pulse_demo`, and **begins with an empty one every time**. The data of `pnpm dev`
+  stays as it is.
+- It uses the ports 4180, 3180 and 3181, so `pnpm dev` can run next to it. `pnpm test:e2e` can't.
+- To watch a day pass more slowly, set `SAP_MOCK_TIME_SCALE` for the command, such as `60` for an hour per minute.
+- `Ctrl+C` stops it. PostgreSQL and Redis go on; `docker compose down` stops them.
+- The stock of the last 30 days is calculated instead of synced, because no sync can see the past.
+
+## What you'll see
+
+| Page                | Shows                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| **Overview**        | Eight numbers, each leading to more: open and confirmed tasks, bins in use, what is overdue |
+| **Warehouse Tasks** | Throughput per hour or day, how old open tasks are, and how long tasks take, all by type    |
+| **Stock & Bins**    | How full each storage type is, how the stock develops, and what there is most of            |
+| **Deliveries**      | What still has to come in or go out, how far it is, and how late                            |
+| **Sync**            | How recent each kind of data is, what the sync has done, and a button to sync now           |
+
+Choose a warehouse and a date range at the top. Both are in the address, so you can send somebody exactly what you see.
+Every card says how recent its data is, warns when that is too old, and every chart can be read as a table.
+
+| Page            | Light                                                                            | Dark                                                                           |
+| --------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Overview        | ![Overview page, light theme](docs/screenshots/overview-light.png)               | ![Overview page, dark theme](docs/screenshots/overview-dark.png)               |
+| Warehouse Tasks | ![Warehouse Tasks page, light theme](docs/screenshots/warehouse-tasks-light.png) | ![Warehouse Tasks page, dark theme](docs/screenshots/warehouse-tasks-dark.png) |
+| Stock & Bins    | ![Stock & Bins page, light theme](docs/screenshots/stock-and-bins-light.png)     | ![Stock & Bins page, dark theme](docs/screenshots/stock-and-bins-dark.png)     |
+| Deliveries      | ![Deliveries page, light theme](docs/screenshots/deliveries-light.png)           | ![Deliveries page, dark theme](docs/screenshots/deliveries-dark.png)           |
+| Sync            | ![Sync page, light theme](docs/screenshots/sync-light.png)                       | ![Sync page, dark theme](docs/screenshots/sync-dark.png)                       |
 
 ## Architecture
 
@@ -42,14 +88,10 @@ Read more in [docs/architecture.md](docs/architecture.md) and [docs/decisions](d
 
 ## Getting started
 
-You need [Node.js 24](https://nodejs.org) with corepack, which comes with it, and
-[Docker](https://docs.docker.com/get-started/get-docker/) for PostgreSQL and Redis.
+To change something, run it in development instead of `pnpm demo`. After the first four commands from
+[above](#see-it-in-two-minutes):
 
 ```bash
-git clone https://github.com/abdozaky45/ewm-pulse.git
-cd ewm-pulse
-corepack enable
-pnpm install
 cp .env.example .env
 
 docker compose up -d --wait       # PostgreSQL and Redis
@@ -59,9 +101,9 @@ pnpm dev                          # start the SAP mock, the API and the web app,
 
 Then open:
 
-- <http://localhost:5173/sync> for the web app. It should say "Healthy" and "Reachable", and after a few seconds
-  "Up to date" for all data. New work appears every few minutes, and
-  [`SAP_MOCK_TIME_SCALE=60`](apps/sap-mock/README.md#watch-a-day-in-minutes) shows a whole day in 24 minutes.
+- <http://localhost:5173> for the web app. Its Sync page should say "Healthy" and "Reachable", and after a few seconds
+  "Up to date" for all data. New work appears every few minutes. The stock has no history yet: its chart grows by one
+  day every day.
 - <http://localhost:5173/dev/charts> for the chart components with sample data, in development only
 - <http://localhost:3100/docs> for the API documentation
 

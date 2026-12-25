@@ -1,7 +1,6 @@
 # ewm-pulse
 
-A warehouse operations dashboard built on SAP EWM OData APIs. It is public, open source and not
-affiliated with SAP SE.
+A warehouse operations dashboard built on SAP EWM OData APIs. Public, open source, not affiliated with SAP SE.
 
 Work is split into phases, listed in the [README roadmap](README.md#roadmap). Do only the phase you were asked for,
 then stop for review. In the README it stays "In progress" until the user approves it.
@@ -15,15 +14,16 @@ then stop for review. In the README it stays "In progress" until the user approv
 | `apps/sap-mock`      | Stand-in for the SAP EWM APIs, with invented data                |
 | `packages/config`    | Shared tsconfig, ESLint and Prettier configuration               |
 | `packages/contracts` | API types generated from OpenAPI; never edited by hand           |
-| `e2e`                | Playwright tests of the whole application                        |
+| `demo`               | `pnpm demo`: everything with the mock, in a database of its own  |
+| `e2e`                | Playwright tests, and the script for the README's screenshots    |
 | `docs/`              | `architecture.md`, `kpis.md`, `decisions/`, `sap/`               |
 
 Read `docs/architecture.md` before adding a feature or changing how parts connect.
 
 Use the matching skill in `.claude/skills/`: `new-feature` (a feature folder in the API), `new-endpoint` (any new or
 changed route), `prisma-model` (any schema change), `ewm-adapter` (anything read from SAP), `sync-entity` (anything
-of it that we store), `new-kpi` (any number calculated from it), `new-page`, `new-query-hook` (calling an endpoint)
-or `new-chart` (a chart or KPI tile).
+of it that we store), `new-kpi` (any number calculated from it), `new-page`, `dashboard-card` (a number,
+chart or table on a page), `new-chart` (how it is drawn) or `new-query-hook` (any other call of an endpoint).
 
 ## Commands (Node 24; pnpm, never npm or yarn)
 
@@ -32,21 +32,20 @@ or `new-chart` (a chart or KPI tile).
 | `docker compose up -d --wait`  | Start PostgreSQL (port 5433) and Redis                                |
 | `pnpm --filter api db:deploy`  | Apply migrations                                                      |
 | `pnpm dev`                     | Run the SAP mock (3110), the API (3100, docs at `/docs`), the web app |
+| `pnpm demo`                    | The built apps with a lively mock (4180); empties only its own data   |
 | `pnpm contracts:generate`      | Regenerate the API types; run after changing a route or DTO           |
 | `pnpm check`                   | Format check, lint, type check and unit tests; run before finishing   |
 | `pnpm test:integration`        | API against a real PostgreSQL and Redis; starts its own containers    |
 | `pnpm test:e2e`                | Build, then test in Chromium; needs `.env` and the services running   |
 | `pnpm test:sandbox`            | Ask the real SAP sandbox; needs a key, never runs in CI               |
 | `pnpm test:performance`        | Measure the KPIs; run it alone, never runs in CI                      |
-| `pnpm build`                   | Build every package                                                   |
 | `pnpm lint:fix`, `pnpm format` | Fix lint errors, format every file                                    |
 
 ## Tests and CI
 
 - Unit tests sit next to the code and need no services. Most tests belong here. Integration tests
   (`apps/api/test/integration`, `*.integration.ts`) cover every repository. Keep e2e tests few.
-- `.github/workflows/ci.yml` runs one job per check: `quality`, `unit`, `contracts`, `integration`,
-  `migrations`, `e2e`, `build` and `secrets`. It fails when generated types or migrations are out of date.
+- `.github/workflows/ci.yml` runs one job per check. It fails when generated types or migrations are out of date.
 - Add a new check as a script first, then to CI. Job names are required checks on GitHub, so renaming one
   also changes `docs/publishing.md`. Pin actions to a commit.
 
@@ -65,8 +64,7 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 
 ## API conventions
 
-- Routes are served under `/api/v1` without asking for it. Only infrastructure routes, such as health,
-  opt out with `version: VERSION_NEUTRAL`. Don't write the prefix in a controller.
+- Routes are served under `/api/v1` by themselves: don't write the prefix. Health opts out with `VERSION_NEUTRAL`.
 - Controllers return `ok()`, `created()` or `paginated()` from `shared/http/envelope`.
 - Expected failures are thrown with `Errors.*` from `shared/errors/errors`, never as an
   `HttpException`. `diagnostics` and `cause` are logged; everything else reaches the client.
@@ -78,16 +76,18 @@ Each feature is one folder: `controller`, `dto`, `application`, `domain`, `ports
 ## Web conventions
 
 `apps/web/src` has `app` (providers, router, layout, error boundaries), `features/<domain>` and
-`shared`. `features/system-status` is the example to copy. ESLint enforces most of these.
+`shared`. `features/warehouse-tasks` is the example to copy. ESLint enforces most of these.
 
 - A feature is imported only through its `index.ts`. Features and `shared` never import from `app`,
   and `shared` never imports a feature.
 - Requests go through `shared/api/client`, in one TanStack Query hook per endpoint. Their types come from
   `@ewm-pulse/contracts`, never written by hand.
-- A failed query is shown inline. A failed mutation is shown as a toast by `app/providers/query-client.ts`
-  only, unless a form shows the whole error at its fields.
+- A failed query is shown inline, a failed mutation as a toast by `app/providers/query-client.ts` only.
 - Colours come from `app/styles/tokens.css`, charts from `shared/charts`, and forms from `shared/ui/form` (zod).
-- No Redux and no global client store. Server state lives in TanStack Query.
+- No Redux and no global client store. Server state lives in TanStack Query, and what the user looks at in the
+  address: `useFilters` for the warehouse and the range, `useSearchParam` for a choice on one page.
+- Every card is a `DataCard`, a chart card or a `KpiTile`, which handle loading, empty, error and stale.
+- Write numbers and dates only with `shared/lib/format`, in the `timeZone` of the answer.
 
 ## SAP rules
 

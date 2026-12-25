@@ -42,6 +42,8 @@ It needs no build, because Node runs TypeScript directly.
 
 ## Watch a day in minutes
 
+`pnpm demo` does all of this by itself, with a day in one minute and a database of its own. By hand:
+
 In real time there are about 20 new tasks an hour during the day, and 6 at night. To see more happen, make the
 time of the mock run faster. In `.env`:
 
@@ -56,6 +58,11 @@ on in real time. It never runs ahead, because no system has changes from the fut
   newer data, nothing new appears until the mock has caught up.
 - A restart of the mock begins a day ago again.
 - "Sync now" on the Sync page saves waiting for the next turn.
+
+## The past
+
+SAP can't say what the stock was last week, so the mock can't either. For a demo that should not begin with an empty
+chart, `stockHistoryOf()` calculates it with the same simulation. Only `pnpm demo` uses it, and no route offers it.
 
 ## What it supports
 
