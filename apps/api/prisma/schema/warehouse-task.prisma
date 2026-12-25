@@ -36,6 +36,7 @@ model WarehouseTask {
   @@unique([warehouseCode, taskNumber])
   @@index([warehouseCode, status, type])
   @@index([warehouseCode, confirmedAt])
+  @@index([warehouseCode, canceledAt])
   @@index([warehouseCode, changedAt])
   @@map("warehouse_tasks")
 }
